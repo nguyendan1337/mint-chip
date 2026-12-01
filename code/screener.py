@@ -8940,6 +8940,17 @@ def record_picks_ledger(final, ranked, args, cache=None):
         _scount = _safe(r.get("risk_strike_count"))
         _pev["risk_strike_count"] = (int(_scount) if _scount is not None
                                      else len(_pev["risk_strikes"]))
+        # OP-2 (Nov 2026 audit, shipped 2026-11-30): uniform audit
+        # stamps. strike_count mirrors risk_strike_count under the
+        # name the audit reads; the three coded facts ride the event
+        # so Item 1(d) fact cohorts build from the ledger alone.
+        # Null when the fact was not coded for the row (a missing
+        # stamp stays distinguishable from a coded 0). Recording only.
+        _pev["strike_count"] = _pev["risk_strike_count"]
+        _pfacts = _facts_of(r)
+        for _fk in ("dividend_up", "buyback", "big_acquisition"):
+            _fv = _pfacts.get(_fk) if isinstance(_pfacts, dict) else None
+            _pev[_fk] = int(bool(_fv)) if _fv is not None else None
         ledger_append(THESIS_LEDGER, _pev)
         npick += 1
     # SUPERSEDE STALE PICKS (2026-11-20, defect fix): the ledger is
@@ -9058,12 +9069,40 @@ def record_picks_ledger(final, ranked, args, cache=None):
             reason = f"expected-value floor (est={p['est']:+.1%} < {_fl2:+.0%})"
         else:
             continue  # sector cap / score rank — not audit-interesting
+        # OP-2 (Nov 2026 audit, shipped 2026-11-30): the same audit
+        # stamps the pick events carry — strike count, stability
+        # grade, and the three coded facts — so strike / stability /
+        # fact cohorts build from the ledger alone (Items 1(d), 1(h),
+        # 2(k)). Stability falls back to the canonical grade the
+        # enrichment computes when the caller's ranked lacks the
+        # column (the honorable-mention path's pattern). Null when
+        # unavailable for the row. Recording only.
+        _rstab = r.get("stability")
+        if _rstab is None or (isinstance(_rstab, float)
+                              and _rstab != _rstab):
+            try:
+                _rstab = stability_grade(r, _dep_used_of(r))
+            except Exception:
+                _rstab = None
+        _rscount = _safe(r.get("risk_strike_count"))
+        if _rscount is None and t in _RISK_GATED:
+            _rscount = _RISK_GATED[t]["count"]
+        _rstamp = {
+            "strike_count": (int(_rscount) if _rscount is not None
+                             else None),
+            "stability": (_rstab if isinstance(_rstab, str) else None),
+        }
+        _rfacts = _facts_of(r)
+        for _fk in ("dividend_up", "buyback", "big_acquisition"):
+            _fv = _rfacts.get(_fk) if isinstance(_rfacts, dict) else None
+            _rstamp[_fk] = int(bool(_fv)) if _fv is not None else None
         ledger_append(REJECTED_LEDGER, {
             "event": "rejected", "ticker": t, "kind": r.get("kind", ""),
             "name": r.get("name", ""), "price": prices.get(t),
             "reason": reason, "est_next_1y": round(p["est"], 4),
             "dep": d, "cont": c, "conf": f_,
             **extra,
+            **_rstamp,
         })
         recorded += 1
     log(f"ledger: recorded {npick} new picks ({len(final)} final), "
