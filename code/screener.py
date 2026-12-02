@@ -1252,8 +1252,17 @@ def est_parts(row, dep, cont, conf=1.0):
         fact_tilt, research_score, no_signal, dep_override = \
             _fact_components(_facts, dep_ev, _f4_buy, _exec_only)
         conf_adj = 0.5 + 0.5 * conf
-        est_v2 = conf_adj * (1 + 0.25 * char) * (
-            base_rate + cont_tilt + fact_tilt)
+        # CHARACTER MULTIPLIER REMOVED (2026-12-01, Dan approved;
+        # character_ev_test_2026-12-01): the (1 + 0.25 x character)
+        # factor graded each stock against the run's own field, so
+        # the same name printed a different expected return on the
+        # daily page and the watchlist. Removal passed dominance on
+        # the clean 57 bed (return +19.58% vs +17.13%, blowups
+        # 19.65% vs 21.23%, losing slates equal). character is
+        # still computed and stamped on every frame row for the
+        # record; it no longer moves the stock EV. est_legacy and
+        # the ETF flat form below keep the factor, exactly as before.
+        est_v2 = conf_adj * (base_rate + cont_tilt + fact_tilt)
     else:
         # ETF FLAT EV (2026-11-10, Dan approved; etf_redesign_2026-11-10):
         # the production form anti-sorted blowups (its top quartile blew
@@ -1638,6 +1647,18 @@ ETF_CONF_PIN = 0.65
 #    production EV, production still decides (Nov 11-13 runs);
 #    "live" = v2 IS the stock EV (from Mon 2026-11-16). In every mode
 #    the non-effective variant is recorded in frames for the audit.
+#    CHARACTER MULTIPLIER REMOVED (2026-12-01, Dan approved;
+#    character_ev_test_2026-12-01/RESULTS.md): the stock v2 EV no
+#    longer carries the (1 + 0.25 x character) factor, so the form
+#    above now reads EV_v2 = (0.5 + 0.5 x conf) x (BASE_STOCK +
+#    fact_tilt). character graded each name against the run's own
+#    field, so one name printed different expected returns on the
+#    daily and watchlist pages; removal passed dominance on the
+#    clean 57 bed (return +19.58% vs +17.13%, blowups 19.65% vs
+#    21.23%, losing slates equal, no era worse on blowups).
+#    character is still computed and stamped on every frame row
+#    for the record. est_legacy and the ETF flat form keep the
+#    factor, exactly as before.
 FACT_W_DIVIDEND = 0.044
 FACT_W_BUYBACK = 0.046
 FACT_W_ACQUISITION = -0.071
