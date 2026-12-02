@@ -32,7 +32,25 @@ before that date are used):
                       recall at 74.2%; the full-window scan is the
                       ship's construction fix (a).) Authorization
                       amounts are not in the store and are never
-                      claimed.
+                      claimed. (2026-12-01: the Buybacks finding now
+                      also carries the coded fact's definition as a
+                      reminder — the coded fact counts ANNOUNCED or
+                      EXPANDED programs, not the executions this line
+                      reports — plus a carry-forward of the stored
+                      assessment's coded buyback fact when one is on
+                      record; see Prior coded facts.)
+  Prior coded facts   The research store's current stored assessment
+                      (on or before the as-of date), carried forward:
+                      every windowed fact it codes as set, with the
+                      evidence date and the date that evidence leaves
+                      the fact's trailing window. Added 2026-12-01
+                      after the WMT miss: the filings store cannot
+                      see repurchase authorizations, so no mechanical
+                      announcement check exists; the standing coded
+                      facts and what they rest on are the backstop,
+                      and the research store's fact-flip guard
+                      refuses an unretracted in-window flip at write
+                      time.
   Dividend increases  mechanical_facts_pit latest version filed by
                       the as-of date: declared dividends per share,
                       trailing 12m vs the prior 12m (prior vs new
@@ -258,6 +276,137 @@ def _items_of(s):
     return {x.strip() for x in str(s).split(",")}
 
 
+# ---------------------------------------------------------------------
+# Prior coded facts carry-forward (added 2026-12-01 — WMT buyback miss
+# fix). The filings store cannot see repurchase AUTHORIZATIONS (the
+# events tables carry item codes and dates only, no exhibit text), so
+# no mechanical announcement check for the coded buyback fact exists.
+# The fallback: every ledger states what the research store's current
+# assessment already codes for the windowed facts, with the evidence
+# date and the date that evidence leaves its trailing window, so a
+# fresh researcher sees the standing facts and what they rest on
+# instead of re-deriving them from recent headlines alone. On
+# 2026-12-01 the WMT researcher never saw that the stored assessment
+# coded buyback 1 on a February 2026 authorization; the fact was
+# silently re-coded 0 and WMT lost its pick.
+
+RESEARCH_STORE_JSON = os.path.join(HERE, "research_store.json")
+
+FACT_WINDOW_MONTHS = {
+    "guidance_raised": 6, "guidance_cut": 6, "beat_streak": 9,
+    "buyback": 12, "insider_buying": 6, "contract_win": 6,
+    "customer_problem": 12, "regulatory_overhang": 12,
+    "management_upheaval": 12, "debt_stress": 12, "dividend_up": 12,
+    "sector_tailwind": 3, "big_acquisition": 12,
+}
+
+
+def _add_months(d, months):
+    y = d.year + (d.month - 1 + months) // 12
+    m = (d.month - 1 + months) % 12 + 1
+    mdays = [31, 29 if (y % 4 == 0 and (y % 100 != 0 or y % 400 == 0))
+             else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+    return date(y, m, min(d.day, mdays[m - 1]))
+
+
+def _fact_int(v):
+    try:
+        return int(v or 0)
+    except (TypeError, ValueError):
+        return 0
+
+
+def _load_prior_assessments():
+    """{TICKER: stored assessment} from research_store.json, read
+    tolerantly: a missing or unreadable store yields {} and ledgers
+    simply carry no prior-fact lines (never a build failure)."""
+    try:
+        with open(RESEARCH_STORE_JSON) as fh:
+            doc = json.load(fh)
+        out = {}
+        for t, entry in (doc.get("tickers") or {}).items():
+            a = (entry or {}).get("assessment")
+            if isinstance(a, dict):
+                out[str(t).upper()] = a
+        return out
+    except Exception:
+        return {}
+
+
+def _prior_fact_state(prior, fact):
+    """For one windowed fact in a prior assessment: (value, evidence
+    max date or None, first evidence title or None)."""
+    facts = prior.get("facts") if isinstance(prior.get("facts"), dict) \
+        else {}
+    ev = prior.get("facts_evidence") \
+        if isinstance(prior.get("facts_evidence"), dict) else {}
+    entries = [e for e in (ev.get(fact) or []) if isinstance(e, dict)]
+    dates = []
+    for e in entries:
+        try:
+            dates.append(date.fromisoformat(str(e.get("date"))[:10]))
+        except ValueError:
+            pass
+    title = entries[0].get("title") if entries else None
+    return _fact_int(facts.get(fact)), (max(dates) if dates else None), \
+        title
+
+
+def _prior_coded_facts_field(prior, as_of_date):
+    """The 'Prior coded facts' ledger field: every windowed fact the
+    stored assessment codes as set, with its evidence date and the
+    date that evidence leaves the fact's trailing window."""
+    if prior is None:
+        return _f(
+            "Prior coded facts",
+            "No stored assessment on or before this date; no coded "
+            "facts carry forward.",
+            "Prior record", "Research store (research_store.json)",
+            None, carried_facts=[])
+    assessed = str(prior.get("assessed_date") or "")
+    carried = []
+    lines = []
+    for fact, months in FACT_WINDOW_MONTHS.items():
+        val, ev_date, title = _prior_fact_state(prior, fact)
+        is_set = val in (-1, 1) if fact == "sector_tailwind" \
+            else val == 1
+        if not is_set:
+            continue
+        rec = {"fact": fact, "value": val,
+               "evidence_date": str(ev_date) if ev_date else None}
+        if ev_date is None:
+            rec["window_until"] = None
+            rec["in_window"] = None
+            lines.append(
+                f"{fact} = {val} (no evidence date recorded; treat as "
+                f"unproven and verify from headlines)")
+        else:
+            until = _add_months(ev_date, months)
+            rec["window_until"] = str(until)
+            rec["in_window"] = as_of_date <= until
+            state = (f"inside its {months}-month window until {until}"
+                     if rec["in_window"] else
+                     f"its {months}-month window expired {until}")
+            lines.append(
+                f"{fact} = {val} (evidence {ev_date}: "
+                f"\"{title}\"; {state})")
+        carried.append(rec)
+    if not lines:
+        finding = (f"The stored assessment dated {assessed} codes no "
+                   f"windowed facts as set; nothing carries forward.")
+    else:
+        finding = (
+            f"The stored assessment dated {assessed} already codes "
+            f"these windowed facts. Code consistent with them: a fact "
+            f"stays set until its evidence leaves the window below, "
+            f"unless new evidence shows the prior coding was wrong "
+            f"(the store refuses an unretracted in-window flip). "
+            + "; ".join(lines) + ".")
+    return _f("Prior coded facts", finding, "Prior record",
+              "Research store (research_store.json)", assessed or None,
+              carried_facts=carried)
+
+
 def _f(field, finding, classification, source, evidence_date=None, **details):
     return {"field": field, "finding": finding,
             "classification": classification, "source": source,
@@ -289,6 +438,17 @@ def build_ledger(store, ticker, cik_int, kind, as_of):
             "repurchases, dividends, deals, borrowings of an operating "
             "company) do not apply to an ETF; fund facts are coded "
             "from flow and event coverage in the research stage.")
+
+    # Prior stored assessment for the carry-forward sections (2b and
+    # 9). PIT discipline: an assessment dated after the as-of date is
+    # ignored, so a later record can never leak into an earlier ledger.
+    # (Named prior_assessment, not prior: the debt section below uses
+    # a local `prior` for its year-earlier comparison frame.)
+    prior_assessment = getattr(store, "prior_assessments", {}).get(
+        str(ticker).upper())
+    if prior_assessment is not None and str(
+            prior_assessment.get("assessed_date") or "") > str(as_of):
+        prior_assessment = None
 
     cik_z = _z10(cik_int) if cik_int is not None else None
     f4 = store.f4[store.f4.cik == cik_int] if cik_int is not None \
@@ -380,6 +540,53 @@ def build_ledger(store, ticker, cik_int, kind, as_of):
             "No repurchase data available for this company in the "
             "available filings data.",
             UNK, "SEC 10-K/10-Q filings (XBRL, balance-sheet PIT)", None))
+
+    # ---- 2b. Buyback definition reminder + carry-forward (2026-12-01,
+    # WMT miss fix). The executions finding above answers a DIFFERENT
+    # question from the coded buyback fact (which counts announced or
+    # expanded authorizations); on 2026-12-01 that mismatch, plus the
+    # absence of the prior coding from the researcher's view, erased a
+    # live fact. The reminder states the coded definition on every
+    # ledger; the carry-forward states the standing coded fact and the
+    # date its evidence leaves the window.
+    _bb = fields[-1]
+    _bb["finding"] += (
+        " Reminder: the coded buyback fact counts a repurchase "
+        "program ANNOUNCED or EXPANDED in the trailing 12 months, "
+        "not executions; executions under an older authorization do "
+        "not establish it, and an announcement is not erased by "
+        "anything in this line.")
+    if prior_assessment is not None:
+        _bv, _bd, _bt = _prior_fact_state(prior_assessment, "buyback")
+        if _bv == 1:
+            _bb["details"]["prior_coded_buyback"] = 1
+            _bb["details"]["prior_assessed_date"] = \
+                str(prior_assessment.get("assessed_date") or "")
+            if _bd is not None:
+                _until = _add_months(_bd, 12)
+                _bb["details"]["prior_evidence_date"] = str(_bd)
+                _bb["details"]["prior_window_until"] = str(_until)
+                if asof.date() <= _until:
+                    _bb["finding"] += (
+                        f" PRIOR CODED FACT: the stored assessment "
+                        f"codes buyback = 1 on evidence dated {_bd} "
+                        f"(\"{_bt}\"); that evidence stays inside the "
+                        f"trailing-12-month window until {_until}. "
+                        f"Keep buyback at 1 unless new evidence shows "
+                        f"the prior coding was wrong.")
+                else:
+                    _bb["finding"] += (
+                        f" PRIOR CODED FACT: the stored assessment "
+                        f"codes buyback = 1 on evidence dated {_bd}, "
+                        f"whose trailing-12-month window expired "
+                        f"{_until}; a 0 coding is now consistent "
+                        f"with the record.")
+            else:
+                _bb["finding"] += (
+                    " PRIOR CODED FACT: the stored assessment codes "
+                    "buyback = 1 but recorded no evidence date; treat "
+                    "as unproven and verify from headlines across "
+                    "the full window.")
 
     # ---- 3. Dividend increases (mechanical facts, latest <= as-of) ----
     m = mech[mech.filed_date <= asof]
@@ -599,6 +806,10 @@ def build_ledger(store, ticker, cik_int, kind, as_of):
             UNK, "SEC 10-Q/10-K filings (XBRL, balance-sheet PIT, "
                  "wide debt construction)", None))
 
+    # ---- 9. Prior coded facts (carry-forward, 2026-12-01) ----
+    fields.append(_prior_coded_facts_field(prior_assessment,
+                                           asof.date()))
+
     return fields
 
 
@@ -659,6 +870,7 @@ def main(argv=None):
         z = t2c.get(t)
         cik_of[t] = int(z) if z else None
     store = Store([c for c in cik_of.values() if c is not None])
+    store.prior_assessments = _load_prior_assessments()
 
     index = {"as_of": as_of, "built_at": pd.Timestamp.now().isoformat(),
              "data_vintages": store.vintages, "ledgers": {}}

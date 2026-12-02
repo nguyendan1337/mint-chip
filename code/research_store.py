@@ -69,13 +69,24 @@ _ASSESSMENT_FIELDS = ("event_dependence", "continuation", "confidence",
                       # facts and the mechanical values are auditable.
                       # Recording only — nothing scores, gates, or ranks
                       # from it.
-                      "mech_prefill")
+                      "mech_prefill",
+                      # FACT-FLIP GUARD (2026-12-01, WMT buyback miss
+                      # fix): "fact_retractions" carries the researcher's
+                      # recorded reasons for turning OFF a windowed fact
+                      # whose prior supporting evidence is still inside
+                      # that fact's trailing window: a list of
+                      # {"fact": ..., "reason": ..., "date": ...}.
+                      # put_assessment refuses an in-window flip with no
+                      # retraction on file (see check_fact_flips).
+                      # Recording only — nothing scores, gates, or ranks
+                      # from it.
+                      "fact_retractions")
 _COMPARE_FIELDS = ("event_dependence", "continuation", "confidence",
                    "risks", "rationale", "assessed_date",
                    "news_checked_through", "earnings_note",
                    "exclude", "exclude_reason",
                    "facts", "facts_evidence",
-                   "news_sweep", "coder", "mech_prefill")
+                   "news_sweep", "coder", "mech_prefill", "fact_retractions")
 
 
 def _today_str():
@@ -202,13 +213,156 @@ def get_assessment(store, ticker):
     return entry.get("assessment")
 
 
-def put_assessment(store, ticker, assessment, by):
+# ---------------------------------------------------------------------
+# FACT-FLIP GUARD (added 2026-12-01 — WMT buyback miss fix).
+#
+# The failure this prevents: on 2026-12-01 a fresh WMT assessment coded
+# buyback 0 with no evidence and no comment, silently erasing a fact the
+# 2026-11-23 assessment had coded 1 on a February 2026 authorization
+# announcement still inside the fact's trailing 12 months. The flip cost
+# WMT its pick (expected return +15.2% -> +11.2%, sector cap filled by
+# lower names). Nothing anywhere compared the new facts to the stored
+# ones: the store overwrote silently, the freshness report shows only
+# dates, and the store keeps no history. A blast-radius diff of that
+# run found 79 unjustified in-window 1->0 flips across 54 names.
+#
+# The guard compares, on any put that would REPLACE the stored
+# assessment (newer assessed_date), the windowed facts old vs new:
+#   * Turning OFF a fact whose recorded supporting evidence is still
+#     inside the fact's trailing window (at the new assessed_date) is
+#     REFUSED unless the new assessment carries a "fact_retractions"
+#     entry for that fact with a non-empty reason (the event was
+#     mis-coded before, was rescinded, the evidence was wrong, ...).
+#   * Turning a fact ON with no named evidence in the new assessment's
+#     facts_evidence is REFUSED (the standing "no evidence, no fact"
+#     rule, now enforced at the write).
+#   * Flips whose prior evidence has aged out of the window, and flips
+#     of facts the prior coding never supported with evidence, are
+#     ALLOWED and reported as notices on stderr — visible, not silent.
+# miss_recent is deliberately unwindowed: it describes the most recent
+# reported quarter and turns over on new prints, not on a clock.
+
+FACT_WINDOW_DAYS = {
+    "guidance_raised": 183, "guidance_cut": 183, "beat_streak": 274,
+    "buyback": 365, "insider_buying": 183, "contract_win": 183,
+    "customer_problem": 365, "regulatory_overhang": 365,
+    "management_upheaval": 365, "debt_stress": 365, "dividend_up": 365,
+    "sector_tailwind": 92, "big_acquisition": 365,
+}
+
+
+class FactFlipViolation(ValueError):
+    """A put tried to contradict the stored record's windowed facts
+    without a recorded basis. The write is refused; nothing is stored."""
+
+
+def _parse_iso_date(s):
+    try:
+        return datetime.strptime(str(s)[:10], "%Y-%m-%d").date()
+    except (ValueError, TypeError):
+        return None
+
+
+def _fact_value(facts, fact):
+    try:
+        return int((facts or {}).get(fact) or 0)
+    except (TypeError, ValueError):
+        return 0
+
+
+def _fact_is_set(fact, value):
+    if fact == "sector_tailwind":
+        return value in (-1, 1)
+    return value == 1
+
+
+def check_fact_flips(old, new):
+    """Compare OLD (stored) vs NEW (incoming) windowed facts. Returns
+    (violations, notices): two lists of human-readable strings.
+    Violations block the write; notices are printed so allowed flips
+    stay on the record. Pure function of the two assessment dicts."""
+    violations, notices = [], []
+    if not isinstance((old or {}).get("facts"), dict):
+        return violations, notices
+    old_facts = old["facts"]
+    new_facts = new.get("facts") if isinstance(new.get("facts"), dict) \
+        else {}
+    old_ev = old.get("facts_evidence") \
+        if isinstance(old.get("facts_evidence"), dict) else {}
+    new_ev = new.get("facts_evidence") \
+        if isinstance(new.get("facts_evidence"), dict) else {}
+    ref = (_parse_iso_date(new.get("assessed_date"))
+           or _parse_iso_date(old.get("assessed_date"))
+           or date.today())
+    retractions = {}
+    for r in new.get("fact_retractions") or []:
+        if (isinstance(r, dict) and r.get("fact")
+                and str(r.get("reason") or "").strip()):
+            retractions[str(r["fact"])] = r
+    for fact, window in FACT_WINDOW_DAYS.items():
+        ov = _fact_value(old_facts, fact)
+        nv = _fact_value(new_facts, fact)
+        if _fact_is_set(fact, ov) and nv != ov:
+            entries = [e for e in (old_ev.get(fact) or [])
+                       if isinstance(e, dict)]
+            dates = [d for d in (_parse_iso_date(e.get("date"))
+                                 for e in entries) if d]
+            if not entries:
+                notices.append(
+                    f"{fact} {ov}->{nv}: prior coding recorded no "
+                    f"evidence; flip allowed (the prior coding was "
+                    f"unsupported, so there is nothing to retract)")
+            elif not dates:
+                if fact in retractions:
+                    notices.append(
+                        f"{fact} {ov}->{nv}: retraction on file (prior "
+                        f"evidence dates unparseable)")
+                else:
+                    violations.append(
+                        f"{fact} {ov}->{nv}: prior evidence entries "
+                        f"carry no parseable date, so aging out of the "
+                        f"{window}-day window cannot be shown; restore "
+                        f"the fact or add a fact_retractions entry")
+            elif (ref - max(dates)).days <= window:
+                if fact in retractions:
+                    notices.append(
+                        f"{fact} {ov}->{nv}: in-window flip WITH a "
+                        f"retraction on file")
+                else:
+                    violations.append(
+                        f"{fact} {ov}->{nv}: prior evidence dated "
+                        f"{max(dates)} is still inside the {window}-day "
+                        f"window at {ref}; restore the fact or add a "
+                        f"fact_retractions entry "
+                        f"({{\"fact\": \"{fact}\", \"reason\": \"...\", "
+                        f"\"date\": \"{ref}\"}})")
+            else:
+                notices.append(
+                    f"{fact} {ov}->{nv}: prior evidence dated "
+                    f"{max(dates)} aged out of the {window}-day window; "
+                    f"flip allowed")
+        elif not _fact_is_set(fact, ov) and _fact_is_set(fact, nv):
+            if not (new_ev.get(fact) or []):
+                violations.append(
+                    f"{fact} {ov}->{nv}: fact set without named "
+                    f"evidence in facts_evidence (no evidence, no fact)")
+    return violations, notices
+
+
+def put_assessment(store, ticker, assessment, by, enforce_fact_guard=True):
     """Store an assessment. Conflict rule: newer assessed_date wins; on a
     tie the existing entry is kept (first writer wins) and the collision is
     reported. One tie exception: a re-save that differs only in the
     "news_sweep" stamp merges the stamp in ('kept-tie-stamped'; see the
     tie branch below). Returns one of: 'added', 'replaced', 'kept-newer',
     'kept-tie', 'kept-tie-stamped', 'noop-identical'.
+
+    FACT-FLIP GUARD (2026-12-01): on the replace path (newer
+    assessed_date), check_fact_flips compares the windowed facts against
+    the stored record; an unjustified contradiction raises
+    FactFlipViolation and NOTHING is written. enforce_fact_guard=False
+    exists only for the legacy migration merge, whose files predate the
+    guard; every production writer (both flows' CLIs) enforces it.
     """
     t = str(ticker).upper()
     tickers = store.setdefault("tickers", {})
@@ -232,6 +386,19 @@ def put_assessment(store, ticker, assessment, by):
     if _assessments_equal(old, new):
         return "noop-identical"
     old_date = str(old.get("assessed_date") or "")
+    # FACT-FLIP GUARD (2026-12-01): checked before the replace below,
+    # so a refused write leaves the stored record untouched. Notices
+    # print to stderr — in the run logs they are the visible record
+    # that a windowed fact changed and why it was allowed to.
+    if enforce_fact_guard and new_date > old_date:
+        _violations, _notices = check_fact_flips(old, new)
+        for _n in _notices:
+            print(f"FACT-FLIP GUARD [{t}]: {_n}", file=sys.stderr)
+        if _violations:
+            raise FactFlipViolation(
+                f"{t}: put refused — the {new_date} assessment "
+                f"contradicts the stored {old_date} record without a "
+                f"recorded basis:\n  - " + "\n  - ".join(_violations))
     if new_date > old_date:
         entry["assessment"] = new
         return "replaced"
@@ -435,7 +602,12 @@ def migrate_from_legacy(llm_path, watchlist_path):
         with open(path) as f:
             data = json.load(f)
         for t, a in ((data or {}).get("stocks") or {}).items():
-            outcome = put_assessment(store, t, a, by)
+            # The legacy files predate the fact-flip guard (2026-12-01)
+            # and were coded under the same era's protocol on both
+            # sides; the merge is a one-off historical import, not a
+            # fresh research write, so the guard does not apply.
+            outcome = put_assessment(store, t, a, by,
+                                     enforce_fact_guard=False)
             report[outcome] = report.get(outcome, 0) + 1
             if outcome == "added":
                 report["per_source"][by] += 1
@@ -641,7 +813,15 @@ def main(argv=None):
             return 2
         with locked_store(args.store):
             store = load_store(args.store)
-            outcome = put_assessment(store, args.ticker, payload, args.by)
+            try:
+                outcome = put_assessment(store, args.ticker, payload,
+                                         args.by)
+            except FactFlipViolation as e:
+                # Refused BEFORE any write: the store file is untouched
+                # (save_store below never runs). Exit 3 so the calling
+                # flow sees a hard failure, not a silent skip.
+                print(f"put-assessment REFUSED: {e}", file=sys.stderr)
+                return 3
             save_store(store, args.store)
         print(json.dumps({"ticker": args.ticker.upper(),
                           "outcome": outcome}))
