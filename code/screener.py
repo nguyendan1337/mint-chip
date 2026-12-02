@@ -4319,10 +4319,16 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
         "  if(b) b.click();\n"
         "});\n")
         if str(meta.get("mode", "")).lower() == "watchlist" else "")
+    # Watchlist page identity (Dan's directive, 2026-12-01): the watchlist
+    # page names itself in the tab title and the main heading. The daily
+    # page's title and heading stay exactly as they were.
+    _is_wl = str(meta.get("mode", "")).lower() == "watchlist"
+    _page_title = "Mint (Chip) Watchlist" if _is_wl else "Mint (Chip)"
+    _h1_suffix = " <span>Watchlist</span>" if _is_wl else ""
     html_doc = f"""<!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>Mint (Chip)</title>
+<title>{_page_title}</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌱</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -4553,7 +4559,7 @@ a.navbtn:hover {{ background:
 }}
 </style></head>
 <body>
-<h1>Mint <span class="chip">(Chip)</span></h1>
+<h1>Mint <span class="chip">(Chip)</span>{_h1_suffix}</h1>
 <div class="tagline">Straight from the Mint.</div>
 <div class="subhead">{ _html.escape(meta.get("heading") or f"Top picks vs {bench_label}") }, { _html.escape(now) }</div>
 { '<div class="navwrap"><a class="navbtn" href="index.html">&larr; Mint picks</a></div>' if meta.get("mode") == "watchlist" else '<div class="navwrap"><a class="navbtn" href="watchlist.html">Dan&apos;s watchlist &rarr;</a></div>' }
