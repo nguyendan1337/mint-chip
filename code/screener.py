@@ -267,19 +267,28 @@ def get_all_screener_stocks(min_mcap=2_000_000_000, min_price=5.0):
         return []
 
 
-def _prior_info_records(tickers, cache_root):
+def _prior_info_records(tickers, cache_root, only_date=None):
     """Most recent cached info records for tickers, recovered from prior
     StepCache date partitions (fundamentals_*.pkl / etf_fundamentals_*.pkl),
     newest partition first. A record counts only if it passes the same
-    validity test as a fresh fetch. Returns {ticker: info}."""
+    validity test as a fresh fetch. Returns {ticker: info}.
+
+    only_date (2026-12-02, download audit C-1): restrict the scan to one
+    partition. get_fundamentals uses it to consult TODAY's per-set blobs
+    before fetching, without letting prior-day records pre-empt a fresh
+    fetch (prior days remain failure-fallback only, as before)."""
     import glob as _glob
     import pickle as _pickle
     want = set(tickers)
     found = {}
     if not want or not cache_root or not os.path.isdir(cache_root):
         return found
-    dates = sorted((d for d in os.listdir(cache_root)
-                    if len(d) == 8 and d.isdigit()), reverse=True)
+    if only_date:
+        dates = [only_date] if os.path.isdir(
+            os.path.join(cache_root, only_date)) else []
+    else:
+        dates = sorted((d for d in os.listdir(cache_root)
+                        if len(d) == 8 and d.isdigit()), reverse=True)
     for d in dates:
         if not want:
             break
@@ -311,10 +320,54 @@ def get_fundamentals(tickers, workers=6, cache_root=None):
     with backoff before being given up, and a ticker still missing after
     that falls back to its most recent cached info record from a prior
     run's StepCache partition (cache_root) rather than running blind.
-    Every fallback use is logged."""
+    Every fallback use is logged.
+
+    PER-TICKER INFO CACHE (2026-12-02, download audit C-1): when
+    cache_root is supplied, each ticker is first served from its own
+    same-day StepCache entry (info_<TICKER>, the px_<TICKER> pattern),
+    then from today's per-set blobs (fundamentals_*/etf_fundamentals_*),
+    and only the remainder is fetched; every successful fetch writes
+    its info_<TICKER> entry. Because all three callers (daily stocks,
+    ETF leg, run_watchlist) come through here, the watchlist no longer
+    bypasses the cache and subset/superset calls share records.
+    NUANCE, accepted per the audit (INVENTORY Note A): a flow may now
+    reuse a record fetched earlier the same day by another flow (e.g.
+    the watchlist reusing the daily run's record from ~30 minutes
+    earlier). The only price-like fields any consumer reads are
+    regularMarketPrice — used as a validity gate and as a fallback
+    behind the downloaded closes — plus average-volume fields, also
+    fallback-only; everything else consumed is filing-cadence data.
+    Same-day values are the values a fresh fetch would return today."""
     log(f"Fetching fundamentals for {len(tickers)} tickers ({workers} threads)...")
     infos = {}
     from concurrent.futures import ThreadPoolExecutor
+
+    cache = None
+    if cache_root:
+        try:
+            from cache import StepCache
+            cache = StepCache(cache_root, log=log,
+                              date_str=pipeline_today())
+        except Exception:
+            cache = None
+    todo = list(tickers)
+    if cache is not None:
+        todo = []
+        for t in tickers:
+            hit = cache.get(f"info_{t}")
+            if hit and hit.get("regularMarketPrice") is not None:
+                infos[t] = hit
+            else:
+                todo.append(t)
+        if todo and len(infos) < len(tickers):
+            blob = _prior_info_records(todo, cache_root,
+                                       only_date=pipeline_today())
+            if blob:
+                infos.update(blob)
+                todo = [t for t in todo if t not in infos]
+        if infos:
+            log(f"fundamentals: {len(infos)}/{len(tickers)} tickers "
+                f"served from today's per-ticker/per-set cache")
 
     def fetch(t):
         for attempt in range(3):
@@ -330,12 +383,14 @@ def get_fundamentals(tickers, workers=6, cache_root=None):
 
     done = 0
     with ThreadPoolExecutor(max_workers=workers) as ex:
-        for t, info in ex.map(fetch, tickers):
+        for t, info in ex.map(fetch, todo):
             done += 1
             if done % 50 == 0:
-                log(f"  fundamentals {done}/{len(tickers)}...")
+                log(f"  fundamentals {done}/{len(todo)}...")
             if info:
                 infos[t] = info
+                if cache is not None:
+                    cache.put(f"info_{t}", info)
             time.sleep(0.05)
     log(f"Got fundamentals for {len(infos)}/{len(tickers)} tickers")
     missing = [t for t in tickers if t not in infos]
@@ -455,6 +510,24 @@ def download_prices(tickers, period="1y", batch_size=80, min_rows=50):
     """
     tickers = list(dict.fromkeys(tickers))  # dedupe, keep order
     log(f"Downloading {period} prices for {len(tickers)} tickers (this takes a bit)...")
+    # --- PRICE CACHE AMENDMENT (2026-12-02, Dan directed) -------------------
+    # download_prices now routes through price_store.get_closes: a
+    # persistent per-ticker store (price_cache/, one file per ticker)
+    # that fetches only the missing tail (batched, 15-trading-day
+    # overlap, overlap-rescale for Yahoo retroactive adjustments),
+    # slices the requested period window locally, and falls back to
+    # Stooq (splice-scaled) after one per-ticker retry round. The
+    # signature and return contract ({ticker: Close Series}, tickers
+    # shorter than min_rows absent) are unchanged. If price_store is
+    # unavailable, the legacy fresh-download path below runs exactly
+    # as before. See price_store.py for the full design.
+    try:
+        import price_store as _price_store
+        return _price_store.get_closes(tickers, period=period,
+                                       min_rows=min_rows, log=log,
+                                       batch_size=batch_size)
+    except Exception as _ps_e:
+        log(f"  price_store unavailable ({_ps_e}), using legacy download")
     closes = {}
 
     def extract(data, batch):
@@ -677,9 +750,26 @@ def build_scores(closes, infos, min_rows=120):
     return df.sort_values("base_score", ascending=False)
 
 
-def _enrich_one(t):
+def _enrich_one(t, cache=None):
     """Insider net selling / market cap (90d) and days to next earnings.
-    Returns (ticker, insider_ratio, earnings_in_days); None when unknown."""
+    Returns (ticker, insider_ratio, earnings_in_days); None when unknown.
+
+    EARNINGS-DATES TABLE SHARING (2026-12-02, download audit C-3): the
+    raw earnings_dates table is read through / written through the
+    per-ticker StepCache entry earn_dates_<TICKER> when a cache is
+    supplied, so the earnings-gap step (_earnings_dates_one) reuses the
+    table enrichment already fetched, and vice versa. Same-day table,
+    same values; only the endpoint call is saved.
+
+    POSITIVE-ONLY PERSISTENCE (2026-12-02, same rule as the IU cache):
+    the fetch's failure return is None (a failed earnings_dates access
+    raises — swallowed below, leaving ed None — or returns None), so
+    None is NEVER persisted and the next call re-attempts the fetch.
+    A successfully fetched table IS persisted even when it is empty
+    (len 0 is a legitimate no-dates answer, distinguishable from the
+    None failure return once stored, since StepCache.get returns None
+    only on a miss); the earlier `len(ed)` write condition conflated
+    the two and re-fetched legitimately empty tables on every call."""
     insider_ratio, earn_days = None, None
     try:
         tk = yf.Ticker(t)
@@ -698,7 +788,16 @@ def _enrich_one(t):
         except Exception:
             pass
         try:
-            ed = tk.earnings_dates
+            ed = None
+            if cache is not None:
+                ed = cache.get(f"earn_dates_{t}")
+            if ed is None:
+                ed = tk.earnings_dates
+                if cache is not None and ed is not None:
+                    try:
+                        cache.put(f"earn_dates_{t}", ed)
+                    except Exception:
+                        pass
             if ed is not None and len(ed):
                 idx = ed.index
                 try:
@@ -719,18 +818,65 @@ def _enrich_one(t):
     return t, insider_ratio, earn_days
 
 
-def enrich_candidates(tickers, workers=6):
-    """Threaded insider + earnings enrichment for top candidates."""
+def enrich_candidates(tickers, workers=6, cache=None):
+    """Threaded insider + earnings enrichment for top candidates.
+
+    PER-TICKER ENRICH CACHE (2026-12-02, download audit C-3): results
+    are cached per ticker (enrich_<TICKER>) in the StepCache, so a
+    ticker appearing in two enrichment sets in one day (the top-100
+    enrich_* set and the whole-funnel fence_enrich_* set) is computed
+    once; the callers' per-set blobs remain as the outer layer. The
+    marketCap .info call inside _enrich_one is NOT replaced by the
+    fundamentals record: _fence_screen_stocks receives only the scored
+    frame (no infos dict, no market-cap column), so the record is not
+    reliably available at every call site (audit C-3 part (iii),
+    skipped 2026-12-02).
+
+    POSITIVE-ONLY PERSISTENCE (2026-12-02, same rule as the IU cache):
+    _enrich_one swallows every fetch exception, so an all-failure pass
+    surfaces as insider_ratio=None AND earnings_in_days=None. That
+    result is served to THIS call exactly as before but is NEVER
+    persisted — the next set or run re-attempts it instead of freezing
+    a transient failure as a confirmed no-insider/no-earnings answer.
+    Any result carrying at least one real fetched component (either
+    field non-None) IS persisted. Residual ambiguity, accepted: a
+    genuinely data-less ticker (no insider trades in 90d and no future
+    earnings date on a successfully fetched table) also yields
+    (None, None) and so is re-fetched on later calls rather than
+    cached — re-fetching is the safe direction under the rule."""
+    from cache import StepCache
     from concurrent.futures import ThreadPoolExecutor
-    log(f"Enriching {len(tickers)} candidates (insider + earnings)...")
+    if cache is None:
+        cache = StepCache("cache", log=log, date_str=pipeline_today())
     out = {}
-    with ThreadPoolExecutor(max_workers=workers) as ex:
-        done = 0
-        for t, ir, ed in ex.map(_enrich_one, tickers):
-            done += 1
-            if done % 25 == 0:
-                log(f"  enrichment {done}/{len(tickers)}...")
-            out[t] = {"insider_ratio": ir, "earnings_in_days": ed}
+    todo = []
+    for t in tickers:
+        hit = None
+        try:
+            hit = cache.get(f"enrich_{t}")
+        except Exception:
+            hit = None
+        if hit is not None:
+            out[t] = hit
+        else:
+            todo.append(t)
+    if out:
+        log(f"enrichment: {len(out)}/{len(tickers)} from per-ticker cache")
+    if todo:
+        log(f"Enriching {len(todo)} candidates (insider + earnings)...")
+        with ThreadPoolExecutor(max_workers=workers) as ex:
+            done = 0
+            for t, ir, ed in ex.map(
+                    lambda t: _enrich_one(t, cache), todo):
+                done += 1
+                if done % 25 == 0:
+                    log(f"  enrichment {done}/{len(todo)}...")
+                out[t] = {"insider_ratio": ir, "earnings_in_days": ed}
+                if ir is not None or ed is not None:
+                    try:
+                        cache.put(f"enrich_{t}", out[t])
+                    except Exception:
+                        pass
     return out
 
 
@@ -793,7 +939,9 @@ def log_levers(args):
         f"{ETF_STRIKE_BAR}+ strikes = barred; barred names stay "
         f"honorable-mention eligible")
     log(f"stock eligibility gate (2026-11-06): implied upside >= 0 "
-        f"and dep_used < {STOCK_GATE_MAX_DEP:.2f}; EY band leg "
+        f"(dep_used >= {STOCK_GATE_MAX_DEP:.2f} no longer bars since "
+        f"2026-12-02: it takes a {DEP_GATE_HAIRCUT:.0%} expected-return "
+        f"haircut in est_parts instead); EY band leg "
         f"(2026-11-21): mechanical earnings yield inside "
         f"[{EY_BAND_LO * 100:.2f}%, {EY_BAND_HI * 100:.2f}%] bars "
         f"(undetermined yield never bars); balance-sheet pocket legs "
@@ -1229,6 +1377,7 @@ def est_parts(row, dep, cont, conf=1.0):
     # RESEARCH REDESIGN v2 EV (stocks only; see the FACT_W_* block):
     # recorded in every mode; effective only when _EV_MODE == "live".
     est_v2 = None
+    dep_haircut = 0.0
     fact_tilt, research_score, no_signal, dep_override = 0.0, None, None, False
     _f4_buy = None
     _exec_only = None
@@ -1263,6 +1412,19 @@ def est_parts(row, dep, cont, conf=1.0):
         # record; it no longer moves the stock EV. est_legacy and
         # the ETF flat form below keep the factor, exactly as before.
         est_v2 = conf_adj * (base_rate + cont_tilt + fact_tilt)
+        # DEP GATE HAIRCUT (2026-12-02; see DEP_GATE_HAIRCUT): at or
+        # above the 0.30 dependence line the stock is no longer
+        # excluded — its expected return takes an additive 2-point
+        # haircut here, inside the EV itself, so the figure printed
+        # on both pages, the +5% floor, the EV ordering and the
+        # watchlist ratings' ER leg all read the same haircut number
+        # (the K1 construction exactly: EV reduced by 2pp for
+        # dep >= 0.30, floor and ordering on the reduced figure).
+        # dep here is the dep_used every caller passes (stocks are
+        # never ceiling-capped, so dep_used == the assessed dep).
+        if dep >= STOCK_GATE_MAX_DEP:
+            dep_haircut = DEP_GATE_HAIRCUT
+            est_v2 = est_v2 - dep_haircut
     else:
         # ETF FLAT EV (2026-11-10, Dan approved; etf_redesign_2026-11-10):
         # the production form anti-sorted blowups (its top quartile blew
@@ -1293,6 +1455,7 @@ def est_parts(row, dep, cont, conf=1.0):
             "cont_tilt": cont_tilt,
             "dep": dep, "dep_ev": dep_ev, "cont": cont, "conf": conf,
             "est": est, "est_legacy": est_legacy, "est_v2": est_v2,
+            "dep_haircut": dep_haircut,
             "fact_tilt": fact_tilt, "research_score": research_score,
             "no_signal": no_signal, "dep_override": dep_override,
             "f4_buy": _f4_buy,
@@ -1446,6 +1609,24 @@ RETENTION_BAND = 5.0
 # in est_parts (first STOCK_UP_T1 of the 6m run at full weight, beyond
 # at STOCK_UP_FACTOR, run capped at STOCK_UP_CAP).
 STOCK_GATE_MAX_DEP = 0.30
+# DEP GATE HAIRCUT (2026-12-02, Dan's ship directive "do 1,2"; K1 of
+# combined_program_2026-12-02): the dep leg of the stock eligibility
+# gate is CONVERTED, not loosened. A stock at or above
+# STOCK_GATE_MAX_DEP is no longer excluded from picks; instead its
+# expected return (est_v2 in est_parts, the live stock EV) carries an
+# additive haircut of DEP_GATE_HAIRCUT and the name competes normally
+# — the +5% floor, EV ordering, sector cap, stability grade and
+# two-strike gate all read the haircut figure. K1 raced the coded
+# 2022-2025 record (840 rows / 169 names / 16 quarterly dates): the
+# 0.30 exclusion's kept-out names returned +25.06% vs +10.17% for the
+# admitted, and the 2pp haircut arm DOMINATED the current layer
+# (return +18.84% vs +13.21% per pick, blowups 11.87% vs 14.07%,
+# losing slates 6.25% vs 18.75%, chained 13.59x vs 6.68x; the safety
+# standout of the four dominating arms). dep itself is unchanged
+# everywhere else: the fact-term zeroing at dep >= 0.50, the
+# two-strike dep strike, the 0.70 event veto and the watchlist
+# ratings (incl. the v3 dep >= 0.70 HOLD cap) all keep their rules.
+DEP_GATE_HAIRCUT = 0.02
 # EY BAND GATE (2026-11-21, Dan's directive "verify, then ship into
 # mint" after the frozen test in nightshade/mint_ey_band_2026-11-21):
 # a third leg of the stock eligibility gate below. A stock cannot be
@@ -1633,8 +1814,10 @@ ETF_CONF_PIN = 0.65
 #    buyback turns into a risk marker, while the acquisition penalty
 #    deepens (interaction test, tests/chosen_configuration.md). The
 #    acquisition charge applies at every dependence level. dep itself
-#    is unchanged everywhere else: the 0.30 eligibility gate, the
-#    two-strike dep strike, the 0.70 veto, watchlist ratings.
+#    is unchanged everywhere else: the 0.30 line (an eligibility gate
+#    until 2026-12-02, since then the DEP_GATE_HAIRCUT trigger in
+#    est_parts), the two-strike dep strike, the 0.70 veto, watchlist
+#    ratings.
 #    A recorded research score (no EV weight) rides along:
 #      0.499 x dividend_up + 0.172 x buyback + 0.081 x beat_streak
 #        - 0.253 x big_acquisition   (beat_streak is a downside-only
@@ -2091,20 +2274,15 @@ def _stamp_ey_facts(recs):
     todo = [t for t in tickers if t not in _EY_STAMP_MEMO]
     prices = {}
     if todo:
+        # PRICE CACHE (2026-12-02): routed through download_prices /
+        # price_store with min_rows=1 — semantics preserved exactly:
+        # last close per ticker, non-empty series only.
         try:
-            import yfinance as _yf
-            _px = _yf.download(todo, period="5d", auto_adjust=True,
-                               progress=False, threads=True)["Close"]
-            if hasattr(_px, "columns"):
-                for t in todo:
-                    if t in _px.columns:
-                        _s = _px[t].dropna()
-                        if len(_s):
-                            prices[t] = float(_s.iloc[-1])
-            else:  # single-ticker frame comes back as a Series
-                _s = _px.dropna()
-                if len(_s):
-                    prices[todo[0]] = float(_s.iloc[-1])
+            _closes = download_prices(todo, period="5d", min_rows=1)
+            for t in todo:
+                _s = _closes.get(t)
+                if _s is not None and len(_s.dropna()):
+                    prices[t] = float(_s.dropna().iloc[-1])
         except Exception:
             prices = {}
     results = {}
@@ -2614,7 +2792,7 @@ def _fence_screen_stocks(df, cache=None):
     if missing:
         log(f"fence screen: enriching {len(missing)} funnel stocks "
             f"(earnings dates)")
-        enr.update(enrich_candidates(missing))
+        enr.update(enrich_candidates(missing, cache=cache))
         cache.put(enr_key, enr)
     earn_days = {t: (enr.get(t) or {}).get("earnings_in_days")
                  for t in tickers}
@@ -2869,10 +3047,34 @@ def _etf_tier_of(r):
     return None, f"{len(strikes)} strikes: " + "; ".join(strikes)
 
 
-def _earnings_dates_one(t):
-    """(ticker, [past earnings dates as naive Timestamps]) — never raises."""
+def _earnings_dates_one(t, cache=None):
+    """(ticker, [past earnings dates as naive Timestamps]) — never raises.
+
+    EARNINGS-DATES TABLE SHARING (2026-12-02, download audit C-3): the
+    raw table is read through / written through the same per-ticker
+    StepCache entry (earn_dates_<TICKER>) _enrich_one uses, so whichever
+    step runs first pays for the endpoint call and the other reuses the
+    identical same-day table.
+
+    POSITIVE-ONLY PERSISTENCE (2026-12-02, same rule as the IU cache,
+    mirroring _enrich_one): the fetch's failure return is None (a
+    failed access raises — caught by the outer fail-soft handler,
+    which returns before any write — or returns None), so None is
+    NEVER persisted and the next call re-attempts the fetch; a
+    successfully fetched table IS persisted even when empty (len 0),
+    a legitimate no-dates answer the earlier `len(ed)` write condition
+    conflated with failure."""
     try:
-        ed = yf.Ticker(t).earnings_dates
+        ed = None
+        if cache is not None:
+            ed = cache.get(f"earn_dates_{t}")
+        if ed is None:
+            ed = yf.Ticker(t).earnings_dates
+            if cache is not None and ed is not None:
+                try:
+                    cache.put(f"earn_dates_{t}", ed)
+                except Exception:
+                    pass
         if ed is None or not len(ed):
             return t, []
         idx = ed.index
@@ -2960,7 +3162,8 @@ def attach_earnings_gap_inputs(df, cache=None):
         dates = {}
         from concurrent.futures import ThreadPoolExecutor
         with ThreadPoolExecutor(max_workers=6) as ex:
-            for t, ds in ex.map(_earnings_dates_one, need):
+            for t, ds in ex.map(
+                    lambda t: _earnings_dates_one(t, cache), need):
                 dates[t] = ds
         moves = {t: typical_earnings_move(closes.get(t), dates.get(t))
                  for t in need}
@@ -3008,13 +3211,65 @@ def attach_implied_upside(df, cache=None):
     dkey = "implied_upside_detail_" + StepCache.tickers_key(tickers)
     detail = cache.get(dkey)
     if detail is None:
-        try:
-            from pick_checks import implied_upside_detail_map
-            detail = implied_upside_detail_map(tickers) or {}
-        except Exception as e:
-            log(f"implied upside inputs: fetch failed ({e}) — iu "
-                f"input fields will be blank this run")
-            detail = {}
+        # PER-TICKER IU CACHE (2026-12-02, download audit C-4;
+        # positive-only amendment, 2026-12-02 download-fix rehearsal):
+        # before fetching, assemble the detail map from per-ticker
+        # entries (iu_<TICKER>) and fetch only the misses, so the pool
+        # pass reuses the funnel pass's results for shared tickers
+        # instead of re-calling .info under a second set-hash. RULE:
+        # a per-ticker entry may only ever store a POSITIVE result (a
+        # real detail record). implied_upside_detail_map returns None
+        # for "unavailable", and None conflates "no analyst target"
+        # with "fetch failed" (pick_checks' own docstring says so),
+        # so a None result is served to THIS call as detail[t] = None
+        # exactly as the original code served it, but is NEVER
+        # persisted — the next set or run re-attempts it, which is
+        # the original code's recovery property. WHY: the first C-4
+        # build cached an empty-dict sentinel for every None, freezing
+        # transient (rate-limited) fetch failures as confirmed
+        # no-target; the 2026-12-02 rehearsal's Phase B then assembled
+        # detail from those poisoned sentinels, fetched nothing, and
+        # served iu_target/iu_analysts/iu_date for only 28/175 rows,
+        # vs 174/175 for the control, whose per-set keys forced a
+        # fresh Phase B fetch. (A pre-amendment sentinel entry — an
+        # empty dict — is likewise treated as a miss on read, never
+        # as a hit.) The record carries its own iu_date (the original
+        # fetch date — same day, by the partition), so keying changes
+        # nothing about what the values claim. A wholesale fetch
+        # failure writes no per-ticker entries, mirroring the old
+        # fail-soft behaviour.
+        detail = {}
+        fetch = []
+        for t in tickers:
+            ent = cache.get(f"iu_{t}")
+            if not ent:
+                fetch.append(t)
+            else:
+                detail[t] = ent
+        if fetch:
+            try:
+                from pick_checks import implied_upside_detail_map
+                fetched = implied_upside_detail_map(fetch) or {}
+            except Exception as e:
+                log(f"implied upside inputs: fetch failed ({e}) — iu "
+                    f"input fields will be blank this run")
+                fetched = {}
+            if fetched:
+                for t in fetch:
+                    if t in fetched:
+                        detail[t] = fetched[t]
+                        if isinstance(fetched[t], dict) and fetched[t]:
+                            cache.put(f"iu_{t}", fetched[t])
+                    elif t not in detail:
+                        detail[t] = None
+            elif not detail:
+                # Wholesale failure with nothing cached either: keep
+                # the pre-C-4 behaviour — an empty detail map, so the
+                # plain implied_upside_map below gets its own attempt.
+                detail = {}
+            else:
+                for t in fetch:
+                    detail.setdefault(t, None)
         cache.put(dkey, detail)
     m = cache.get(key)
     if m is None:
@@ -3160,7 +3415,7 @@ def watchlist_quality_summary(ratings, evs, tickers=None):
                         f"{tickers[drag]} ({evf[drag]:+.1%}) drags")
             if _scr_i:
                 _top = max(_scr_i, key=lambda i: evf[i])
-                out += (f"; {tickers[_top]} (ETF score {evf[_top]:.0f}) "
+                out += (f"; {tickers[_top]} (ETF score {evf[_top]:.1f}) "
                         f"leads the funds")
         except Exception:
             pass
@@ -3926,9 +4181,13 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
     def ev_fmt(val, is_etf):
         # ETF SCORE (2026-11-12): the fund figure prints as a plain
         # 0-100 number (no % sign, no leading +); stocks keep percent.
+        # ONE DECIMAL (2026-12-02, Dan's directive): fund scores print
+        # with one decimal place (88.15 -> "88.2", 82 -> "82.0"); the
+        # whole-number rendering hid real differences between funds
+        # once the volatility leg spread the scores out.
         if is_etf:
             try:
-                return f"{float(val):.0f}"
+                return f"{float(val):.1f}"
             except Exception:
                 return ""
         return pct(val)
@@ -4203,8 +4462,9 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
 "<p><b>Question the story.</b> Survivors get researched: the news behind\n"
 "each name, not just the numbers. How much of the story depends on things\n"
 "outside the company&apos;s control, like wars, hype, or one-time\n"
-"windfalls? Too much, and it is out. For the rest, how likely is the\n"
-"strength to continue, and how much do we trust our read?</p>\n"
+"windfalls? Too much, and its expected return is marked down. Either\n"
+"way, how likely is the strength to continue, and how much do we\n"
+"trust our read?</p>\n"
 "<p><b>Weigh the odds.</b> Each stock gets one honest number: its expected\n"
 "return, what we think it might gain over the next year, good signs weighed\n"
 "against warning signs. It is a judgment, not a promise; its job is\n"
@@ -4701,6 +4961,11 @@ def fetch_market_internals(cache=None):
             return hit
     out = {}
     try:
+        # PRICE CACHE (2026-12-02): deliberately NOT routed through
+        # price_store. Symbols are indices (^VIX, ^TNX): Stooq does not
+        # cover them, the call is Ticker.history (not yf.download), and
+        # routing through download_prices would change failure/rounding
+        # semantics for two symbols fetched once per run. Left as-is.
         for sym, key in [("^VIX", "vix"), ("^TNX", "tnx_10y")]:
             hist = yf.Ticker(sym).history(period="5d")
             if len(hist):
@@ -5701,6 +5966,12 @@ def _frame_row(r, outcome, reason):
         "no_signal": (bool(r.get("no_signal"))
                       if r.get("no_signal") is not None else None),
         "dep_override": bool(r.get("dep_override") or False),
+        # DEP HAIRCUT RECORDING (2026-12-02): the additive EV haircut
+        # the dep >= 0.30 line applied to this row (0.02 stocks at or
+        # above the line, else 0; None for ETFs), so any printed
+        # expected return is re-derivable from the frame alone.
+        "dep_haircut": (_safe(r.get("dep_haircut"))
+                        if str(r.get("kind", "")) == "stock" else None),
         # FORM 4 RECORDING (2026-11-11): the mechanical filing fact
         # and its compact evidence ride every stock frame row; None
         # when the feed could not determine the fact, None for ETFs.
@@ -6113,6 +6384,11 @@ def _write_frame_manifest(rows, flow, bundle_path, counts,
                         **_etf_selection_extra},
                     "stock_selection": {
                         "gate_max_dep": STOCK_GATE_MAX_DEP,
+                        "dep_haircut": DEP_GATE_HAIRCUT,
+                        "dep_gate_role": ("expected-return haircut "
+                                          "trigger since 2026-12-02 "
+                                          "(K1 ship); no longer an "
+                                          "exclusion from picks"),
                         "gate_implied_upside_min": 0.0,
                         "gate_ey_band_lo": EY_BAND_LO,
                         "gate_ey_band_hi": EY_BAND_HI,
@@ -6592,8 +6868,10 @@ def run_self_check(final, args, out_csv):
                         and _n_tier2 > ETF_TIER2_MAX_PICKS):
                     _gate_ok = False
                 # Stock eligibility gate (2026-11-06): every stock pick
-                # must have implied upside >= 0 (when recorded) and
-                # dep_used < STOCK_GATE_MAX_DEP. EY band leg added
+                # must have implied upside >= 0 (when recorded). The
+                # dep leg left this check on 2026-12-02: dependence at
+                # or above STOCK_GATE_MAX_DEP is no longer a bar, it
+                # is the est_parts EV haircut (DEP_GATE_HAIRCUT). EY band leg added
                 # 2026-11-21: no stock pick may carry a determined
                 # earnings yield inside the frozen band. Balance-sheet
                 # pocket legs added 2026-11-21: no stock pick may
@@ -6605,9 +6883,6 @@ def run_self_check(final, args, out_csv):
                 for _, _r in final[final["kind"] == "stock"].iterrows():
                     _iu = _safe(_r.get("implied_upside"))
                     if _iu is not None and _iu < 0:
-                        _gate_ok = False
-                    _du = _safe(_dep_used_of(_r))
-                    if _du is not None and _du >= STOCK_GATE_MAX_DEP:
                         _gate_ok = False
                     _ey = _safe(_r.get("ey"))
                     if _ey is not None and EY_BAND_LO <= _ey <= EY_BAND_HI:
@@ -6624,8 +6899,9 @@ def run_self_check(final, args, out_csv):
             check("risk_flag_gate", _gate_ok,
                   "all picks <2 risk strikes (gate added 2026-10-30); "
                   "ETF picks strike-eligible (tier 1 or 2); "
-                  "stock picks pass the iu/dep eligibility gate "
-                  "(2026-11-06), the EY band leg (2026-11-21), "
+                  "stock picks pass the iu eligibility gate "
+                  "(2026-11-06; dep leg converted to the EV haircut "
+                  "2026-12-02), the EY band leg (2026-11-21), "
                   "the balance-sheet pocket legs (2026-11-21) and "
                   "the net-income band leg (2026-11-22)")
         check("has_stability_grade", "stability" in final.columns)
@@ -7338,6 +7614,7 @@ def add_research_columns(df, llm_path=True):
     sub["research_score"] = [p["research_score"] for p in _parts]
     sub["no_signal"] = [p["no_signal"] for p in _parts]
     sub["dep_override"] = [p["dep_override"] for p in _parts]
+    sub["dep_haircut"] = [p["dep_haircut"] for p in _parts]
     sub["f4_buy"] = [r.get("f4_buy") for r in recs]
     sub["f4_evidence"] = [str(r.get("f4_evidence") or "") for r in recs]
     sub["exec_only"] = [r.get("exec_only") for r in recs]
@@ -7405,7 +7682,8 @@ def add_research_columns(df, llm_path=True):
                    f"{p['fact_tilt']:+.4f} fact-tilt"
                    f"{' F4-BUY' if p.get('f4_buy') else ''}"
                    f"{' EXEC-ONLY' if p.get('exec_only') else ''}"
-                   f"{' DEP-OVERRIDE' if p.get('dep_override') else ''}; "
+                   f"{' DEP-OVERRIDE' if p.get('dep_override') else ''}"
+                   f"{' DEP-HAIRCUT' if p.get('dep_haircut') else ''}; "
                    f"rs={p['research_score'] if p['research_score'] is not None else float('nan'):+.3f}"
                    f"{' NO-SIGNAL' if p.get('no_signal') else ''})")
         log(f"  {r['ticker']:6s} est={p['est']:+.1%} = {p['conf']:.2f} x "
@@ -7791,9 +8069,12 @@ def pick_final(adj, args, llm_path):
         # test battery): stocks only. A stock cannot be picked when
         # analyst implied upside is negative (targets below price —
         # October's strongest single separator: iu>=0 picks +3.2% vs
-        # iu<0 picks -18.1%) or when dep_used >= 0.30 (the blowup
-        # carrier: sub-0.30 cohorts ran ~1-2% deep-loss rates vs
-        # ~15-19% above). Validation-half reconstructions: the iu leg
+        # iu<0 picks -18.1%). The gate's second leg (dep_used >= 0.30
+        # bars) was CONVERTED on 2026-12-02 (Dan's ship directive;
+        # K1 of combined_program_2026-12-02): dependence no longer
+        # excludes — est_parts subtracts the DEP_GATE_HAIRCUT from
+        # the expected return of every stock at or above the line
+        # and the name competes on the haircut figure. Validation-half reconstructions: the iu leg
         # alone flipped picks -2.0% -> +1.1%; both legs -> +2.9% kept
         # picks / +3.0% reconstructed, deep-loss ~1.5%. Missing
         # implied upside never bars (it is computed pre-selection for
@@ -7815,13 +8096,9 @@ def pick_final(adj, args, llm_path):
             _sfails = {}
             for _, r in ranked.iterrows():
                 _iu = _safe(r.get("implied_upside"))
-                _du = _safe(_dep_used_of(r))
                 _why = []
                 if _iu is not None and _iu < 0:
                     _why.append(f"implied upside {_iu:+.1%} < 0")
-                if _du is not None and _du >= STOCK_GATE_MAX_DEP:
-                    _why.append(f"dep {_du:.2f} >= "
-                                f"{STOCK_GATE_MAX_DEP:.2f}")
                 # EY BAND LEG (2026-11-21, Dan's ship directive; see
                 # EY_BAND_LO): the mechanical earnings yield stamped
                 # by ey_feed in the enrichment path. Fail-soft like
@@ -7872,7 +8149,7 @@ def pick_final(adj, args, llm_path):
                     _sfails[str(r["ticker"])] = ", ".join(_why)
             if _sfails:
                 log(f"stock eligibility gate (implied upside >= 0, "
-                    f"dep < {STOCK_GATE_MAX_DEP:.2f}, EY outside "
+                    f"EY outside "
                     f"[{EY_BAND_LO * 100:.2f}%, {EY_BAND_HI * 100:.2f}%], "
                     f"cash < {BS_CASH_SHARE_MAX * 100:.2f}% of assets, "
                     f"debt >= {BS_LEVERAGE_MIN * 100:.2f}% of assets, "
@@ -8906,13 +9183,12 @@ def fetch_pick_prices(tickers, cache=None):
         log(f"ledger: per-ticker fallback for {missing}")
         for t in missing:
             try:
-                d = yf.download(t, period="5d", auto_adjust=True,
-                                progress=False, threads=False)
-                s = d["Close"].dropna() if "Close" in d else pd.Series(dtype=float)
-                if isinstance(s, pd.DataFrame):
-                    s = s.iloc[:, 0].dropna()
-                if len(s):
-                    prices[t] = float(s.iloc[-1])
+                # PRICE CACHE (2026-12-02): same 5d last-close pattern,
+                # routed through download_prices/price_store (min_rows=1).
+                _c = download_prices([t], period="5d", min_rows=1)
+                s = _c.get(t)
+                if s is not None and len(s.dropna()):
+                    prices[t] = float(s.dropna().iloc[-1])
                     log(f"ledger: fallback got {t}={prices[t]:.2f}")
             except Exception as e:
                 log(f"ledger: fallback failed for {t} ({e})")
@@ -9434,45 +9710,96 @@ def _record_spell_exits(final_set, ranked, args, today):
         log(f"ledger: recorded {n_exit} spell exits")
 
 
+_DIV_CACHE_FILE = "dividends_cache.json"
+_DIV_CACHE_TTL_DAYS = 7
+
+
+def _div_cache_load():
+    import json as _json
+    try:
+        return _json.load(open(_DIV_CACHE_FILE))
+    except Exception:
+        return {}
+
+
+def _div_cache_save(store):
+    """Atomic write (tmp file + os.replace), the price_store /
+    business_summaries pattern; fail-soft."""
+    import json as _json
+    try:
+        tmp = _DIV_CACHE_FILE + ".tmp"
+        with open(tmp, "w") as f:
+            _json.dump(store, f)
+        os.replace(tmp, _DIV_CACHE_FILE)
+    except Exception:
+        pass
+
+
 def _div_cash_map(tickers, cache):
     """{ticker: [[iso_ex_date, cash_per_share], ...]} from yfinance
     dividend history — the same vendor the check's prices come from.
-    Cached per ticker-set in the StepCache (the history is long; the
-    caller filters by window). Fail-soft: any failure yields [] for
-    that ticker (recorded downstream as 0.0); never raises."""
-    from cache import StepCache
-    key = "thesis_divs_" + StepCache.tickers_key(sorted(tickers))
-    hit = None
-    try:
-        hit = cache.get(key)
-    except Exception:
-        hit = None
-    if hit is not None:
-        return hit
+    Fail-soft: any failure yields [] for that ticker (recorded
+    downstream as 0.0); never raises.
+
+    PERSISTENT PER-TICKER FILE CACHE (2026-12-02, download audit C-7;
+    replaces the per-ticker-set StepCache entry): dividend history is
+    append-only, so it now lives in dividends_cache.json at project
+    root (the etf_holdings_cache.json pattern), one entry per ticker
+    with a fetched-date stamp and a 7-day TTL; on expiry only that
+    ticker refetches. A failed fetch is NOT persisted (the ticker
+    retries next call rather than freezing an empty history for the
+    TTL); a genuinely empty history is. The `cache` argument is kept
+    for signature compatibility and is no longer used. Audit
+    instrumentation only — no pick logic reads this map; a dividend
+    paid inside the TTL window can be missing from div_cash_ps for at
+    most the TTL, which the audit accepted."""
+    today = datetime.now().date()
+    store = _div_cache_load()
     out = {}
-    try:
-        import yfinance as yf
-        from concurrent.futures import ThreadPoolExecutor
-
-        def _one_div(t):
+    todo = []
+    for t in tickers:
+        rows = None
+        hit = store.get(t)
+        if hit:
             try:
-                divs = yf.Ticker(t).dividends
-                if divs is not None and len(divs):
-                    return t, [[str(idx.date()), float(v)]
-                               for idx, v in divs.items()]
+                age = (today -
+                       datetime.fromisoformat(hit["date"]).date()).days
+                if age <= _DIV_CACHE_TTL_DAYS:
+                    rows = hit["rows"]
             except Exception:
-                pass
-            return t, []
+                rows = None
+        if rows is None:
+            todo.append(t)
+        else:
+            out[t] = rows
+    if todo:
+        fetched = {}
+        try:
+            import yfinance as yf
+            from concurrent.futures import ThreadPoolExecutor
 
-        with ThreadPoolExecutor(max_workers=8) as ex:
-            for t, rows in ex.map(_one_div, list(tickers)):
-                out[t] = rows
-    except Exception:
-        out = {t: [] for t in tickers}
-    try:
-        cache.put(key, out)
-    except Exception:
-        pass
+            def _one_div(t):
+                try:
+                    divs = yf.Ticker(t).dividends
+                    if divs is not None and len(divs):
+                        return t, [[str(idx.date()), float(v)]
+                                   for idx, v in divs.items()], True
+                    return t, [], True
+                except Exception:
+                    return t, [], False
+
+            with ThreadPoolExecutor(max_workers=8) as ex:
+                for t, rows, ok in ex.map(_one_div, list(todo)):
+                    out[t] = rows
+                    if ok:
+                        fetched[t] = rows
+        except Exception:
+            for t in todo:
+                out.setdefault(t, [])
+        if fetched:
+            for t, rows in fetched.items():
+                store[t] = {"date": today.isoformat(), "rows": rows}
+            _div_cache_save(store)
     return out
 
 
@@ -10291,7 +10618,7 @@ def main():
     enr_missing = [t for t in enr_tickers if t not in enr]
     if enr_missing:
         log(f"enrichment: {len(enr)} cached, fetching {len(enr_missing)} missing")
-        enr.update(enrich_candidates(enr_missing))
+        enr.update(enrich_candidates(enr_missing, cache=cache))
         cache.put(enr_key, enr)
     else:
         log(f"enrichment: all {len(enr)} from cache")

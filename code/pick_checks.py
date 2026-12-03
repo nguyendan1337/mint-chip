@@ -96,14 +96,33 @@ def _one(ticker):
         # last close of the dropna'd close series; its <70-bar and
         # price<$5 early returns are preserved so the fields below
         # stay unavailable for exactly the same names) ---
-        df = yf.download(ticker, period="1y", auto_adjust=True,
-                         progress=False, threads=False, timeout=25)
-        if df is None or df.empty or len(df) < 70:
-            return out
-        close = df["Close"]
-        if hasattr(close, "columns") and not isinstance(close, pd.Series):
-            # single-ticker download should be a Series; be defensive
-            close = close.iloc[:, 0]
+        # PRICE ROUTE (2026-12-02, download audit C-5): the 1y closes
+        # come from price_store.get_closes (the persistent per-ticker
+        # store screener.download_prices routes through) instead of a
+        # fresh per-pick yf.download — the same adjusted closes Phase A
+        # already fetched today, with the same period/min_rows
+        # semantics (min_rows=70 mirrors the <70-bar early return
+        # below). If price_store is unavailable, the legacy download
+        # runs exactly as before. This module does not import screener
+        # (screener imports it), so price_store is used directly.
+        close = None
+        try:
+            import price_store as _price_store
+            _closes = _price_store.get_closes([ticker], period="1y",
+                                              min_rows=70)
+            if _closes and ticker in _closes:
+                close = _closes[ticker]
+        except Exception:
+            close = None
+        if close is None:
+            df = yf.download(ticker, period="1y", auto_adjust=True,
+                             progress=False, threads=False, timeout=25)
+            if df is None or df.empty or len(df) < 70:
+                return out
+            close = df["Close"]
+            if hasattr(close, "columns") and not isinstance(close, pd.Series):
+                # single-ticker download should be a Series; be defensive
+                close = close.iloc[:, 0]
         close = close.dropna()
         if len(close) < 70:
             return out
