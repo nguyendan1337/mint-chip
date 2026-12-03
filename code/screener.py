@@ -4339,12 +4339,17 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
         for _t in market_chat["honorable"]:
             _bmap[str(_t.get("ticker", "")).upper()] = (
                 "hm", str(_t.get("what", "")), str(_t.get("why", "")))
-    def _header(ev_label):
+    def _header(ev_label, show_conf=True):
+        # FUND CONFIDENCE COLUMN (2026-12-03, Dan's directive):
+        # fund confidence is pinned at 0.65, so the fund section
+        # drops the column; stock sections keep it.
+        _conf = "<div>Confidence</div>" if show_conf else ""
+        _cls = "" if show_conf else " nocf"
         return f"""
-<div class="row head">
+<div class="row head{_cls}">
   <div># / Ticker / Name</div><div>Sector / Category</div>
   <div>1-year return</div><div>{ev_label}</div>
-  <div>Confidence</div><div>Stability</div>
+  {_conf}<div>Stability</div>
 </div>
 """
     rows_html = ""
@@ -4366,7 +4371,7 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
             f'<button class="sbtn" data-k="r1y">1-year return</button>'
             f'<button class="sbtn{_ev_on}" data-k="ev">{ev_label}</button>'
             f'{_rate_btn}</div>\n')
-        rows_html += _header(ev_label) + f'<div class="picklist" id="pl{si}">\n'
+        rows_html += _header(ev_label, show_conf=(si == 0)) + f'<div class="picklist" id="pl{si}">\n'
         for i, (_, r) in enumerate(df.iterrows(), 1):
             est = r.get("est_next_1y")
             ctry = str(r.get("country") or "")
@@ -4408,16 +4413,19 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                            f'{_html.escape(_b[3])}</span>' if _b[3] else '')
                         + '</div>')
             _rate_attr = f' data-rate="{_rate}"' if _is_wl else ''
+            _cf_cell = ("" if _kk == "etf" else
+                        f'  <div class="cf" data-cap="Confidence">'
+                        f'{conf_pct(r.get("llm_confidence"))}</div>\n')
+            _nocf = " nocf" if _kk == "etf" else ""
             rows_html += f"""
-<div class="row k-{_kk}{_hasb}" data-ev="{_evf}" data-r1y="{_r1yf}"{_rate_attr}>
+<div class="row k-{_kk}{_nocf}{_hasb}" data-ev="{_evf}" data-r1y="{_r1yf}"{_rate_attr}>
   <div class="id"><span class="rank">{i}</span>
     <span class="tick">{_html.escape(str(r['ticker']))}</span>
     <span class="nm">{_html.escape(str(r['name'])[:38])}{nonus}</span>{_wchip}{_chev}</div>
   <div class="sec">{_html.escape(str(disp_sector(r['sector'], r['ticker'], _kk))[:26])}</div>
   <div class="cell" data-cap="1-year return"><div class="{lbl(r['ret_1y'], 'r1y')}">{pct(r['ret_1y'])}</div>{bar(r['ret_1y'])}</div>
   <div class="cell" data-cap="{_cap}"><div class="{lbl(est, 'est')}">{ev_fmt(est, _kk == "etf")}</div>{ev_bar(est, _kk == "etf")}</div>
-  <div class="cf" data-cap="Confidence">{conf_pct(r.get('llm_confidence'))}</div>
-  <div class="stab" data-cap="Stability">{_html.escape(str(r.get('stability', '?')))}</div>
+{_cf_cell}  <div class="stab" data-cap="Stability">{_html.escape(str(r.get('stability', '?')))}</div>
   {_blurb_html}
 </div>
 """
@@ -4634,6 +4642,10 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
             except Exception:
                 _hr1y = float("nan")
             _extra = " hm-extra" if i > 5 else ""
+            _hcf_cell = ("" if _hk == "etf" else
+                         f'  <div class="cf" data-cap="Confidence">'
+                         f'{conf_pct(h.get("confidence"))}</div>\n')
+            _hnocf = " nocf" if _hk == "etf" else ""
             _hb = _bmap.get(str(h.get("ticker", "")).upper())
             # WHY-NOT-PICKED MOVED INTO THE EXPANSION (2026-11-13, Dan's
             # directive): the long reason sentence wrecked the desktop
@@ -4657,7 +4669,7 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                 _hchev = '<span class="chev" title="Tap to expand">▸</span>'
                 _hblurb_html = f'<div class="blurb">{_hparts}</div>'
             return f"""
-<div class="row hm k-{_hk}{_extra}{_hhasb}" data-ev="{_hev}" data-r1y="{_hr1y}">
+<div class="row hm k-{_hk}{_hnocf}{_extra}{_hhasb}" data-ev="{_hev}" data-r1y="{_hr1y}">
   <div class="id"><span class="rank">{i}</span>
     <span class="tick">{_html.escape(str(h.get('ticker', '')))}</span>
     <span class="kchip {_hk}">{_hk.upper()}</span>
@@ -4665,8 +4677,7 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
   <div class="sec">{_html.escape(str(disp_sector(h.get('sector', ''), h.get('ticker', ''), _hk))[:26])}</div>
   <div class="cell" data-cap="1-year return"><div class="{lbl(h.get('ret_1y'), 'r1y')}">{pct(h.get('ret_1y'))}</div>{bar(h.get('ret_1y'))}</div>
   <div class="cell" data-cap="{_hcap}"><div class="{lbl(h.get('est_next_1y'), 'est')}">{ev_fmt(h.get('est_next_1y'), _hk == "etf")}</div>{ev_bar(h.get('est_next_1y'), _hk == "etf")}</div>
-  <div class="cf" data-cap="Confidence">{conf_pct(h.get('confidence'))}</div>
-  <div class="stab" data-cap="Stability">{_html.escape(str(h.get('stability', '?')))}</div>
+{_hcf_cell}  <div class="stab" data-cap="Stability">{_html.escape(str(h.get('stability', '?')))}</div>
 {_hblurb_html}</div>"""
 
         def _hm_group(rows, title, plid, toggle_id, ev_word):
@@ -4674,6 +4685,9 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                 return ""
             _body = "\n".join(_hm_row(i, h)
                               for i, h in enumerate(rows, 1))
+            _g_etf = str(rows[0].get("kind", "")).strip().lower() == "etf"
+            _g_conf = "" if _g_etf else "<div>Confidence</div>"
+            _g_cls = " nocf" if _g_etf else ""
             _toggle = (
                 f'<div class="hm-more"><button class="sbtn hm-toggle" '
                 f'id="{toggle_id}" data-pl="{plid}" '
@@ -4684,9 +4698,9 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                 f'<div class="sortctl" data-pl="{plid}"><span>Sort by:</span> '
                 '<button class="sbtn" data-k="r1y">1-year return</button>'
                 f'<button class="sbtn on" data-k="ev">{ev_word}</button></div>\n'
-                '<div class="row head"><div># / Ticker / Name</div><div>Sector / Category</div>'
+                f'<div class="row head{_g_cls}"><div># / Ticker / Name</div><div>Sector / Category</div>'
                 f'<div>1-year return</div><div>{ev_word}</div>'
-                '<div>Confidence</div><div>Stability</div></div>\n'
+                f'{_g_conf}<div>Stability</div></div>\n'
                 f'<div class="picklist" id="{plid}">\n'
                 + _body + "\n</div>\n" + _toggle)
 
@@ -4766,6 +4780,10 @@ h2 {{ font-size: 15px; font-weight: 600; letter-spacing: 0.14em;
   pointer-events: none;
   background: linear-gradient(115deg, var(--sheen, rgba(255,255,255,0.08)) 0%,
     var(--sheen2, rgba(255,255,255,0.03)) 30%, transparent 58%); }}
+/* Fund rows drop the Confidence cell (2026-12-03, Dan: fund
+   confidence is pinned, so the column said nothing); they use
+   this five-track grid instead. */
+.row.nocf {{ grid-template-columns: 290px 160px 1fr 1fr 70px; }}
 .row.head::before {{ display: none; }}
 .row.k-stock {{ --sheen: rgba(125,211,252,0.22); --sheen2: rgba(125,211,252,0.07); }}
 .row.k-etf {{ --sheen: rgba(196,181,253,0.22); --sheen2: rgba(196,181,253,0.07); }}
