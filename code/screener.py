@@ -3937,6 +3937,63 @@ def etf_trash_filter(rows, closes, infos, us_only=True):
     return kept, report
 
 
+def _etf_prescreen(rows, closes):
+    """Pre-fetch screen for the ETF leg (C-2, shipped 2026-12-03):
+    applies the listing-figure counterparts of the etf_trash_filter
+    tests BEFORE the .info fetch, so names that cannot pass never
+    cost a fetch. Test order and thresholds mirror the filter:
+    short_history, leveraged_name (listing name/ticker), illiquid
+    (screener_vol10 x last close vs $2M), tiny_aum (screener_aum
+    vs $100M), blown_up. FETCH-ON-MISSING: a figure test is skipped
+    when its listing figure is absent or zero, so the name survives
+    to the fetch and the post-fetch filter decides on the fetched
+    record. religious_theme and foreign_focus are NOT screened
+    here (they need the fetched record); etf_trash_filter runs
+    unchanged on the survivors."""
+    pat = _leverage_pat()
+    kept = []
+    dropped = {"short_history": [], "illiquid": [], "tiny_aum": [],
+               "blown_up": [], "leveraged_name": []}
+    for r in rows:
+        t = r["ticker"]
+        px = closes.get(t)
+        if px is None or len(px) < 120:
+            dropped["short_history"].append(t)
+            continue
+        name = str(r["name"] or "")
+        if pat.search(name) or pat.search(t):
+            dropped["leveraged_name"].append(t)
+            continue
+        vol10 = r.get("screener_vol10")
+        if vol10:
+            try:
+                if float(vol10) * float(px.iloc[-1]) < 2_000_000:
+                    dropped["illiquid"].append(t)
+                    continue
+            except Exception:
+                pass
+        aum = r.get("screener_aum")
+        if aum:
+            try:
+                if float(aum) < 100_000_000:
+                    dropped["tiny_aum"].append(t)
+                    continue
+            except Exception:
+                pass
+        dd = max_drawdown(px)
+        if dd < -0.70:
+            dropped["blown_up"].append(t)
+            continue
+        kept.append(r)
+    for reason, names in dropped.items():
+        if names:
+            log(f"etf trash[{reason}]: {names}")
+    log(f"etf prescreen: "
+        f"{sum(len(v) for v in dropped.values())} dropped pre-fetch, "
+        f"{len(kept)} survive to fetch")
+    return kept
+
+
 def build_etf_scores(closes, infos):
     """Score ETFs: momentum 40%, low-risk/liquidity 40%, cost/scale 20%."""
     rows = []
@@ -4055,6 +4112,62 @@ def build_etf_scores(closes, infos):
         + 0.10 * df["z_expense"] + 0.10 * df["z_aum"] + 0.10 * df["z_dvol"]
     ).fillna(0)
     return df.sort_values("base_score", ascending=False)
+
+
+_OVERLAY_NOTE_STATE = None  # per-process memo: (active, detail)
+
+def _overlay_note_active():
+    """E2-B trend-overlay state for the reader note (2026-12-02, Dan's
+    directive: the note shows only while the condition holds).
+
+    Active iff VOO's most recent close sits below its trailing
+    200-day average for the 10th consecutive trading day (two straight
+    weeks), computed at render time from the price store's VOO series
+    — read-only, no fetch. Fail-soft: any problem (no series, fewer
+    than 210 closes) means inactive, so the note stays hidden. The
+    decision is logged once per process. Test hook: env
+    OVERLAY_NOTE_ASOF=YYYY-MM-DD evaluates the state as of that date
+    (replica verification of historical states)."""
+    global _OVERLAY_NOTE_STATE
+    if _OVERLAY_NOTE_STATE is not None:
+        return _OVERLAY_NOTE_STATE[0]
+    active, detail = False, "not computed"
+    try:
+        import price_store as _ps
+        s = _ps._load("VOO")
+        if s is None or len(s) < 210:
+            detail = (f"VOO series unavailable or short "
+                      f"({0 if s is None else len(s)} closes < 210)"
+                      f" — note hidden")
+        else:
+            _asof = os.environ.get("OVERLAY_NOTE_ASOF")
+            if _asof:
+                s = s[s.index <= pd.Timestamp(_asof)]
+            if len(s) < 210:
+                detail = (f"VOO series short as of {_asof} "
+                          f"({len(s)} closes < 210) — note hidden")
+            else:
+                _ma = s.rolling(200).mean()
+                _n_below = 0
+                for _v in (s < _ma).iloc[::-1]:
+                    if _v:
+                        _n_below += 1
+                    else:
+                        break
+                active = _n_below >= 10
+                detail = (f"VOO {s.index[-1].date()} close "
+                          f"{float(s.iloc[-1]):.2f} vs 200d avg "
+                          f"{float(_ma.iloc[-1]):.2f}; {_n_below} "
+                          f"consecutive closes below — note "
+                          f"{'SHOWN' if active else 'hidden'}")
+    except Exception as _e:
+        detail = f"state computation failed ({_e}) — note hidden"
+    _OVERLAY_NOTE_STATE = (active, detail)
+    try:
+        log(f"  overlay note state: {detail}")
+    except Exception:
+        pass
+    return active
 
 
 def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
@@ -4309,6 +4422,31 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
 </div>
 """
         rows_html += '</div>\n'  # close .picklist
+        if si == 1 and _overlay_note_active():
+            # TREND-OVERLAY RECOMMENDATION (2026-12-02, Dan's
+            # directives): reader-facing copy only, rendered with the
+            # fund list on both pages (daily and watchlist share this
+            # renderer). It describes a tested holding rule a reader
+            # may choose to follow; it changes no picks, scores, or
+            # ratings. DYNAMIC since the same evening (Dan: "when the
+            # sp500 is under then this message appears"): the block
+            # renders only while _overlay_note_active() holds — VOO
+            # below its trailing 200-day average for 10 consecutive
+            # trading days, read from the price store at render time.
+            # Evidence: the verified E2-B study (worst falls about a
+            # third shallower on the tested path, little cost in calm
+            # periods). Copy follows COPY_PHILOSOPHY.md.
+            rows_html += (
+                '<div class="note"><p><b>A steadier way to hold '
+                'these funds.</b> When the S&amp;P 500 has spent two '
+                'straight weeks below its average price over the '
+                'last 200 days, holding about half of the money in '
+                'these funds as cash until the market climbs back '
+                'above that average cut the worst falls by about a '
+                'third in past testing, and cost little in the calm '
+                'periods tested. It is a choice about how much to '
+                'hold, not a change to which funds are listed.'
+                '</p></div>\n')
     now = meta.get("asof", "")
     bench = meta.get("benchmark", "")
     etf_bench = meta.get("etf_benchmark", bench)
@@ -7075,6 +7213,9 @@ def run_etf_pipeline(args, cache, bench_ret, bench_name):
         f"at confirmation (total 1y <= bench - 5pp, or unpriced); the "
         f"rest passed the bar but not confirmation. "
         f"Confirmed total: {len(eout)}")
+    if not eout:
+        return pd.DataFrame()
+    eout = _etf_prescreen(eout, ecloses)
     if not eout:
         return pd.DataFrame()
     fkey = "etf_fundamentals_" + StepCache.tickers_key([c["ticker"] for c in eout])
@@ -10401,6 +10542,19 @@ def main():
     if bench_closes is None:
         bench_closes = download_prices(bench_tickers, period="1y")
         cache.put("bench_" + "_".join(bench_tickers), bench_closes)
+    # PRICE STORE BENCH INGEST (2026-12-02): the StepCache above serves
+    # the benchmark series on most runs, so benchmarks never flow
+    # through price_store.get_closes and never persist in the price
+    # store (VOO was missing from it entirely). Ingest the series this
+    # run actually used, hit or miss, so the store always carries the
+    # benchmarks — the chart's trend-overlay note reads VOO's state
+    # from the store at render time.
+    try:
+        import price_store as _price_store
+        for _bt, _bs in (bench_closes or {}).items():
+            _price_store.ingest_series(_bt, _bs, log=log)
+    except Exception as _ing_e:
+        log(f"  price_store benchmark ingest failed ({_ing_e})")
     bench_rets = {t: calc_return(s) for t, s in bench_closes.items()}
     for t, r in bench_rets.items():
         print(f"Benchmark {t}: 1y return = {r:+.1%}" if not pd.isna(r) else f"Benchmark {t}: n/a")
