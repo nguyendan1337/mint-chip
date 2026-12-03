@@ -4209,8 +4209,8 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
 "return, what we think it might gain over the next year, good signs weighed\n"
 "against warning signs. It is a judgment, not a promise; its job is\n"
 "comparison, so only the best odds make the cut. Funds get a grade\n"
-"instead, the ETF Score, based mostly on cost and partly on how calmly the\n"
-"fund has behaved.</p>\n"
+"instead, the ETF Score, based mostly on cost, and partly on how calmly\n"
+"and steadily the fund has behaved.</p>\n"
 "<p>Mint is built around a simple idea: find strength, question the story,\n"
 "weigh the odds, and only make room for what earns it.</p>\n"
 "<p class=\"fineprint\">Not financial advice. Past performance doesn&apos;t\n"
@@ -5890,6 +5890,13 @@ def _frame_row(r, outcome, reason):
                           if isinstance(r.get("etf_abs_fill"), dict)
                           else None)
                          if str(r.get("kind", "")) == "etf" else None),
+        # ETF VOL LEG (2026-12-02): the raw trailing realized vol
+        # the grade's vol leg percentile-ranked within the run's
+        # ranking set (None when the fund had fewer than 252 closes
+        # to compute one from) — so any printed grade can be
+        # re-derived from the frame alone. None for stocks.
+        "etf_trail_vol": (_safe(r.get("etf_trail_vol"))
+                          if str(r.get("kind", "")) == "etf" else None),
         # The size value the ETF Score's size leg was graded from
         # (aum_feed ship, 2026-11-12): the value itself, its source
         # ("nport" = the fund's own SEC N-PORT filing, "row" = the
@@ -6856,6 +6863,51 @@ def run_etf_pipeline(args, cache, bench_ret, bench_name):
     return edf
 
 
+_TRAIL_VOL_MEMO = {}
+
+
+def _trail_vol_batch(tickers):
+    """Trailing realized volatility per ticker — the input of the
+    ETF Score's vol leg (shipped 2026-12-02; see the VOL LEG
+    AMENDMENT in _etf_r2_override). Construction exactly as Study A
+    (etf_consistency_2026-12-02) built the trait and Study A2
+    (etf_consistency_leg_2026-12-02) tested it: std of daily log
+    returns over the trailing window of up to 756 trading days
+    ending today, longest window available, minimum 252 closes,
+    x sqrt(252). Returns {ticker: float or None}; None when fewer
+    than 252 closes are available — the leg is then missing and
+    the F8 completion fills its weight at the neutral 50, Study
+    A2's treatment for every fund its frame could not cover.
+    Fetched at grade time, like the expense and AUM feeds
+    _etf_r2_override already calls; memoized per ticker set within
+    the process. Fail-safe: a failed download yields None for the
+    affected tickers, never an exception.
+    """
+    key = tuple(sorted({str(t) for t in tickers if t}))
+    if key in _TRAIL_VOL_MEMO:
+        return _TRAIL_VOL_MEMO[key]
+    out = {t: None for t in key}
+    try:
+        closes = download_prices(list(key), period="3y",
+                                 min_rows=252)
+    except Exception:
+        closes = {}
+    for t, s in (closes or {}).items():
+        try:
+            vals = [float(x) for x in s.dropna().iloc[-756:]]
+            if len(vals) < 252:
+                continue
+            with np.errstate(divide="ignore", invalid="ignore"):
+                _lr = np.diff(np.log(np.asarray(vals, dtype=float)))
+            _vol = float(np.std(_lr, ddof=1) * np.sqrt(252))
+            if np.isfinite(_vol):
+                out[str(t)] = _vol
+        except Exception:
+            continue
+    _TRAIL_VOL_MEMO[key] = out
+    return out
+
+
 def _etf_r2_override(sub):
     """ETF SCORE — ABSOLUTE GRADE (2026-11-12, Dan approved; replaces
     the same-day percentile design after his "98 looks invincible and
@@ -6890,6 +6942,34 @@ def _etf_r2_override(sub):
     while the expense leg sorted within category in both eras.
     etf_legs_used now counts the grade legs present (0-2); the
     neutral fill applies per missing grade leg.
+
+    VOL LEG AMENDMENT (2026-12-02, Dan directed; Study A,
+    etf_consistency_2026-12-02, and Study A2, etf_consistency_leg_
+    2026-12-02): the grade gains a third leg, trailing realized
+    volatility, weight 0.5 alongside expense 2 and blowoff 1
+    (total grade weight 3.5); etf_legs_used now counts 0-3. The
+    leg's input is the standard deviation of daily log returns
+    over the trailing window of up to 756 trading days (minimum
+    252 closes) x sqrt(252), fetched at grade time by
+    _trail_vol_batch. It is the one leg with no anchor table:
+    Study A2 graded it by percentile, so its grade is
+    100 x (1 - rank percentile) of the fund's trailing vol within
+    this run's ranking set — the scored funds with a known
+    category (the operative _etf_category_of), at least one of
+    the three anchor legs present, and a computable trailing
+    vol — inverted, so the steadiest fund grades highest. A fund
+    outside the ranking set, or with fewer than 252 closes, has
+    no vol grade: the leg is missing and the F8 completion fills
+    its weight at the neutral 50, exactly Study A2's treatment.
+    On the 2018-2025 point-in-time bed the leg moved the score
+    from +10.92% / 10.82% blowups / 26.7% losing slates to
+    +10.98% / 10.41% / 23.3%, passing every dominance clause,
+    and the 36-cell holdout weight sweep the same day found
+    2:1:0.5 the grid's best pooled cell. Because this leg is
+    relative to the run's own field, a fund's grade can shift
+    slightly when the field changes even if the fund itself does
+    not; the expense and blowoff legs stay absolute. The raw
+    trailing vol rides along as etf_trail_vol.
 
     Anchor tables (input -> grade):
       expense ratio (decimal): 0.0->100, 0.0003->90, 0.0006->75,
@@ -7078,18 +7158,49 @@ def _etf_r2_override(sub):
         g_blow = _anchor_grade(_spike_raw(r), _ABS_BLOWOFF)
         legs = {"expense": g_exp, "aum": g_aum, "blowoff": g_blow}
         abs_leg_detail.append(legs)
-        # W6 (shipped 2026-11-19, Dan directed; etf_fee_weighting_
-        # 2026-11-19 + etf_fee_verify_2026-11-19): the grade combines
-        # ONLY the expense leg (weight 2) and the blowoff leg
-        # (weight 1). The size leg is still graded against its anchor
-        # table and recorded in the legs dict above, but it no longer
-        # enters the grade. F8 semantics generalized to the two-leg
-        # set: the score is the lower of the weighted mean of the
-        # present grade legs and that weighted sum with each missing
-        # grade leg filled at the neutral 50, over the total weight
-        # 3 — a score can never rise because data is missing. No
-        # grade leg present -> exactly 50.0 (score_fallback).
-        _GRADE_LEGS = (("expense", 2.0), ("blowoff", 1.0))
+    # VOL LEG grades (shipped 2026-12-02; see the VOL LEG AMENDMENT
+    # in the docstring): percentile of trailing realized vol within
+    # this run's ranking set, inverted. Computed after the anchor
+    # legs because the ranking set is defined over them, mirroring
+    # Study A2's test-bed mask (known category, at least one bed
+    # leg present, trailing vol computable).
+    _tvol_map = _trail_vol_batch([str(r.get("ticker")) for r in rows])
+    _tvols = [_tvol_map.get(str(r.get("ticker"))) for r in rows]
+    _rank_idx = [j for j, r in enumerate(rows)
+                 if _etf_category_of(r) not in ("", "Unknown")
+                 and any(abs_leg_detail[j][k] is not None
+                         for k in ("expense", "aum", "blowoff"))
+                 and _tvols[j] is not None]
+    _vol_grades = [None] * len(rows)
+    if _rank_idx:
+        _pcts = pd.Series([_tvols[j] for j in _rank_idx]).rank(
+            method="average", pct=True)
+        for _j, _p in zip(_rank_idx, _pcts):
+            _vol_grades[_j] = 100.0 * (1.0 - float(_p))
+    for _j in range(len(rows)):
+        abs_leg_detail[_j]["vol"] = _vol_grades[_j]
+    log(f"etf grade vol leg: trailing vol for "
+        f"{sum(1 for v in _tvols if v is not None)}/{len(rows)} "
+        f"funds; ranking set {len(_rank_idx)}")
+    # W6 (shipped 2026-11-19, Dan directed; etf_fee_weighting_
+    # 2026-11-19 + etf_fee_verify_2026-11-19): the grade combines
+    # ONLY the expense leg (weight 2) and the blowoff leg
+    # (weight 1). The size leg is still graded against its anchor
+    # table and recorded in the legs dict above, but it no longer
+    # enters the grade. F8 semantics generalized to the two-leg
+    # set: the score is the lower of the weighted mean of the
+    # present grade legs and that weighted sum with each missing
+    # grade leg filled at the neutral 50, over the total weight
+    # 3 — a score can never rise because data is missing. No
+    # grade leg present -> exactly 50.0 (score_fallback).
+    # VOL LEG (shipped 2026-12-02, Dan directed; Study A2): the
+    # grade legs are now expense 2, blowoff 1, vol 0.5 — total
+    # weight 3.5, the same F8 semantics over the three-leg set.
+    _GRADE_LEGS = (("expense", 2.0), ("blowoff", 1.0),
+                   ("vol", 0.5))
+    _TOT_W = sum(w for _, w in _GRADE_LEGS)
+    for j, r in enumerate(rows):
+        legs = abs_leg_detail[j]
         _inc = [(legs[k], w) for k, w in _GRADE_LEGS
                 if legs[k] is not None]
         abs_leg_counts.append(len(_inc))
@@ -7097,7 +7208,7 @@ def _etf_r2_override(sub):
             _wsum = sum(g * w for g, w in _inc)
             _wpres = sum(w for _, w in _inc)
             _s_avail = _wsum / _wpres
-            _filled = (_wsum + 50.0 * (3.0 - _wpres)) / 3.0
+            _filled = (_wsum + 50.0 * (_TOT_W - _wpres)) / _TOT_W
             abs_scores.append(min(_s_avail, _filled))
             abs_fill_detail.append(
                 {k: 50.0 for k, w in _GRADE_LEGS if legs[k] is None})
@@ -7109,14 +7220,14 @@ def _etf_r2_override(sub):
             log(f"etf grade: {r.get('ticker')} has no usable grade "
                 f"leg - fallback grade 50.0 (score_fallback)")
     log(f"etf grade (absolute): {len(rows)} funds graded; "
-        f"funds on <2 grade legs: "
-        f"{sum(1 for c in abs_leg_counts if c < 2)}; "
+        f"funds on <3 grade legs: "
+        f"{sum(1 for c in abs_leg_counts if c < 3)}; "
         f"fallbacks: {sum(fallbacks)}")
     if _UPGRADE_F8:
-        log(f"etf grade W6: expense:blowoff 2:1, size excluded from "
-            f"the grade; completeness correction active; "
-            f"{sum(1 for c in abs_leg_counts if c < 2)} funds on "
-            f"<2 grade legs repriced by the neutral fill")
+        log(f"etf grade: expense:blowoff:vol 2:1:0.5, size "
+            f"excluded from the grade; completeness correction "
+            f"active; {sum(1 for c in abs_leg_counts if c < 3)} "
+            f"funds on <3 grade legs repriced by the neutral fill")
     aum_vals = [s[0] for s in aum_stamps]
     aum_srcs = [s[1] for s in aum_stamps]
     aum_pends = [((s[2] or {}).get("period_end")
@@ -7140,6 +7251,7 @@ def _etf_r2_override(sub):
     sub.loc[mask, "aum_source"] = aum_srcs
     sub.loc[mask, "aum_period_end"] = aum_pends
     sub.loc[mask, "aum_filing_date"] = aum_fdates
+    sub.loc[mask, "etf_trail_vol"] = _tvols
     sub.loc[mask, "est_v2"] = abs_scores
     if _EV_MODE == "live":
         sub.loc[mask, "est_next_1y"] = abs_scores
