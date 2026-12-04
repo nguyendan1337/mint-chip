@@ -1247,11 +1247,20 @@ def est_parts(row, dep, cont, conf=1.0, dep_pick=None):
         dep = float(dep)
     except Exception:
         dep = 0.3
-    # DEP-BLIND (2026-12-03): dep_pick is the dep the pick
-    # decisions inside this function consume (haircut trigger,
-    # fact zeroing). Callers that do not pass it get the assessed
-    # dep, exactly as before.
-    if dep_pick is None:
+    # ER UNIFICATION (2026-12-04, Dan's directive — "the er
+    # formula should be the same between pages"): for stocks, the
+    # ER legs inside this function (fact zeroing, haircut trigger)
+    # ALWAYS read DEP_BLIND_VALUE, in every flow and from every
+    # caller. The dep_pick argument is accepted for signature
+    # compatibility and ignored for stocks, so no caller or flow
+    # flag can switch the formula. dep (the assessed value) still
+    # drives the legacy charge below (recording only in live
+    # mode) and every non-ER reader. Funds never consume dep_pick
+    # here (their legs sit in the ETF branch below), so they keep
+    # the caller's value.
+    if str(row.get("kind") or "").lower() != "etf":
+        dep_pick = DEP_BLIND_VALUE
+    elif dep_pick is None:
         dep_pick = dep
     else:
         try:
@@ -1409,10 +1418,11 @@ def est_parts(row, dep, cont, conf=1.0, dep_pick=None):
         _exec_only = (int(_exec_raw)
                       if _exec_raw in (0, 1, 0.0, 1.0, True, False)
                       else None)
-        # DEP-BLIND (2026-12-03): the fact zeroing inside
-        # _fact_components reads dep_pick (the blind constant on
-        # daily-pick frames, the assessed dep elsewhere); the
-        # legacy charge above keeps dep_ev (assessed) — it is
+        # ER UNIFICATION (2026-12-04): the fact zeroing inside
+        # _fact_components reads dep_pick, which is DEP_BLIND_VALUE
+        # for every stock in every flow (see the normalization at
+        # the top of this function), so the zeroing never binds;
+        # the legacy charge above keeps dep_ev (assessed) — it is
         # recording only in live mode.
         fact_tilt, research_score, no_signal, dep_override = \
             _fact_components(_facts, dep_pick, _f4_buy, _exec_only)
@@ -1436,12 +1446,11 @@ def est_parts(row, dep, cont, conf=1.0, dep_pick=None):
         # watchlist ratings' ER leg all read the same haircut number
         # (the K1 construction exactly: EV reduced by 2pp for
         # dep >= 0.30, floor and ordering on the reduced figure).
-        # DEP-BLIND (2026-12-03): the trigger reads dep_pick. On
-        # daily-pick frames dep_pick is DEP_BLIND_VALUE for every
-        # stock, so the haircut lands uniformly; on watchlist
-        # frames dep_pick == dep_used (the assessed dep — stocks
-        # are never ceiling-capped), so the watchlist page and
-        # the ratings' ER leg keep the K1 number as before.
+        # ER UNIFICATION (2026-12-04): the trigger reads dep_pick,
+        # which is DEP_BLIND_VALUE for every stock in every flow,
+        # so the haircut lands uniformly on the daily page, the
+        # watchlist page, and the ratings' ER leg alike — one
+        # expected-return formula between the pages.
         if dep_pick >= STOCK_GATE_MAX_DEP:
             dep_haircut = DEP_GATE_HAIRCUT
             est_v2 = est_v2 - dep_haircut
@@ -1643,26 +1652,38 @@ STOCK_GATE_MAX_DEP = 0.30
 # (return +18.84% vs +13.21% per pick, blowups 11.87% vs 14.07%,
 # losing slates 6.25% vs 18.75%, chained 13.59x vs 6.68x; the safety
 # standout of the four dominating arms). dep itself is unchanged
-# everywhere else: the fact-term zeroing at dep >= 0.50, the
-# two-strike dep strike, the 0.70 event veto and the watchlist
-# ratings (incl. the v3 dep >= 0.70 HOLD cap) all keep their rules.
+# everywhere else at the K1 ship: the fact-term zeroing at
+# dep >= 0.50, the two-strike dep strike, the 0.70 event veto
+# and the watchlist ratings (incl. the v3 dep >= 0.70 HOLD cap)
+# all kept their rules. The zeroing, the dep strike and the
+# pick veto have since moved to the blind constant (DEP-BLIND
+# 2026-12-03; ER UNIFICATION 2026-12-04 — see DEP_BLIND_VALUE
+# below); the ratings' own dep legs still read the assessed
+# value.
 DEP_GATE_HAIRCUT = 0.02
 # DEP-BLIND PICKS (2026-12-03, Dan's ship directive; IQ-3 of
 # input_quality_2026-12-03, verified in depblind_verify_2026-12-03):
-# in the DAILY PICK FLOW ONLY, every stock's dependence is read
-# as this one constant for pick decisions (the dep_pick column
-# stamped by add_research_columns). 0.37 sits inside [0.30, 0.50),
-# and because the pick-path dep rules are threshold rules (haircut
-# at >= 0.30, fact zeroing at >= 0.50, veto at > 0.70, two-strike
-# dep strike at >= 0.40 — the strike blinded too, Dan's Option A
-# ruling 2026-12-03), ANY constant in that band is behaviorally
-# identical: the 2pp haircut lands on every stock uniformly, and
-# the zeroing, the veto and the dep strike never bind. 0.37 is
-# the rounded long-run mean of assessed dep. Coded dep is
-# unchanged everywhere else: the research store, the stability
-# grade, the frame record (dep / dep_used), and ALL watchlist
-# computations (printed figures, ratings incl. the v3
-# dep >= 0.70 HOLD cap) keep reading the assessed value.
+# every stock's dependence is read as this one constant for pick
+# decisions (the dep_pick column stamped by add_research_columns).
+# 0.37 sits inside [0.30, 0.50), and because the pick-path dep
+# rules are threshold rules (haircut at >= 0.30, fact zeroing at
+# >= 0.50, veto at > 0.70, two-strike dep strike at >= 0.40 — the
+# strike blinded too, Dan's Option A ruling 2026-12-03), ANY
+# constant in that band is behaviorally identical: the 2pp
+# haircut lands on every stock uniformly, and the zeroing, the
+# veto and the dep strike never bind. 0.37 is the rounded
+# long-run mean of assessed dep.
+# ER UNIFICATION (2026-12-04, Dan's directive — "the er formula
+# should be the same between pages"): the constant is no longer
+# gated to the daily pick flow. est_parts reads it for the ER
+# legs (haircut trigger, fact zeroing) for every stock in EVERY
+# flow, and add_research_columns stamps dep_pick with it in
+# every flow, so the daily page and the watchlist page print one
+# expected return per name. Coded dep is unchanged everywhere
+# else: the research store, the stability grade, the frame
+# record (dep / dep_used), and the watchlist ratings' own dep
+# legs (incl. the v3 dep >= 0.70 HOLD cap and add_ratings' fact
+# components) keep reading the assessed value.
 DEP_BLIND_VALUE = 0.37
 # EY BAND GATE (2026-11-21, Dan's directive "verify, then ship into
 # mint" after the frozen test in nightshade/mint_ey_band_2026-11-21):
@@ -2556,9 +2577,9 @@ def _dep_used_of(r):
 
 def _dep_pick_of(r):
     """dep the PICK decisions consume for a frame row (DEP-BLIND,
-    2026-12-03): the dep_pick column when present —
-    DEP_BLIND_VALUE for stocks on daily-pick-enriched frames,
-    dep_used on every other frame — else dep_used via
+    2026-12-03; ER UNIFICATION, 2026-12-04): the dep_pick column
+    when present — DEP_BLIND_VALUE for stocks on every enriched
+    frame in every flow, dep_used for funds — else dep_used via
     _dep_used_of."""
     v = _safe(r.get("dep_pick")) if hasattr(r, "get") else None
     if v is not None:
@@ -3361,10 +3382,11 @@ def compute_risk_strikes(df, llm_path=True):
     risk_strike_count columns; pick_group enforces >=2 as HM-only."""
     df = df.copy()
     if "dep_pick" in df.columns:
-        # DEP-BLIND (2026-12-03): the strike counts the dep the
-        # pick decisions consume — the blind constant on
-        # daily-pick frames (never reaches 0.40, so strike (d)
-        # never binds there), dep_used on every other frame.
+        # DEP-BLIND (2026-12-03; ER UNIFICATION 2026-12-04): the
+        # strike counts the dep the pick decisions consume — the
+        # blind constant for stocks on every enriched frame (never
+        # reaches 0.40, so strike (d) never binds for stocks),
+        # dep_used for funds.
         dep_col = "dep_pick"
     elif "dep_used" in df.columns:
         # Fix B (2026-10-30): the strike must count the dep decisions
@@ -5853,11 +5875,9 @@ def honorable_mentions(ranked, final, args, top_k=10):
     if "est_next_1y" not in ranked.columns:
         # pick_final enriches a copy via add_research_columns; the caller's
         # frame lacks est_next_1y — enrich here so near-misses can be ranked
-        # DEP-BLIND (2026-12-03): this function's only caller is
-        # the daily Phase B main, so its enrichment is a
-        # daily-pick one and the HM veto reads the blind dep.
-        ranked = add_research_columns(ranked, llm_path=True,
-                                      dep_blind=True)
+        # DEP-BLIND (2026-12-03): the HM veto reads dep_pick, the
+        # blind dep every enrichment now stamps for stocks.
+        ranked = add_research_columns(ranked, llm_path=True)
     picked = set(final["ticker"]) if len(final) else set()
     veto = getattr(args, "veto_dep", 0.7) or 0.7
     floor = getattr(args, "min_est", 0.03)
@@ -6307,9 +6327,10 @@ def _frame_row(r, outcome, reason):
                           if str(r.get("kind", "")) == "stock" else None),
         "dep": dep_raw,
         "dep_used": dep_used,
-        # DEP-BLIND RECORDING (2026-12-03): the dep the pick
-        # decisions consumed (DEP_BLIND_VALUE for stocks on daily
-        # frames, dep_used elsewhere), so any pick bar is
+        # DEP-BLIND RECORDING (2026-12-03; ER UNIFICATION
+        # 2026-12-04): the dep the pick decisions and the ER
+        # formula consumed (DEP_BLIND_VALUE for stocks on every
+        # frame, dep_used for funds), so any pick bar is
         # re-derivable from the frame alone.
         "dep_pick": dep_pick,
         "dep_capped": dep_capped,
@@ -6615,13 +6636,16 @@ def _write_frame_manifest(rows, flow, bundle_path, counts,
                         "gate_max_dep": STOCK_GATE_MAX_DEP,
                         "dep_haircut": DEP_GATE_HAIRCUT,
                         "dep_blind_value": DEP_BLIND_VALUE,
-                        "dep_blind": ("daily pick flow reads every "
+                        "dep_blind": ("every flow reads every "
                                       "stock's dep as the blind "
-                                      "constant since 2026-12-03 "
-                                      "(dep-blind ship); coded dep "
-                                      "still drives the stability "
-                                      "grade and all watchlist "
-                                      "ratings"),
+                                      "constant for pick decisions "
+                                      "since 2026-12-03 (dep-blind "
+                                      "ship) and for the expected-"
+                                      "return formula since "
+                                      "2026-12-04 (ER unification); "
+                                      "coded dep still drives the "
+                                      "stability grade and the "
+                                      "watchlist ratings' dep legs"),
                         "dep_gate_role": ("expected-return haircut "
                                           "trigger since 2026-12-02 "
                                           "(K1 ship); no longer an "
@@ -6745,8 +6769,7 @@ def write_frame_snapshot_daily(ranked, pre_gate, final, hm, bundle_path,
     gated_tickers = set((gate_report or {}).get("gated_tickers") or [])
     # selection-true enrichment for post-gate rows (mirrors pick_final's
     # own add_research_columns + compute_risk_strikes on the same inputs)
-    enriched = add_research_columns(ranked, llm_path=True,
-                                    dep_blind=True)
+    enriched = add_research_columns(ranked, llm_path=True)
     enriched = _apply_fence_screen(enriched)
     enriched = compute_risk_strikes(enriched, llm_path=True)
     by_ticker = {str(r["ticker"]): r for _, r in enriched.iterrows()}
@@ -6754,8 +6777,7 @@ def write_frame_snapshot_daily(ranked, pre_gate, final, hm, bundle_path,
     # separately (implied upside unavailable -> strike (c) fail-soft off)
     pre_only = pre_gate[~pre_gate["ticker"].isin(set(by_ticker))]
     if len(pre_only):
-        pre_enriched = add_research_columns(pre_only, llm_path=True,
-                                            dep_blind=True)
+        pre_enriched = add_research_columns(pre_only, llm_path=True)
         pre_enriched = _apply_fence_screen(pre_enriched)
         for _, r in pre_enriched.iterrows():
             by_ticker[str(r["ticker"])] = r
@@ -7029,6 +7051,28 @@ def run_self_check(final, args, out_csv):
             check("dep_veto",
                   bool((final[_dep_veto_col] <= args.veto_dep + 1e-9).all()),
                   f"veto_dep={args.veto_dep} (on {_dep_veto_col})")
+        if "dep_pick" in final.columns and "kind" in final.columns:
+            # ER UNIFICATION guard (2026-12-04, Dan's directive):
+            # every stock row must carry the blind constant the one
+            # ER formula reads — est_parts forces the same constant
+            # internally, so the est is computed from it by
+            # construction. A future change that reintroduces a
+            # flow-dependent dep_pick fails the run here instead of
+            # reaching the page with two ER formulas.
+            _stk = final[final["kind"] == "stock"]
+            _bad = []
+            for _t, _v in zip(_stk["ticker"], _stk["dep_pick"]):
+                try:
+                    _fv = float(_v)
+                except Exception:
+                    _fv = None
+                if _fv is None or _fv != _fv \
+                        or abs(_fv - DEP_BLIND_VALUE) > 1e-9:
+                    _bad.append(str(_t))
+            check("dep_pick_unified", not _bad,
+                  f"{len(_stk)} stock rows at dep_pick="
+                  f"{DEP_BLIND_VALUE}"
+                  + (f"; offenders: {_bad[:5]}" if _bad else ""))
         if "dep_used" in final.columns and _DEP_CEILING_EVIDENCE:
             # Fix B recomputation check (2026-10-30): re-derive every
             # enriched ETF row's dep_used from its raw fields via the
@@ -7783,15 +7827,15 @@ def _etf_r2_override(sub):
         sub.loc[mask, "est_next_1y"] = abs_scores
     return sub
 
-def add_research_columns(df, llm_path=True, dep_blind=False):
+def add_research_columns(df, llm_path=True):
     """Add dep/cont/conf/est/stability columns from the research layer.
 
     No picking — just enriches. llm_path=True uses the LLM research columns;
     False falls back to the rules-based news layer columns.
-    dep_blind=True (daily pick flow only, 2026-12-03) also stamps
-    dep_pick = DEP_BLIND_VALUE for stocks — the dep the pick
-    decisions consume; dep_used always keeps the assessed value,
-    and with dep_blind=False dep_pick == dep_used on every row.
+    dep_pick = DEP_BLIND_VALUE for stocks in EVERY flow (DEP-BLIND
+    2026-12-03; ER UNIFICATION 2026-12-04) — the dep the pick
+    decisions and the one ER formula consume; dep_used always
+    keeps the assessed value. Funds read dep_used.
     """
     dep_col = "llm_event_dependence" if llm_path else "news_penalty"
     cont_col = "llm_continuation" if llm_path else None
@@ -7825,19 +7869,16 @@ def add_research_columns(df, llm_path=True, dep_blind=False):
     dep_capped = pd.Series([c for _, c in _dep_eff], index=sub.index)
     sub["dep_used"] = dep_used
     sub["dep_capped"] = dep_capped
-    # DEP-BLIND (2026-12-03): dep_pick is the dep the pick
-    # decisions consume (haircut trigger + fact zeroing via
-    # est_parts, pick veto, two-strike dep strike). Daily pick
-    # flow only: every stock reads DEP_BLIND_VALUE; funds and
-    # all other flows read dep_used, so dep_pick == dep_used
-    # there and behavior is unchanged.
-    if dep_blind:
-        dep_pick = pd.Series(
-            [DEP_BLIND_VALUE
-             if str(r.get("kind") or "").lower() != "etf" else u
-             for r, u in zip(recs, dep_used)], index=sub.index)
-    else:
-        dep_pick = dep_used
+    # DEP-BLIND (2026-12-03) + ER UNIFICATION (2026-12-04):
+    # dep_pick is the dep the pick decisions and the ER formula
+    # consume (haircut trigger + fact zeroing via est_parts, pick
+    # veto, two-strike dep strike). EVERY stock reads
+    # DEP_BLIND_VALUE in every flow — there is no flow flag;
+    # funds read dep_used.
+    dep_pick = pd.Series(
+        [DEP_BLIND_VALUE
+         if str(r.get("kind") or "").lower() != "etf" else u
+         for r, u in zip(recs, dep_used)], index=sub.index)
     sub["dep_pick"] = dep_pick
     _DEP_CEILING_BINDS = {}
     _DEP_CEILING_EVIDENCE = []
@@ -8181,10 +8222,10 @@ def pick_final(adj, args, llm_path):
     Adds confidence-weighted est_next_1y and stability grade to each pick.
     """
     veto = args.veto_dep if llm_path else None
-    # DEP-BLIND (2026-12-03): the research (llm) pick path reads
-    # dep blind; the rules-based path keeps its proxy dep as-is.
-    adj = add_research_columns(adj, llm_path=llm_path,
-                               dep_blind=bool(llm_path))
+    # DEP-BLIND (2026-12-03) + ER UNIFICATION (2026-12-04): every
+    # enrichment stamps dep_pick = DEP_BLIND_VALUE for stocks;
+    # there is no per-flow switch.
+    adj = add_research_columns(adj, llm_path=llm_path)
     # CONSOLIDATED DESIGN (2026-11-23): no step-4 re-check — the
     # mechanical fence inputs now read the step-2 screen stamps
     # carried on the rows; the research fences (dep gate, dep
@@ -9148,6 +9189,21 @@ def run_watchlist_apply(args):
     checks = []
     checks.append(("no_nan_est", not final["est_next_1y"].isna().any()))
     checks.append(("has_confidence", "llm_confidence" in final.columns))
+    # ER UNIFICATION guard (2026-12-04, Dan's directive): every
+    # stock row on the watchlist frame must carry the blind
+    # constant the one ER formula reads, exactly as the daily
+    # flow's self-check asserts — a flow-dependent dep_pick here
+    # is how the two pages came to print two ERs for one name.
+    _dp_ok = False
+    if "dep_pick" in final.columns:
+        try:
+            _dp_ok = bool(all(
+                abs(float(_v) - DEP_BLIND_VALUE) <= 1e-9
+                for _v in final.loc[final["kind"] == "stock",
+                                    "dep_pick"]))
+        except Exception:
+            _dp_ok = False
+    checks.append(("dep_pick_unified", _dp_ok))
     checks.append(("sorted_by_est",
                    bool((final["est_next_1y"].values[:-1] >=
                          final["est_next_1y"].values[1:]).all())))
