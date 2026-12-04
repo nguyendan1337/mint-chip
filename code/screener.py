@@ -1658,8 +1658,8 @@ STOCK_GATE_MAX_DEP = 0.30
 # all kept their rules. The zeroing, the dep strike and the
 # pick veto have since moved to the blind constant (DEP-BLIND
 # 2026-12-03; ER UNIFICATION 2026-12-04 — see DEP_BLIND_VALUE
-# below); the ratings' own dep legs still read the assessed
-# value.
+# below); the ratings' own dep legs were retired 2026-12-04
+# (see compute_rating).
 DEP_GATE_HAIRCUT = 0.02
 # DEP-BLIND PICKS (2026-12-03, Dan's ship directive; IQ-3 of
 # input_quality_2026-12-03, verified in depblind_verify_2026-12-03):
@@ -1681,9 +1681,9 @@ DEP_GATE_HAIRCUT = 0.02
 # every flow, so the daily page and the watchlist page print one
 # expected return per name. Coded dep is unchanged everywhere
 # else: the research store, the stability grade, the frame
-# record (dep / dep_used), and the watchlist ratings' own dep
-# legs (incl. the v3 dep >= 0.70 HOLD cap and add_ratings' fact
-# components) keep reading the assessed value.
+# record (dep / dep_used), and add_ratings' fact components
+# keep reading the assessed value. (The ratings' own dep legs
+# were retired 2026-12-04 — see compute_rating.)
 DEP_BLIND_VALUE = 0.37
 # EY BAND GATE (2026-11-21, Dan's directive "verify, then ship into
 # mint" after the frozen test in nightshade/mint_ey_band_2026-11-21):
@@ -3627,7 +3627,7 @@ def compute_rating(dep, cont, conf, stability, strike_count,
       (latest ledger check), the researcher thinks the run is over
       (continuation < 0.40), or (ratings v3, below) the expected
       return has sat below the pick floor on back-to-back runs.
-    - BUY: passes the pick test — dep < 0.50, confidence >= 0.60,
+    - BUY: passes the pick test — confidence >= 0.60,
       stability A/B, at most one risk strike, ETFs gate-eligible, and
       no open watch/broken thesis flag — plus, for stocks whose facts
       have been coded, the fact screen below.
@@ -3672,6 +3672,20 @@ def compute_rating(dep, cont, conf, stability, strike_count,
     dependence named as the blocker; the 0.50 line still bars BUY.
     The pick-side 0.70 dep veto is a separate mechanism and is
     unchanged.
+
+    DEP LEGS RETIRED (2026-12-04, Dan's ship directive; evidence in
+    ratings_v4_wave1_2026-12-04/RESULTS.md): both ratings dependence
+    legs are gone — the 0.50 line no longer bars BUY and the 0.70
+    line no longer caps at HOLD. On the coded panel dependence
+    pointed the wrong way (the 0.50-0.69 band was the pool's best
+    bucket, and the input's name-specific content measured at zero
+    in the December input-quality program), and removing both legs
+    changed exactly zero panel ratings. The dep >= 0.50 line in the
+    HOLD section below survives as a reason-namer only: it can
+    label a HOLD another leg already decided, never create one.
+    Coded dep is still assessed, stored and stamped; the pick
+    flow's dep-blind reads, the stability grade's dep input and
+    add_ratings' fact components are unchanged.
 
     RATINGS V3 (2026-11-24, Dan approved; verification in
     ratings_v3_tests_2026-11-24/): two changes. (1) STABILITY
@@ -3740,8 +3754,7 @@ def compute_rating(dep, cont, conf, stability, strike_count,
     # fact legs stand in for it when facts are coded). The conf bar
     # applies to stocks only (ETF package, 2026-11-10).
     conf_ok = True if is_etf else (conf is not None and conf >= 0.60)
-    if (dep < 0.50
-            and conf_ok
+    if (conf_ok
             and stab in ("A", "B", None)
             and strikes <= 1
             and not etf_barred
@@ -3764,9 +3777,6 @@ def compute_rating(dep, cont, conf, stability, strike_count,
         # no existing HOLD reason changes.
         return ("HOLD", "story intact, but it has shown it can fall "
                 "hard and fast, hold, don't add")
-    if dep >= 0.70:
-        return ("HOLD", "story intact, but it leans heavily on "
-                "outside events")
     if etf_barred:
         return ("HOLD", "story intact, but the fund is beyond its "
                 "proven-strength limits right now")
