@@ -226,6 +226,10 @@ a.navbtn:hover { background:
 @media (max-width: 700px) {
   h1 { font-size: 20px; }
   .row { grid-template-columns: 1fr 1fr; row-gap: 10px; padding: 14px; }
+  /* .row.nocf outranks the plain .row rule above on specificity, so
+     fund rows need their own line here or they keep the desktop
+     five-track grid on phones (2026-12-04 fix). */
+  .row.nocf { grid-template-columns: 1fr 1fr; }
   .row.head { display: none; }
   .id, .sec { grid-column: 1 / -1; }
   .cell::before, .cf::before, .stab::before {
@@ -238,7 +242,7 @@ a.navbtn:hover { background:
 <body>
 <h1>Mint <span class="chip">(Chip)</span></h1>
 <div class="tagline">Straight from the Mint.</div>
-<div class="subhead">Top picks vs VGT (stocks) / VOO (ETFs), 2026-12-04 1:55pm PT</div>
+<div class="subhead">Top picks vs VGT (stocks) / VOO (ETFs), 2026-12-04 2:08pm PT</div>
 <div class="navwrap"><a class="navbtn" href="watchlist.html">Dan&apos;s watchlist &rarr;</a></div>
 <h2>Top 10 stocks (most confident)</h2>
 <div class="sortctl" data-pl="pl0"><span>Sort by:</span> <button class="sbtn" data-k="r1y">1-year return</button><button class="sbtn on" data-k="ev">Expected return</button></div>

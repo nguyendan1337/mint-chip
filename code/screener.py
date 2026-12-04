@@ -5020,6 +5020,10 @@ a.navbtn:hover {{ background:
 @media (max-width: 700px) {{
   h1 {{ font-size: 20px; }}
   .row {{ grid-template-columns: 1fr 1fr; row-gap: 10px; padding: 14px; }}
+  /* .row.nocf outranks the plain .row rule above on specificity, so
+     fund rows need their own line here or they keep the desktop
+     five-track grid on phones (2026-12-04 fix). */
+  .row.nocf {{ grid-template-columns: 1fr 1fr; }}
   .row.head {{ display: none; }}
   .id, .sec {{ grid-column: 1 / -1; }}
   .cell::before, .cf::before, .stab::before {{
