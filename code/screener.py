@@ -4754,6 +4754,21 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
 </div>
 """
         rows_html += '</div>\n'  # close .picklist
+        if _is_wl and si == 1:
+            # TERMINATING FUNDS (2026-12-04, Dan's directive): the
+            # fund lifecycle rating, explained where the ratings
+            # live. A fund that has announced it is closing is
+            # marked TERMINATING instead of BUY on this page; the
+            # concept does not belong in About Mint, because a
+            # closing fund is never a pick on the main page. Copy
+            # follows COPY_PHILOSOPHY.md.
+            rows_html += (
+                '<div class="note"><p><b>Closing funds.</b> A fund '
+                'that has announced it is closing is marked '
+                'terminating instead of a buy: it will hand its cash '
+                'back to holders within about a month, and holders '
+                'usually do at least as well waiting for that payout '
+                'as selling right away.</p></div>\n')
         if si == 1 and _overlay_note_active():
             # TREND-OVERLAY RECOMMENDATION (2026-12-02, Dan's
             # directives): reader-facing copy only, rendered with the
@@ -4940,10 +4955,7 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
 "against warning signs. It is a judgment, not a promise; its job is\n"
 "comparison, so only the best odds make the cut. Funds get a grade\n"
 "instead, the ETF Score, based mostly on cost, and partly on how calmly\n"
-"and steadily the fund has behaved. A fund that has announced it is\n"
-"closing is never a pick: it will hand its cash back to holders within\n"
-"about a month. On the watchlist, a closing fund is marked as terminating\n"
-"instead of a buy.</p>\n"
+"and steadily the fund has behaved.</p>\n"
 "<p>Mint is built around a simple idea: find strength, question the story,\n"
 "weigh the odds, and only make room for what earns it.</p>\n"
 "<p class=\"fineprint\">Not financial advice. Past performance doesn&apos;t\n"
