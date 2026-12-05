@@ -3550,6 +3550,74 @@ def _prior_watchlist_er():
     return out
 
 
+VERIFIED_EVENT_PHRASES = {
+    "liquidation_or_bankruptcy_filing":
+        "a liquidation or bankruptcy filing",
+    "going_concern_disclosure":
+        "a going-concern disclosure from its auditor",
+    "exposed_fraud": "exposed fraud",
+    "regulator_seizure": "a regulator seizure",
+}
+
+
+def _stamp_rating_extras(final, raw_path):
+    """Stamp the two ratings-only inputs the 2026-12-04 corrections
+    read onto the watchlist frame: each name's verified
+    thesis-breaking event (read from the raw research file's
+    assessments — the store adapter's field whitelist does not
+    carry it, so it is read from the source document here) and
+    each stock's trailing P/E (for the valuation veto's
+    within-run quintile). Both fail safe: any read or fetch
+    failure leaves the input absent, and an absent event means
+    no event, an absent P/E means no veto."""
+    import json as _json
+    _ve = {}
+    try:
+        with open(raw_path) as f:
+            _raw = _json.load(f)
+        _entries = {}
+        if isinstance(_raw, dict) and isinstance(
+                _raw.get("tickers"), dict):
+            _entries = {str(t).upper():
+                        ((_e or {}).get("assessment") or {})
+                        for t, _e in _raw["tickers"].items()}
+        elif isinstance(_raw, dict) and isinstance(
+                _raw.get("stocks"), dict):
+            _entries = {str(t).upper(): (_e or {})
+                        for t, _e in _raw["stocks"].items()}
+        for _t, _a in _entries.items():
+            _v = _a.get("verified_event")
+            if isinstance(_v, str) and _v in VERIFIED_EVENT_PHRASES:
+                _ve[_t] = _v
+    except Exception as e:
+        log(f"verified events: unavailable ({e}); none stamped")
+    final["verified_event"] = [_ve.get(str(t), "")
+                               for t in final["ticker"]]
+    _tpe = {}
+    _stocks = [str(t) for t in
+               final.loc[final["kind"] == "stock", "ticker"]]
+
+    def _fetch_tpe(t):
+        try:
+            _info = yf.Ticker(t).info or {}
+            _v = _info.get("trailingPE")
+            return t, (float(_v) if isinstance(_v, (int, float))
+                       else None)
+        except Exception:
+            return t, None
+
+    if _stocks:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=6) as ex:
+            for _t, _v in ex.map(_fetch_tpe, _stocks):
+                if _v is not None:
+                    _tpe[_t] = _v
+    final["tpe"] = [_tpe.get(str(t)) for t in final["ticker"]]
+    log(f"rating extras: trailing P/E for {len(_tpe)} of "
+        f"{len(_stocks)} stocks; verified events on "
+        f"{len(_ve)} assessments")
+
+
 def add_ratings(df):
     """Attach literal Buy/Hold/Sell columns ('what Mint would do').
 
@@ -3560,8 +3628,12 @@ def add_ratings(df):
     per ticker from the ledger (same source the spell-exit logic uses).
     Since ratings v3 (2026-11-24) it also gathers, for stocks, the
     current expected return and the prior published frame's (the ER
-    floor leg and its persistence guard). Logs each rating for the
-    audit trail.
+    floor leg and its persistence guard). Since the ratings
+    corrections (2026-12-04) it also gathers the valuation veto's
+    within-run P/E set (the tpe column the apply path stamps), any
+    verified thesis-breaking event recorded on the assessment, and
+    the funds' closure_notice / sponsor_trouble facts (the
+    lifecycle leg). Logs each rating for the audit trail.
     """
     import json as _json
     latest_check = {}
@@ -3578,6 +3650,35 @@ def add_ratings(df):
         pass
     prior_er = _prior_watchlist_er()
     sub = df.copy()
+    # VALUATION VETO set (ratings corrections, 2026-12-04): the
+    # top-quintile trailing P/E line over this run's rated stocks,
+    # mirroring the P1 study's rule exactly — positive values
+    # only, pandas quantile(0.80), the veto inert when fewer than
+    # 10 stocks carry a measurable P/E. The tpe column is stamped
+    # by the watchlist apply path; absent the column, no vetoes.
+    _pe_set = {}
+    if "tpe" in sub.columns:
+        for _, r in sub.iterrows():
+            if str(r.get("kind")) != "stock":
+                continue
+            try:
+                _v = float(r.get("tpe"))
+            except Exception:
+                continue
+            if _v == _v and _v > 0:
+                _pe_set[str(r.get("ticker"))] = _v
+    _pe_line = None
+    if len(_pe_set) >= 10:
+        _pe_line = float(pd.Series(sorted(_pe_set.values())
+                                   ).quantile(0.80))
+        log(f"  valuation veto: trailing P/E line {_pe_line:.1f} "
+            f"(top quintile of {len(_pe_set)} rated stocks: "
+            + ", ".join(f"{t} {v:.0f}" for t, v in
+                        sorted(_pe_set.items(),
+                               key=lambda kv: kv[1])) + ")")
+    else:
+        log(f"  valuation veto: inert ({len(_pe_set)} rated "
+            f"stocks with a positive trailing P/E, need 10)")
     _rats = []
     for _, r in sub.iterrows():
         etf_barred = False
@@ -3589,6 +3690,7 @@ def add_ratings(df):
         _score, _nosig = None, None
         _is_etf = str(r.get("kind")) == "etf"
         _inf = None
+        _closure_f = _sponsor_f = None
         if str(r.get("kind")) == "stock":
             _fc = _fact_components(_facts_of(r), _dep_used_of(r))
             _score, _nosig = _fc[1], _fc[2]
@@ -3596,6 +3698,11 @@ def add_ratings(df):
             _ef = _facts_of(r)
             if _ef is not None:
                 _inf = bool(_ef.get("big_inflows"))
+                _closure_f = bool(_ef.get("closure_notice"))
+                _sponsor_f = bool(_ef.get("sponsor_trouble"))
+        _veto = (_pe_line is not None
+                 and _pe_set.get(str(r.get("ticker"))) is not None
+                 and _pe_set[str(r.get("ticker"))] >= _pe_line)
         _rats.append(compute_rating(
             _dep_used_of(r), r.get("llm_continuation"),
             r.get("llm_confidence"), r.get("stability"),
@@ -3605,7 +3712,11 @@ def add_ratings(df):
             is_etf=_is_etf, big_inflows=_inf,
             er_now=(None if _is_etf else r.get("est_next_1y")),
             er_prior=(None if _is_etf else
-                      prior_er.get(str(r.get("ticker"))))))
+                      prior_er.get(str(r.get("ticker")))),
+            pe_veto=_veto,
+            verified_event=r.get("verified_event"),
+            closure_notice=_closure_f,
+            sponsor_trouble=_sponsor_f))
     sub["rating"] = [x[0] for x in _rats]
     sub["rating_reason"] = [x[1] for x in _rats]
     for _, r in sub.iterrows():
@@ -3617,7 +3728,9 @@ def compute_rating(dep, cont, conf, stability, strike_count,
                    etf_barred=False, check_status=None,
                    research_score=None, no_signal=None,
                    is_etf=False, big_inflows=None,
-                   er_now=None, er_prior=None):
+                   er_now=None, er_prior=None,
+                   pe_veto=False, verified_event=None,
+                   closure_notice=None, sponsor_trouble=None):
     """Literal Buy/Hold/Sell — 'what Mint would do' (Dan's design,
     shipped 2026-11-06; replaces the EV-threshold design).
 
@@ -3630,15 +3743,19 @@ def compute_rating(dep, cont, conf, stability, strike_count,
 
     - SELL: any hard fail — the thesis is broken on the record
       (latest ledger check) or the researcher thinks the run is
-      over (continuation < 0.40). (A third v3 leg, the ER floor
-      leg, was retired 2026-12-04 — see ER FLOOR LEG RETIRED
-      below.)
-    - BUY: passes the pick test — confidence >= 0.60,
-      stability A/B, at most one risk strike, ETFs gate-eligible, and
-      no open watch/broken thesis flag — plus, for stocks whose facts
-      have been coded, the fact screen below, and (ER BUY BAR,
-      2026-12-04, below) the stock's expected return clearing the
-      +5% floor on the current print.
+      over (continuation < 0.40, under the near-line governance
+      of the 2026-12-04 corrections — see RATINGS CORRECTIONS
+      below). (A third v3 leg, the ER floor leg, was retired
+      2026-12-04 — see ER FLOOR LEG RETIRED below.)
+    - BUY: passes the pick test — stability A/B, at most one risk
+      strike, ETFs gate-eligible, and no open watch/broken thesis
+      flag — plus, for stocks whose facts have been coded, the fact
+      screen below, (ER BUY BAR, 2026-12-04, below) the stock's
+      expected return clearing the +5% floor on the current print,
+      and (RATINGS CORRECTIONS, 2026-12-04, below) a trailing P/E
+      outside the run's top quintile. The confidence >= 0.60
+      condition the pick test once carried was removed by the same
+      corrections.
     - HOLD: everything between — story intact, but something (a watch
       flag, stacked strikes, a C grade, an event lean, a below-floor
       expected return, a middling outlook) says don't add, and
@@ -3752,6 +3869,48 @@ def compute_rating(dep, cont, conf, stability, strike_count,
     Coded ER still drives the pick flow and the +5% pick floor
     exactly as before.
 
+    RATINGS CORRECTIONS (2026-12-04, Dan's ship directive;
+    evidence in ratings_correction_program_2026-12-04/): four
+    changes. (1) VALUATION VETO (stocks): a stock whose trailing
+    P/E sits in the top quintile of the run's rated stock set
+    cannot rate BUY (P1: the veto cut the panel BUY pool's
+    blowup rate from 13.8% to 11.7% on development dates and
+    from 16.2% to 12.9% on the untouched final period, returns
+    flat to better, robust to removing any single name; the set
+    and line are computed in add_ratings and arrive here as
+    pe_veto — positive P/Es only, inert when fewer than 10
+    rated stocks carry one, and a name with no measurable P/E
+    is never vetoed on an absent number). (2) CONFIDENCE GATE
+    REMOVED: the >= 0.60 BUY condition is gone (P5 ablation: it
+    bound on about 6% of candidates and predicted nothing; the
+    removal is a simplification on the dependence-gates
+    precedent, and confidence's shrink role inside the
+    expected-return model is untouched). The conf < 0.60 line
+    in the HOLD section survives as a reason-namer only,
+    parallel to the dep >= 0.50 line: it can label a HOLD
+    another leg already decided, never create one. (3)
+    NEAR-LINE SELL GOVERNANCE (stocks): continuation below
+    0.30 keeps automatic SELL authority (P4's blinded recoding
+    found independent coders agreeing to within about 0.01 at
+    that tail); continuation in [0.30, 0.40) rates SELL only
+    when the assessment records a verified thesis-breaking
+    event (verified_event, one of the VERIFIED_EVENT_PHRASES
+    keys — a filed liquidation or bankruptcy, a going-concern
+    disclosure, exposed fraud, a regulator seizure), and
+    otherwise the name is capped at HOLD with the missing
+    event named, because in that band the leg is coding noise
+    (14 of 16 panel SELLs flip under plausible re-codings).
+    Funds keep the plain continuation leg, which the fund work
+    did not study. (4) FUND LIFECYCLE: the coded closure_notice
+    fact graduates — an announced liquidation caps the fund at
+    HOLD while the payout comes, and with sponsor_trouble also
+    coded it rates SELL (P2's census of 475 closures: holding
+    to liquidation beat selling at the announcement in about
+    two-thirds of priced closures, median about +97 bps, so
+    HOLD is the default and SELL is reserved for the
+    bad-process case). Every other fund event fact stays
+    recording-only.
+
     Returns (rating, reason), the reason in plain words naming the
     deciding factor.
     """
@@ -3769,35 +3928,58 @@ def compute_rating(dep, cont, conf, stability, strike_count,
     conf = _f(conf)
     strikes = _f(strike_count, 0)
     stab = stability if isinstance(stability, str) else None
+    _closure = bool(is_etf and closure_notice)
 
     # SELL — hard fails first.
     if check_status == "broken":
         return ("SELL", "thesis broken on the record, the story that "
                 "justified holding it no longer holds")
+    if _closure and sponsor_trouble:
+        # FUND LIFECYCLE (2026-12-04): an announced liquidation
+        # with a troubled sponsor is the one fund event pattern
+        # that rates SELL — the bad-process case of the P2 census.
+        return ("SELL", "the fund has announced it will close and "
+                "return cash to holders, and its sponsor is in "
+                "trouble")
     if cont is not None and cont < 0.40:
-        return ("SELL", "the run looks over, the researcher no longer "
-                "expects it to keep doing well")
+        if is_etf or cont < 0.30:
+            return ("SELL", "the run looks over, the researcher no "
+                    "longer expects it to keep doing well")
+        # NEAR-LINE GOVERNANCE (2026-12-04, stocks): a coded
+        # continuation in [0.30, 0.40) is inside the coding-noise
+        # band, so it sells only with a verified thesis-breaking
+        # event on the record; without one the name is capped at
+        # HOLD here (it can never reach the BUY test below).
+        _ev = VERIFIED_EVENT_PHRASES.get(verified_event)
+        if _ev is not None:
+            return ("SELL", "the run looks over, and " + _ev +
+                    " is on the record")
+        return ("HOLD", "the researcher thinks the run may be "
+                "over, but no verified thesis-breaking event is "
+                "on the record, so it holds rather than sells")
     # BUY — the full pick test (v2: no continuation bar; the stock
-    # fact legs stand in for it when facts are coded). The conf bar
-    # applies to stocks only (ETF package, 2026-11-10). ER BUY BAR
+    # fact legs stand in for it when facts are coded). ER BUY BAR
     # (2026-12-04): a stock must also clear the +5% floor on the
     # current print — among otherwise-qualifying BUYs, the
     # below-floor names carried the blowups (see the docstring).
     # Inert when the print is missing; funds carry a grade, not a
-    # return, so the bar is stocks-only.
-    conf_ok = True if is_etf else (conf is not None and conf >= 0.60)
+    # return, so the bar is stocks-only. RATINGS CORRECTIONS
+    # (2026-12-04): the confidence >= 0.60 condition is removed
+    # (P5 found it inert), a top-quintile trailing P/E vetoes a
+    # stock BUY (pe_veto, set in add_ratings), and a fund with an
+    # announced liquidation (_closure) cannot rate BUY.
     _er_print = _f(er_now)
     er_ok = True if is_etf else (_er_print is None
                                  or _er_print >= 0.05)
-    pick_test = (conf_ok
-            and stab in ("A", "B", None)
+    pick_test = (stab in ("A", "B", None)
             and strikes <= 1
             and not etf_barred
             and check_status != "watch"
             and not (research_score is not None and research_score < 0)
             and not no_signal
-            and not (is_etf and big_inflows))
-    if pick_test and er_ok:
+            and not (is_etf and big_inflows)
+            and not _closure)
+    if pick_test and er_ok and not pe_veto:
         return ("BUY", "passes the pick test: durable thesis, trusted "
                 "read, clean risk profile")
 
@@ -3808,6 +3990,19 @@ def compute_rating(dep, cont, conf, stability, strike_count,
         return ("HOLD", "story intact, but the expected return sits "
                 "below the system's floor, too little upside to "
                 "justify buying it")
+    if pick_test and pe_veto:
+        # VALUATION VETO (2026-12-04): every other part of the pick
+        # test passes; only the top-quintile price holds it back.
+        return ("HOLD", "story intact, but it trades at one of the "
+                "richest prices on the list for the earnings behind "
+                "it, too expensive to justify buying it")
+    if _closure:
+        # FUND LIFECYCLE (2026-12-04): an announced liquidation
+        # caps the fund at HOLD while the payout comes (the
+        # sponsor-trouble case already sold above).
+        return ("HOLD", "the fund has announced it will close and "
+                "return cash to holders, so it is held while the "
+                "payout comes, not bought")
     if check_status == "watch":
         return ("HOLD", "story intact, but on watch, a warning flag "
                 "is open")
@@ -4745,7 +4940,10 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
 "against warning signs. It is a judgment, not a promise; its job is\n"
 "comparison, so only the best odds make the cut. Funds get a grade\n"
 "instead, the ETF Score, based mostly on cost, and partly on how calmly\n"
-"and steadily the fund has behaved.</p>\n"
+"and steadily the fund has behaved. A fund that has announced it is\n"
+"closing is never a pick: it will hand its cash back to holders within\n"
+"about a month. On the watchlist, a closing fund is marked as terminating\n"
+"instead of a buy.</p>\n"
 "<p>Mint is built around a simple idea: find strength, question the story,\n"
 "weigh the odds, and only make room for what earns it.</p>\n"
 "<p class=\"fineprint\">Not financial advice. Past performance doesn&apos;t\n"
@@ -5868,6 +6066,10 @@ def _reader_reason(raw, kind=""):
             if w.startswith("insufficient data"):
                 return ("There is not enough data to confirm it "
                         "passes the risk checks, so it is not picked.")
+            if w.startswith("liquidation announced"):
+                return ("This fund has announced it will close "
+                        "and return its cash to holders, so it is "
+                        "not picked.")
             mm = re.match(r"(\d+) strikes: (.+)$", w)
             if mm:
                 bits = [_reader_strike(x)
@@ -6572,6 +6774,78 @@ def _write_eligible_snapshot(rows):
             f"continuing")
 
 
+# RATINGS SHADOW SCORING (2026-12-04, Dan's directive): the two BUY
+# distinctions the accuracy program deferred to the live record --
+# (a) continuation in the study's third-quartile band and (b) exactly
+# one coded fact -- are recorded for every rated stock in the
+# watchlist manifest, so the February 2027 audit can judge them on
+# live ratings. Recording only, on the offense-shadow precedent:
+# nothing reads this block; no rating, pick, or page byte depends on
+# it. Definitions are the accuracy study's own
+# (ratings_accuracy_program_2026-12-04, study B): the band is the dev
+# BUY continuation Q3, 0.65 < cont <= 0.70 (0.65 itself falls in Q2,
+# 0.70 itself in Q3), and the fact count behind exactly_one_fact is
+# over the four coded ER facts (dividend_up, buyback, big_acquisition,
+# insider_buying) -- the study's fact_count (work/build_shared.py).
+# The all-14-fact count rides alongside for the record.
+_SHADOW_ER_FACTS = ("dividend_up", "buyback", "big_acquisition",
+                    "insider_buying")
+
+
+def _ratings_shadow_block(rows):
+    """Build the watchlist manifest's ratings_shadow block from the
+    frame rows (stocks only). Pure function of the rows; a malformed
+    row records nulls rather than failing the manifest write."""
+    try:
+        from llm_research import FACT_KEYS as _fact_keys
+    except Exception:
+        _fact_keys = ()
+    out = []
+    for row in rows:
+        try:
+            if str(row.get("kind")) != "stock":
+                continue
+            cont = row.get("continuation")
+            if isinstance(cont, float) and cont != cont:
+                cont = None
+            facts = row.get("facts")
+            if isinstance(facts, dict):
+                if _fact_keys:
+                    n_all = sum(1 for k in _fact_keys
+                                if facts.get(k) == 1)
+                else:
+                    n_all = sum(1 for v in facts.values() if v == 1)
+                n_er = sum(1 for k in _SHADOW_ER_FACTS
+                           if facts.get(k) == 1)
+            else:
+                n_all = None
+                n_er = None
+            out.append({
+                "ticker": str(row.get("ticker")),
+                "rating": row.get("rating"),
+                "continuation": cont,
+                "fact_count": n_all,
+                "fact_count_er": n_er,
+                "in_cont_band": (None if cont is None else bool(
+                    0.65 < float(cont) <= 0.70)),
+                "exactly_one_fact": (None if n_er is None
+                                      else bool(n_er == 1)),
+            })
+        except Exception:
+            continue
+    return {
+        "recording_only": True,
+        "purpose": ("live record for the two ratings distinctions "
+                    "deferred by the 2026-12-04 accuracy program "
+                    "(continuation band, exactly one fact); judged "
+                    "at the February 2027 audit"),
+        "continuation_band": {"lower_exclusive": 0.65,
+                              "upper_inclusive": 0.70},
+        "fact_count_er_keys": list(_SHADOW_ER_FACTS),
+        "rows": out,
+    }
+
+
 def _write_frame_manifest(rows, flow, bundle_path, counts,
                           expected_candidates, chart=None):
     """Write frames/frame_<stamp>_<flow>.json and
@@ -6662,6 +6936,12 @@ def _write_frame_manifest(rows, flow, bundle_path, counts,
         _etf_selection_extra["retention"] = (
             _ETF_RETENTION_RUN
             or {"engaged": False, "reason": "retention did not run"})
+    # RATINGS SHADOW SCORING (2026-12-04): the watchlist manifest
+    # carries the shadow block; the daily manifest is untouched.
+    _ratings_shadow_extra = {}
+    if flow == "watchlist":
+        _ratings_shadow_extra["ratings_shadow"] = (
+            _ratings_shadow_block(rows))
     with open(manifest_path, "w") as f:
         _json.dump({"date": run_date(), "flow": flow,
                     "bundle": bundle_name,
@@ -6744,7 +7024,8 @@ def _write_frame_manifest(rows, flow, bundle_path, counts,
                         "up_factor": STOCK_UP_FACTOR,
                         "up_cap": STOCK_UP_CAP},
                     "pool_tail": _pool_tail,
-                    "git_commit_of_pages_at_publish": None},
+                    "git_commit_of_pages_at_publish": None,
+                    **_ratings_shadow_extra},
                    f, indent=1)
     _FRAME_SNAPSHOT = {"frame_path": frame_path,
                        "manifest_path": manifest_path,
@@ -8569,6 +8850,28 @@ def pick_final(adj, args, llm_path):
                         _fails[str(r["ticker"])] = (
                             f"benchmark fund {_bench} is the ETF "
                             f"yardstick, not a pick candidate")
+            # FUND LIQUIDATION PICK BAR (2026-12-04, correctness
+            # ship — fund_liquidation_pick_bar_2026-12-04/SHIP.md):
+            # a fund whose current assessment codes closure_notice
+            # has announced a liquidation, merger, or closure; the
+            # P2 census puts the median announcement-to-last-trade
+            # span at 20 days, so a one-year-horizon pick in it is
+            # incoherent. The fact is coded in this flow (step-3
+            # ETF EVENT CODING) and until now was read only by the
+            # watchlist ratings' lifecycle leg (compute_rating);
+            # the pick path bars it here, in the same gate record
+            # as the strike bars, so the fund stays honorable-
+            # mention eligible with the reason named. sponsor_
+            # trouble is NOT required: this is the eligibility
+            # question, not the sell/hold one. Fail-soft like the
+            # other legs: facts not coded for the row never bar.
+            for _, r in ranked.iterrows():
+                _ef = _facts_of(r)
+                if _ef is not None and _ef.get("closure_notice"):
+                    _fails[str(r["ticker"])] = (
+                        "liquidation announced (closure_notice "
+                        "coded): the fund is terminating and will "
+                        "return cash to holders")
             if _fails:
                 log(f"etf eligibility gate: {len(_fails)} ETFs barred "
                     f"from picks: "
@@ -9183,6 +9486,7 @@ def run_watchlist_apply(args):
     print("screening tool, not financial advice.")
 
     # Buy/Hold/Sell: what Mint would do, from pipeline outputs (auditable)
+    _stamp_rating_extras(final, args.watchlist_apply[1])
     final = add_ratings(final)
     out = f"watchlist_results_{datetime.now().strftime('%Y%m%d')}.csv"
     final.to_csv(out, index=False)
