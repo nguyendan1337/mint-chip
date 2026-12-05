@@ -3503,9 +3503,14 @@ def _prior_watchlist_er():
     """{ticker: est_next_1y} from the most recent prior published
     watchlist frames, newest first, per ticker.
 
-    Backs the ratings v3 ER floor leg's persistence guard: the leg
-    fires only when a stock's expected return was also below the
-    floor in the prior published watchlist frame. Frames live in the
+    Backed the ratings v3 ER floor leg's persistence guard: the
+    leg fired only when a stock's expected return was also below
+    the floor in the prior published watchlist frame. The leg was
+    retired 2026-12-04 (see compute_rating); this helper and the
+    er_prior plumbing in add_ratings are retained in place, no
+    longer read by the rating (the ER BUY BAR reads the current
+    print only), pending a separate cleanup decision.
+    Frames live in the
     frames/ directory beside this file, so a sandbox replica (which
     carries a copy of the production frames) behaves identically to
     production. At rating time the current run's own frame has not
@@ -3624,16 +3629,20 @@ def compute_rating(dep, cont, conf, stability, strike_count,
     pick must pass:
 
     - SELL: any hard fail — the thesis is broken on the record
-      (latest ledger check), the researcher thinks the run is over
-      (continuation < 0.40), or (ratings v3, below) the expected
-      return has sat below the pick floor on back-to-back runs.
+      (latest ledger check) or the researcher thinks the run is
+      over (continuation < 0.40). (A third v3 leg, the ER floor
+      leg, was retired 2026-12-04 — see ER FLOOR LEG RETIRED
+      below.)
     - BUY: passes the pick test — confidence >= 0.60,
       stability A/B, at most one risk strike, ETFs gate-eligible, and
       no open watch/broken thesis flag — plus, for stocks whose facts
-      have been coded, the fact screen below.
+      have been coded, the fact screen below, and (ER BUY BAR,
+      2026-12-04, below) the stock's expected return clearing the
+      +5% floor on the current print.
     - HOLD: everything between — story intact, but something (a watch
-      flag, stacked strikes, a C grade, an event lean, a middling
-      outlook) says don't add, and nothing says get out.
+      flag, stacked strikes, a C grade, an event lean, a below-floor
+      expected return, a middling outlook) says don't add, and
+      nothing says get out.
 
     RATINGS V2 (2026-11-10, Dan approved; evidence in
     research_redesign_2026-11-10/tests/chosen_configuration.md):
@@ -3712,6 +3721,37 @@ def compute_rating(dep, cont, conf, stability, strike_count,
     untouched (they carry a grade, not a return). The Nov 30 audit
     judges both changes on the live record.
 
+    ER FLOOR LEG RETIRED / ER BUY BAR (2026-12-04, Dan's ship
+    directives; evidence in ratings_v4_wave1_2026-12-04/RESULTS.md,
+    ratings_v4_wave2_2026-12-04/RESULTS.md and
+    ratings_er_buy_bar_test_2026-12-04/RESULTS.md): the v3 ER
+    floor leg above is gone — a below-floor expected return on
+    back-to-back runs no longer rates a stock SELL. Wave 1 rebuilt
+    the ratings leg by leg on the coded panel: removing the leg
+    halved the SELLs (33 to 16) and raised their precision (39% to
+    50%), with nothing lost on return or blowups. Wave 2 settled
+    the one open question: the two-print rule itself shows no
+    blowup benefit, and the 17 names the leg actually sold on the
+    live record returned +42.6% on average with a blowup rate
+    below the pool's. In the leg's place, the one-print signal
+    moves to the BUY side as a bar: a stock's expected return must
+    clear the +5% floor on the current print to rate BUY, and a
+    name failing only that bar rates HOLD with the print named as
+    the blocker. Dan directed a standalone test of the bar against
+    the post-retirement formula: on the panel it demoted 14 of 160
+    BUYs, and the demoted names blew up at 50.0% against 13.8% for
+    the BUYs that stayed (development dates; the untouched final
+    period did not contradict it). The bar is supported as a
+    blowup screen, not a return forecast — wave 1's calibration
+    result stands (ER does not rank returns), so a high print
+    never lifts a rating and the bar never demotes below HOLD. It
+    is inert when the print is missing. _prior_watchlist_er and
+    the er plumbing in add_ratings are retained in place;
+    er_prior is no longer read by this function (the bar reads
+    the current print only), pending a separate cleanup decision.
+    Coded ER still drives the pick flow and the +5% pick floor
+    exactly as before.
+
     Returns (rating, reason), the reason in plain words naming the
     deciding factor.
     """
@@ -3737,35 +3777,37 @@ def compute_rating(dep, cont, conf, stability, strike_count,
     if cont is not None and cont < 0.40:
         return ("SELL", "the run looks over, the researcher no longer "
                 "expects it to keep doing well")
-    if not is_etf:
-        # RATINGS V3 ER FLOOR LEG (2026-11-24): below the +5% pick
-        # floor on back-to-back runs — the persistence guard is the
-        # prior-frame reading (see the docstring). Inert when either
-        # reading is missing.
-        _er_now = _f(er_now)
-        _er_prior = _f(er_prior)
-        if (_er_now is not None and _er_prior is not None
-                and _er_now < 0.05 and _er_prior < 0.05):
-            return ("SELL", "expected return below the system's "
-                    "floor on back-to-back runs, too little upside "
-                    "left to justify holding it")
-
     # BUY — the full pick test (v2: no continuation bar; the stock
     # fact legs stand in for it when facts are coded). The conf bar
-    # applies to stocks only (ETF package, 2026-11-10).
+    # applies to stocks only (ETF package, 2026-11-10). ER BUY BAR
+    # (2026-12-04): a stock must also clear the +5% floor on the
+    # current print — among otherwise-qualifying BUYs, the
+    # below-floor names carried the blowups (see the docstring).
+    # Inert when the print is missing; funds carry a grade, not a
+    # return, so the bar is stocks-only.
     conf_ok = True if is_etf else (conf is not None and conf >= 0.60)
-    if (conf_ok
+    _er_print = _f(er_now)
+    er_ok = True if is_etf else (_er_print is None
+                                 or _er_print >= 0.05)
+    pick_test = (conf_ok
             and stab in ("A", "B", None)
             and strikes <= 1
             and not etf_barred
             and check_status != "watch"
             and not (research_score is not None and research_score < 0)
             and not no_signal
-            and not (is_etf and big_inflows)):
+            and not (is_etf and big_inflows))
+    if pick_test and er_ok:
         return ("BUY", "passes the pick test: durable thesis, trusted "
                 "read, clean risk profile")
 
     # HOLD — name the main blocker.
+    if pick_test and not er_ok:
+        # ER BUY BAR (2026-12-04): every other part of the pick test
+        # passes; only the below-floor print holds the name back.
+        return ("HOLD", "story intact, but the expected return sits "
+                "below the system's floor, too little upside to "
+                "justify buying it")
     if check_status == "watch":
         return ("HOLD", "story intact, but on watch, a warning flag "
                 "is open")
