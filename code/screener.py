@@ -5065,13 +5065,23 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
         # the list is ordered by expected return, not by score.
         # The buttons still sort on click, exactly as today, and
         # score-ordered bakes (fallback days) are unchanged.
-        if (si == 1 and not _is_wl
-                and "ranker_pred_ret" in df.columns
-                and df["ranker_pred_ret"].notna().any()):
+        _fund_pred = (si == 1 and not _is_wl
+                      and "ranker_pred_ret" in df.columns
+                      and df["ranker_pred_ret"].notna().any())
+        if _fund_pred:
             _ev_on = ''
+        # EXPECTED-RETURN DISPLAY (2026-12-06, Dan's directive):
+        # on a prediction bake the fund picks gain an "Expected
+        # return" sort button, pre-marked as the current sort (it
+        # is the printed order), beside the ETF score button; the
+        # rows carry the prediction as data-exp for the sort
+        # script. Other bakes render exactly as today.
+        _exp_btn = ('<button class="sbtn on" data-k="exp">'
+                    'Expected return</button>' if _fund_pred else '')
         rows_html += (
             f'<div class="sortctl" data-pl="pl{si}"><span>Sort by:</span> '
             f'<button class="sbtn" data-k="r1y">1-year return</button>'
+            f'{_exp_btn}'
             f'<button class="sbtn{_ev_on}" data-k="ev">{ev_label}</button>'
             f'{_rate_btn}</div>\n')
         rows_html += _header(ev_label, show_conf=(si == 0)) + f'<div class="picklist" id="pl{si}">\n'
@@ -5116,23 +5126,49 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                            f'{_html.escape(_b[3])}</span>' if _b[3] else '')
                         + '</div>')
             _rate_attr = f' data-rate="{_rate}"' if _is_wl else ''
+            _pred = None
+            if _kk == "etf":
+                try:
+                    _pv = float(r.get("ranker_pred_ret"))
+                    if _pv == _pv:
+                        _pred = _pv
+                except Exception:
+                    _pred = None
+            _exp_attr = (f' data-exp="{_pred}"'
+                         if _pred is not None else '')
+            _exp_line = (f'<div class="exp">Expected {pct(_pred)} '
+                         f'vs group average</div>'
+                         if _pred is not None else '')
             _cf_cell = ("" if _kk == "etf" else
                         f'  <div class="cf" data-cap="Confidence">'
                         f'{conf_pct(r.get("llm_confidence"))}</div>\n')
             _nocf = " nocf" if _kk == "etf" else ""
             rows_html += f"""
-<div class="row k-{_kk}{_nocf}{_hasb}" data-ev="{_evf}" data-r1y="{_r1yf}"{_rate_attr}>
+<div class="row k-{_kk}{_nocf}{_hasb}" data-ev="{_evf}" data-r1y="{_r1yf}"{_exp_attr}{_rate_attr}>
   <div class="id"><span class="rank">{i}</span>
     <span class="tick">{_html.escape(str(r['ticker']))}</span>
     <span class="nm">{_html.escape(str(r['name'])[:38])}{nonus}</span>{_wchip}{_chev}</div>
   <div class="sec">{_html.escape(str(disp_sector(r['sector'], r['ticker'], _kk))[:26])}</div>
   <div class="cell" data-cap="1-year return"><div class="{lbl(r['ret_1y'], 'r1y')}">{pct(r['ret_1y'])}</div>{bar(r['ret_1y'])}</div>
-  <div class="cell" data-cap="{_cap}"><div class="{lbl(est, 'est')}">{ev_fmt(est, _kk == "etf")}</div>{ev_bar(est, _kk == "etf")}</div>
+  <div class="cell" data-cap="{_cap}"><div class="{lbl(est, 'est')}">{ev_fmt(est, _kk == "etf")}</div>{ev_bar(est, _kk == "etf")}{_exp_line}</div>
 {_cf_cell}  <div class="stab" data-cap="Stability">{_html.escape(str(r.get('stability', '?')))}</div>
   {_blurb_html}
 </div>
 """
         rows_html += '</div>\n'  # close .picklist
+        if _fund_pred:
+            # EXPECTED-RETURN DISPLAY (2026-12-06, Dan's directive):
+            # one short note under the fund picks explaining the
+            # expected figure the fund rows now print. Prediction
+            # bakes only; the mentions below get no note (this one
+            # covers the page). Copy follows COPY_PHILOSOPHY.md.
+            rows_html += (
+                '<div class="note"><p><b>Expected return, for '
+                'funds.</b> Each fund\u2019s expected figure compares '
+                'it with the average fund in its group over the next '
+                'year. A plus figure means it is expected to do that '
+                'much better than the average, not a promise of that '
+                'gain.</p></div>\n')
         if _is_wl and si == 1:
             # TERMINATING FUNDS (2026-12-04, Dan's directive): the
             # fund lifecycle rating, explained where the ratings
@@ -5386,15 +5422,28 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                 _hhasb = " has-blurb"
                 _hchev = '<span class="chev" title="Tap to expand">▸</span>'
                 _hblurb_html = f'<div class="blurb">{_hparts}</div>'
+            _hpred = None
+            if _hk == "etf":
+                try:
+                    _hpv = float(h.get("ranker_pred_ret"))
+                    if _hpv == _hpv:
+                        _hpred = _hpv
+                except Exception:
+                    _hpred = None
+            _hexp_attr = (f' data-exp="{_hpred}"'
+                          if _hpred is not None else '')
+            _hexp_line = (f'<div class="exp">Expected {pct(_hpred)} '
+                          f'vs group average</div>'
+                          if _hpred is not None else '')
             return f"""
-<div class="row hm k-{_hk}{_hnocf}{_extra}{_hhasb}" data-ev="{_hev}" data-r1y="{_hr1y}">
+<div class="row hm k-{_hk}{_hnocf}{_extra}{_hhasb}" data-ev="{_hev}" data-r1y="{_hr1y}"{_hexp_attr}>
   <div class="id"><span class="rank">{i}</span>
     <span class="tick">{_html.escape(str(h.get('ticker', '')))}</span>
     <span class="kchip {_hk}">{_hk.upper()}</span>
     <span class="nm">{_html.escape(str(h.get('name', ''))[:38])}</span>{_hchev}</div>
   <div class="sec">{_html.escape(str(disp_sector(h.get('sector', ''), h.get('ticker', ''), _hk))[:26])}</div>
   <div class="cell" data-cap="1-year return"><div class="{lbl(h.get('ret_1y'), 'r1y')}">{pct(h.get('ret_1y'))}</div>{bar(h.get('ret_1y'))}</div>
-  <div class="cell" data-cap="{_hcap}"><div class="{lbl(h.get('est_next_1y'), 'est')}">{ev_fmt(h.get('est_next_1y'), _hk == "etf")}</div>{ev_bar(h.get('est_next_1y'), _hk == "etf")}</div>
+  <div class="cell" data-cap="{_hcap}"><div class="{lbl(h.get('est_next_1y'), 'est')}">{ev_fmt(h.get('est_next_1y'), _hk == "etf")}</div>{ev_bar(h.get('est_next_1y'), _hk == "etf")}{_hexp_line}</div>
 {_hcf_cell}  <div class="stab" data-cap="Stability">{_html.escape(str(h.get('stability', '?')))}</div>
 {_hblurb_html}</div>"""
 
@@ -5411,11 +5460,29 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                 f'id="{toggle_id}" data-pl="{plid}" '
                 f'data-n="{len(rows)}">Show all {len(rows)} \u2193</button></div>\n'
                 if len(rows) > 5 else "")
+            # EXPECTED-RETURN DISPLAY (2026-12-06, Dan's directive):
+            # when any fund in the group carries a prediction, the
+            # group gains the Expected return sort button, marked as
+            # the current sort (the mentions print in ranker order),
+            # and the score button renders unmarked. Otherwise the
+            # buttons are exactly today's.
+            _g_pred = (_g_etf and any(
+                isinstance(h.get("ranker_pred_ret"), (int, float))
+                and h.get("ranker_pred_ret")
+                == h.get("ranker_pred_ret")
+                for h in rows))
+            _g_btns = (
+                '<button class="sbtn" data-k="r1y">1-year return</button>'
+                + ('<button class="sbtn on" data-k="exp">'
+                   'Expected return</button>'
+                   f'<button class="sbtn" data-k="ev">{ev_word}</button>'
+                   if _g_pred else
+                   f'<button class="sbtn on" data-k="ev">{ev_word}'
+                   '</button>'))
             return (
                 f'<h3 class="hm-sub">{title}</h3>\n'
                 f'<div class="sortctl" data-pl="{plid}"><span>Sort by:</span> '
-                '<button class="sbtn" data-k="r1y">1-year return</button>'
-                f'<button class="sbtn on" data-k="ev">{ev_word}</button></div>\n'
+                f'{_g_btns}</div>\n'
                 f'<div class="row head{_g_cls}"><div># / Ticker / Name</div><div>Sector / Category</div>'
                 f'<div>1-year return</div><div>{ev_word}</div>'
                 f'{_g_conf}<div>Stability</div></div>\n'
@@ -5532,6 +5599,7 @@ h2 {{ font-size: 15px; font-weight: 600; letter-spacing: 0.14em;
 .id .nm {{ color:#a8b3a8; font-size: 16px; }}
 .sec {{ font-size: 16px; color:#a8b3a8; }}
 .lbl {{ font-size: 16px; margin-bottom: 4px; color: #93a093; }}
+.exp {{ font-size: 13px; margin-top: 5px; color: #a8b3a8; }}
 .lbl.r1y {{ color: var(--green); font-weight: 600; }}
 .lbl.est {{ color: var(--gold); font-weight: 700; }}
 .lbl.neg {{ color: var(--red) !important; }}
@@ -6693,11 +6761,34 @@ def honorable_mentions(ranked, final, args, top_k=10):
                 _stab = stability_grade(r, _dep_used_of(r))
             except Exception:
                 _stab = None
-        out.append({"ticker": t, "kind": kind, "name": str(r.get("name", "")),
-                    "sector": sec, "ret_1y": r.get("ret_1y"),
-                    "est_next_1y": float(r["est_next_1y"]), "confidence": conf,
-                    "stability": (None if _stab is None else str(_stab)),
-                    "reason": _reader_reason(reason, kind)})
+        _hm_rec = {"ticker": t, "kind": kind,
+                   "name": str(r.get("name", "")),
+                   "sector": sec, "ret_1y": r.get("ret_1y"),
+                   "est_next_1y": float(r["est_next_1y"]),
+                   "confidence": conf,
+                   "stability": (None if _stab is None else str(_stab)),
+                   "reason": _reader_reason(reason, kind)}
+        # PREDICTION ON THE MENTION (2026-12-06, Dan's directive —
+        # display only): a fund mention also carries the ranker's
+        # predicted relative return when this run's ranker produced
+        # one, so the page can print it and sort by it. The source
+        # is the run record's full prediction dict (not the
+        # manifest's top 25). The key is present only when a
+        # prediction exists — fallback runs, the shadow walk (the
+        # run record is cleared for its duration), and stocks keep
+        # byte-identical mention dicts, and selection is untouched.
+        if kind == "etf":
+            _run_preds = ((_ETF_RANKER_RUN or {}).get("predictions")
+                          or {})
+            _pr = _run_preds.get(t)
+            if (isinstance(_pr, dict)
+                    and _pr.get("pred_rel_ret") is not None):
+                try:
+                    _hm_rec["ranker_pred_ret"] = float(
+                        _pr["pred_rel_ret"])
+                except Exception:
+                    pass
+        out.append(_hm_rec)
     if out:
         log(f"honorable mentions: {len(out)} near-misses "
             f"({', '.join(h['ticker'] for h in out)})")
@@ -7877,6 +7968,25 @@ def write_frame_snapshot_daily(ranked, pre_gate, final, hm, bundle_path,
     # of the two pick tables, so kind-filtering preserves each table's
     # order) and the honorable-mention dicts exactly as they will be
     # passed to make_chart_html. Recording only — selects nothing.
+    def _hm_chart_rec(h):
+        rec = {"ticker": str(h.get("ticker")),
+               "kind": h.get("kind"),
+               "name": h.get("name"),
+               "sector": h.get("sector"),
+               "ret_1y": _safe(h.get("ret_1y")),
+               "est_next_1y": _safe(h.get("est_next_1y")),
+               "confidence": _safe(h.get("confidence")),
+               "reason": h.get("reason"),
+               "stability": h.get("stability")}
+        # Same present-only convention as _chart_record: the
+        # ranker prediction rides the mention record only when
+        # one exists, so prediction-less bakes stay byte-identical
+        # and a render-only re-bake can print and sort by it.
+        _pr = _safe(h.get("ranker_pred_ret"))
+        if _pr is not None:
+            rec["ranker_pred_ret"] = _pr
+        return rec
+
     chart = None
     try:
         if final is not None and len(final):
@@ -7888,17 +7998,8 @@ def write_frame_snapshot_daily(ranked, pre_gate, final, hm, bundle_path,
                            if str(r.get("kind")) == "stock"],
                 "etfs": [_chart_record(r) for _, r in final.iterrows()
                          if str(r.get("kind")) == "etf"],
-                "honorable": [
-                    {"ticker": str(h.get("ticker")),
-                     "kind": h.get("kind"),
-                     "name": h.get("name"),
-                     "sector": h.get("sector"),
-                     "ret_1y": _safe(h.get("ret_1y")),
-                     "est_next_1y": _safe(h.get("est_next_1y")),
-                     "confidence": _safe(h.get("confidence")),
-                     "reason": h.get("reason"),
-                     "stability": h.get("stability")}
-                    for h in (hm or []) if h.get("ticker")],
+                "honorable": [_hm_chart_rec(h) for h in (hm or [])
+                              if h.get("ticker")],
             }
     except Exception as e:
         log(f"frame snapshot: chart block skipped ({e}) — rerender "
