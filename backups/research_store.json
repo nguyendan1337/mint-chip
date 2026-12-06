@@ -9768,9 +9768,9 @@
      "$712M newbuild program with 28 containerships on order arrives into an uncertain rate environment",
      "Buyback is paused, so capital return currently rests on the dividend alone"
     ],
-    "rationale": "Fresh review Nov 27: Q3 reported Nov 23 beat expectations, adjusted EPS $8.32 vs about $7.71 consensus, revenue $284.3M, adjusted EBITDA up 14% to $207.3M. Contracted backlog rose to a record $5B after $611M of new charters, with the container fleet 100% contracted for 2026, 94% for 2027 and 84% for 2028. That coverage lifts continuation to 0.60. Event dependence stays 0.45: rates still lean on Red Sea and Hormuz disruption. The Oct 1 regular dividend raise from $0.90 to $1.00 still codes dividend_up; the $5.00 special does not count. Q2 and Q3 were consecutive beats, coding beat_streak. No new buyback announcement in the trailing 12 months and no acquisition; newbuild orders are capex. News checked through 2026-11-27.",
-    "assessed_date": "2026-11-27",
-    "news_checked_through": "2026-11-27",
+    "rationale": "Fresh review Dec 6: no material news since the Nov 27 assessment. The Q3 picture from Nov 23 stands: adjusted EPS $8.32 vs about $7.71 consensus, revenue $284.3M, adjusted EBITDA up 14% to $207.3M, contracted backlog a record $5B, container fleet 100% contracted for 2026, 94% for 2027 and 84% for 2028. Coverage since Nov 27 is institutional 13F filings and analyst opinion only, with no new earnings, dividend, buyback or acquisition news. Scores and facts unchanged. News checked through 2026-12-06.",
+    "assessed_date": "2026-12-06",
+    "news_checked_through": "2026-12-06",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -9794,7 +9794,7 @@
      "dividend_up": [
       {
        "title": "MECH CHECK: mech=null coded=1 \u2014 foreign filer, mechanical dividend data unavailable; coded from the Oct 1 headline raise of the regular quarterly dividend from $0.90 to $1.00",
-       "date": "2026-11-27"
+       "date": "2026-12-06"
       },
       {
        "title": "Danaos Corporation Declares Quarterly Dividend on Its Common Stock for the Third Quarter of 2026 and an Extraordinary Special Dividend",
@@ -9819,7 +9819,7 @@
     "mech_prefill": {
      "ticker": "DAC",
      "cik": "0001369241",
-     "as_of": "2026-11-27",
+     "as_of": "2026-12-06",
      "dividend_up_mech": null,
      "div_ttm": null,
      "div_ttm_prior": null,
@@ -9831,6 +9831,9 @@
      "mech_filed": null,
      "mech_period_end": null
     },
+    "fact_retractions": null,
+    "deal_details": null,
+    "verified_event": null,
     "assessed_by": "mint-chip-watchlist-daily"
    },
    "blurb": {
@@ -9882,13 +9885,14 @@
     "continuation": 0.7,
     "confidence": 0.7,
     "risks": [
-     "High valuation after a run of about +145% this year",
+     "High valuation after a large run this year",
      "President transition at year-end",
-     "Growth must decelerate from 50% eventually; the 2027 guide is the test"
+     "Growth must decelerate from 50% eventually; the 2027 guide is the test",
+     "Shares down about 7% in the month since the Q3 report despite the beat"
     ],
-    "rationale": "Fresh review Nov 27: no material news since the Nov 19 assessment. The Q3 picture from Nov 2 stands: revenue +52% to $235M, non-GAAP EPS $0.71 vs $0.61 consensus, free cash flow $113M at a 48% margin, contracted clients 3,270 up 28%, and full-year 2026 revenue guidance raised to $879-881M with the operating margin midpoint raised to 30%. President Jim Pursley steps down at year-end to the board with a named successor, an orderly but real leadership change coded as management_upheaval. Scores unchanged. News checked through 2026-11-27.",
-    "assessed_date": "2026-11-27",
-    "news_checked_through": "2026-11-27",
+    "rationale": "Fresh review Dec 6: no material news since the Nov 27 assessment. The Q3 picture from Nov 2 stands: revenue +52% to $235M, non-GAAP EPS $0.71 vs $0.61 consensus, free cash flow $113M at a 48% margin, contracted clients 3,270 up 28%, and full-year 2026 revenue guidance raised to $879-881M with the operating margin midpoint raised to 30%. Coverage since Nov 27 notes shares down about 7.2% in the month since earnings and routine insider sales, with no new earnings, guidance, buyback or acquisition news. President Jim Pursley steps down at year-end to the board with a named successor, still coded as management_upheaval. Scores and facts unchanged. News checked through 2026-12-06.",
+    "assessed_date": "2026-12-06",
+    "news_checked_through": "2026-12-06",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -9936,7 +9940,7 @@
      "dividend_up": [
       {
        "title": "MECH CHECK: mech=0 coded=0 \u2014 agree, Hinge Health pays no dividend",
-       "date": "2026-11-27"
+       "date": "2026-12-06"
       }
      ]
     },
@@ -9945,7 +9949,7 @@
     "mech_prefill": {
      "ticker": "HNGE",
      "cik": "0001673743",
-     "as_of": "2026-11-27",
+     "as_of": "2026-12-06",
      "dividend_up_mech": 0,
      "div_ttm": 0.0,
      "div_ttm_prior": 0.0,
@@ -9957,6 +9961,9 @@
      "mech_filed": "2026-11-09",
      "mech_period_end": "2026-09-30"
     },
+    "fact_retractions": null,
+    "deal_details": null,
+    "verified_event": null,
     "assessed_by": "mint-chip-watchlist-daily"
    },
    "blurb": {
@@ -28942,11 +28949,17 @@
      "sponsor_trouble": 0
     },
     "facts_evidence": {},
-    "news_sweep": null,
+    "news_sweep": "searched",
     "coder": "mint-chip-daily",
     "mech_prefill": null,
     "fact_retractions": null,
     "assessed_by": "mint-chip-daily"
+   },
+   "blurb": {
+    "what": "IBBQ owns Nasdaq-listed biotechnology and drug companies, from large profitable names to smaller research-stage firms.",
+    "why": "Biotech has had a strong year on a record pace of new drug approvals and big companies buying smaller ones to replace expiring patents, and the system's fund ranker expects this basket to do best among today's funds over the next year. A basket spreads the all-or-nothing risk of single drug trials across the whole sector. The risk is that trial failures and pricing politics can still hit the whole group at once.",
+    "written_date": "2026-12-06",
+    "based_on_assessment": "2026-12-02"
    }
   },
   "BBLU": {
@@ -42937,65 +42950,86 @@
    "world": {
     "drivers": [
      {
-      "title": "Weak November jobs report cools 2027 hike expectations",
-      "summary": "Nonfarm payrolls fell 6,000 in November versus about 90,000 expected, with prior months revised down 78,000 and wage growth easing to 3.0 percent. A 25bp Fed hike on Dec 9 is still widely expected, but traders cut odds of further hikes in early 2027, and the 10-year yield eased back toward 5.0 percent from 5.10 percent.",
+      "title": "AI trade sell-off deepens on OpenAI and Nvidia worries",
+      "summary": "Reports that OpenAI is missing its revenue goals and that Nvidia faces a delayed 10-Q filing drove a Friday sell-off: the Nasdaq fell about 2.3% and chip stocks about 7%, with Nvidia the worst chip stock of 2026 as Micron races ahead. The OECD warned an AI-driven market crash is a live risk to global growth.",
+      "affected_sectors": [
+       "Technology",
+       "Communication Services"
+      ],
+      "direction": "negative"
+     },
+     {
+      "title": "Fed decision and CPI land within 24 hours this week",
+      "summary": "The FOMC decides Wednesday Dec 9 with markets priced for a 25bp hike to 4.00-4.25% plus updated projections, and November CPI follows Thursday Dec 10 with nowcasts near 3.7% headline. Broadcom and Adobe report Wednesday, Costco Thursday. A federal funding deadline falls Friday Dec 11.",
       "affected_sectors": [
        "Financial Services",
-       "Real Estate",
-       "Technology"
+       "Technology",
+       "Consumer Defensive"
       ],
-      "direction": "mixed"
+      "direction": "negative"
      },
      {
-      "title": "FOMC decision Dec 9 and CPI Dec 10 ahead",
-      "summary": "The Fed meets Dec 8-9 with new economic projections, and November CPI lands Dec 10. Both events land within days and can reset the expected rate path for 2027, which is the main near-term swing factor for stock valuations.",
+      "title": "Labor market cooled sharply in November",
+      "summary": "November payrolls fell by 6,000 against expectations near +85,000, with 78,000 of downward revisions, while unemployment slipped to 4.0%. Weak hiring alongside still-elevated inflation leaves the Fed tightening into a slowing economy.",
       "affected_sectors": [
-       "All"
+       "Consumer Cyclical",
+       "Industrials"
       ],
-      "direction": "risk"
+      "direction": "negative"
      },
      {
-      "title": "Strong Q3 earnings season underneath the volatility",
-      "summary": "Q3 S and P 500 earnings rose about 31 percent year over year with 84 percent of companies beating estimates, and December consumer sentiment hit a 10-month high with inflation expectations easing. The earnings backdrop supports durable businesses even while headline indexes wobble.",
+      "title": "Defensive and value names keep attracting money as tech wobbles",
+      "summary": "With the 10-year Treasury at 5.02% and the VIX at 21.67, investors keep rotating toward steadier, cash-generative businesses; value and dividend funds and everyday-goods names have held up better than growth through the recent slide.",
       "affected_sectors": [
-       "All"
+       "Consumer Defensive",
+       "Healthcare",
+       "Financial Services"
       ],
       "direction": "positive"
      }
     ],
     "risk_events": [
      {
-      "title": "AI trade selloff on OpenAI revenue miss reports",
-      "summary": "Reports that OpenAI is trailing its fourth-quarter revenue targets, plus a reported Nvidia 10-Q delay, knocked the Nasdaq down about 2.3 percent and semiconductors about 7 percent on Dec 4, with the VIX jumping to about 21.9. Mechanism: doubt about AI spending returns hits chip and data-center valuations first, then drags the broad indexes through their tech weight.",
-      "affected_sectors": [
-       "Technology",
-       "Communication Services"
-      ],
-      "severity": 3
-     },
-     {
-      "title": "US-Iran war and Strait of Hormuz tanker attacks keep an oil floor",
-      "summary": "The US-Israeli war with Iran is past 270 days, tanker attacks near Hormuz continue, and Brent trades near 93 to 95 dollars with diesel prices about twice pre-war levels. Mechanism: Hormuz disruption risk keeps energy and transport costs high, which feeds inflation, keeps pressure on the Fed to hold rates higher, and squeezes rate-sensitive stocks; rising US inventories and glut forecasts are capping crude for now.",
+      "title": "US-Iran war and Hormuz shipping risk, premium fading but not gone",
+      "summary": "The US-Israel war with Iran and the naval blockade have stopped Iranian oil loadings since late August, and Houthi attacks on Saudi ports and the East-West pipeline intensified in late November. Brent settled at $91.63 Friday, down about 20% in November, because Gulf exports recovered via bypass routes and forecasters now expect a 2027 supply surplus. Mechanism: oil is no longer spiking on war headlines, which eases inflation pressure, but a confirmed halt to Red Sea loadings at Yanbu or a renewed Hormuz closure would remove export barrels, spike oil and freight costs, push inflation and yields up, and pressure stock valuations across the board.",
       "affected_sectors": [
        "Energy",
        "Industrials",
        "Consumer Cyclical"
       ],
-      "severity": 3
+      "severity": 6
      },
      {
-      "title": "10-year Treasury yield above 5 percent",
-      "summary": "The 10-year yield closed above 5 percent for several sessions (bundle internals: 5.02 percent, VIX 21.67). Mechanism: safe bonds paying over 5 percent compete directly with stocks for money and raise the discount on future earnings, which pressures growth and rate-sensitive names most.",
+      "title": "Fed hiking into weak jobs data with inflation still near 3.7%",
+      "summary": "A 25bp hike Wednesday is fully priced, but a steeper hike or hawkish projections would raise borrowing costs further while payrolls are already shrinking. Mechanism: higher rates raise the return on safe bonds (the 10-year already pays 5.02%), which pulls money out of stocks and hits long-duration growth names hardest.",
       "affected_sectors": [
        "Technology",
        "Real Estate",
        "Financial Services"
       ],
-      "severity": 2
+      "severity": 7
+     },
+     {
+      "title": "AI spending disappointment could widen into a broader correction",
+      "summary": "OpenAI reportedly missing revenue goals and Nvidia filing and demand jitters hit the names that carried the market all year; bitcoin fell below $50,000 in the same risk-off move. Mechanism: if AI revenue keeps disappointing the spending behind it, chip, cloud and data-center earnings estimates fall together, and index concentration turns a sector problem into a market problem.",
+      "affected_sectors": [
+       "Technology",
+       "Communication Services"
+      ],
+      "severity": 7
+     },
+     {
+      "title": "Federal funding deadline Friday Dec 11",
+      "summary": "Temporary federal funding expires Friday; a lapse would shut parts of the government and delay economic data. Mechanism: shutdowns sap consumer and business confidence and blind the Fed mid-tightening-cycle, which historically adds volatility even when the direct economic hit is modest.",
+      "affected_sectors": [
+       "Industrials",
+       "Healthcare"
+      ],
+      "severity": 3
      }
     ]
    },
-   "written_date": "2026-12-04"
+   "written_date": "2026-12-06"
   }
  },
  "themes": {

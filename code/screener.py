@@ -5057,6 +5057,18 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
         _rate_btn = ('<button class="sbtn on" data-k="rate">Rating</button>'
                      if _is_wl else '')
         _ev_on = '' if _is_wl else ' on'
+        # TOP-SEAT DISPLAY (2026-12-06, Dan's directive): when the
+        # fund list was baked in predicted-relative-return order
+        # (a ranker-active daily run — the prediction rides the
+        # rows, including through a render-only re-bake), the
+        # figure button must not ship marked as the current sort:
+        # the list is ordered by expected return, not by score.
+        # The buttons still sort on click, exactly as today, and
+        # score-ordered bakes (fallback days) are unchanged.
+        if (si == 1 and not _is_wl
+                and "ranker_pred_ret" in df.columns
+                and df["ranker_pred_ret"].notna().any()):
+            _ev_on = ''
         rows_html += (
             f'<div class="sortctl" data-pl="pl{si}"><span>Sort by:</span> '
             f'<button class="sbtn" data-k="r1y">1-year return</button>'
@@ -6868,7 +6880,7 @@ def _chart_record(r):
     name = r.get("name")
     sector = r.get("sector")
     stab = r.get("stability")
-    return {
+    _rec = {
         "ticker": str(r.get("ticker")),
         "kind": (str(r.get("kind")) if r.get("kind") is not None
                  else None),
@@ -6882,6 +6894,15 @@ def _chart_record(r):
         "llm_confidence": _safe(r.get("llm_confidence")),
         "stability": stab if isinstance(stab, str) else None,
     }
+    # TOP-SEAT DISPLAY (2026-12-06, Dan's directive): carry the
+    # ranker's prediction on a record only when one exists, so a
+    # render-only re-bake can tell a prediction-ordered fund list
+    # from a score-ordered one. Records without a prediction
+    # (watchlist rows, fallback days, stocks) stay byte-identical.
+    _pr = _safe(r.get("ranker_pred_ret"))
+    if _pr is not None:
+        _rec["ranker_pred_ret"] = _pr
+    return _rec
 
 
 def _frame_row(r, outcome, reason):
@@ -9002,7 +9023,7 @@ def _prior_daily_slates():
 
 
 def _apply_etf_retention(first, est_ok, n, cap, min_score, veto,
-                         prior_slates=None):
+                         prior_slates=None, guarantee=None):
     """R1 score-band holdover on today's fresh fund walk (shipped
     2026-11-22; frozen test: nightshade/fund_retention_2026-11-22).
 
@@ -9027,6 +9048,21 @@ def _apply_etf_retention(first, est_ok, n, cap, min_score, veto,
     run) and _ETF_RETENTION_RUN (the run summary the manifest
     carries). Never raises — the caller also wraps it; every early
     return leaves the fresh walk standing.
+
+    TOP-SEAT GUARANTEE (2026-12-06, Dan's directive): when
+    `guarantee` names the ranker walk's first-seated fund, that
+    fund is pre-seated (one seat, its theme counted toward the
+    cap) before the retention pass, so the holdover cannot
+    displace it; retention then seats incumbents into the
+    remaining seats and the fill pass fills what is left, both
+    exactly as today. The retention pass runs twice in that case —
+    once as today (the baseline) and once pre-seated — and the
+    baseline incumbent the pre-seated run leaves out is recorded
+    as the displaced ticker on _ETF_RANKER_GUARANTEE. When the
+    guaranteed fund is itself a baseline-retained incumbent, the
+    slate is identical to today's and it is carried in the
+    retained bookkeeping. With guarantee=None every path is the
+    historical one verbatim.
     """
     global _ETF_RETENTION, _ETF_RETENTION_RUN
     _ETF_RETENTION = {}
@@ -9082,21 +9118,55 @@ def _apply_etf_retention(first, est_ok, n, cap, min_score, veto,
                     f"- {RETENTION_BAND:.0f})")
         return "theme cap or seats filled in the retention pass"
 
-    # retention pass: prior picks in today's candidate order
-    _retained, _ret_counts = [], Counter()
-    for r in _cand:
-        if len(_retained) >= n:
-            break
-        if str(r["ticker"]) not in _prior_set:
-            continue
-        if float(r["est_next_1y"]) < _band_floor:
-            continue
-        _sec = _cap_key_of(r)
-        if _ret_counts[_sec] >= cap:
-            continue
-        _retained.append(r)
-        _ret_counts[_sec] += 1
-    if not _retained:
+    # retention pass: prior picks in today's candidate order. The
+    # pass is a pure seat computation so the TOP-SEAT GUARANTEE can
+    # run it twice: once as today (the baseline) and once with the
+    # guaranteed fund pre-seated. With no guarantee, the single
+    # baseline call is the historical pass verbatim.
+    def _seat_incumbents(_taken, _counts, _skip=()):
+        _rows = []
+        for r in _cand:
+            if _taken + len(_rows) >= n:
+                break
+            _t = str(r["ticker"])
+            if _t in _skip or _t not in _prior_set:
+                continue
+            if float(r["est_next_1y"]) < _band_floor:
+                continue
+            _sec = _cap_key_of(r)
+            if _counts[_sec] >= cap:
+                continue
+            _rows.append(r)
+            _counts[_sec] += 1
+        return _rows, _counts
+
+    _base_retained, _base_counts = _seat_incumbents(0, Counter())
+    _guarantee_row = None
+    _guarantee_ticker = None
+    _guarantee_base_retained = False
+    _prefix_rows = []
+    if guarantee is not None:
+        _grow = _cand_by_ticker.get(str(guarantee))
+        if _grow is None:
+            log(f"etf ranker guarantee: {guarantee} is not in the "
+                f"retention candidate set \u2014 guarantee not "
+                f"applied")
+        else:
+            _guarantee_row = _grow
+            _guarantee_ticker = str(_grow["ticker"])
+    if _guarantee_row is not None:
+        _guarantee_base_retained = _guarantee_ticker in {
+            str(r["ticker"]) for r in _base_retained}
+        _retained, _ret_counts = _seat_incumbents(
+            1, Counter({_cap_key_of(_guarantee_row): 1}),
+            _skip={_guarantee_ticker})
+        if _guarantee_base_retained:
+            _retained = [_guarantee_row] + _retained
+        else:
+            _prefix_rows = [_guarantee_row]
+    else:
+        _retained, _ret_counts = _base_retained, _base_counts
+    if not _base_retained:
         _exits = {t: _exit_reason(t) for t in _prior_picks}
         _ETF_RETENTION_RUN = {
             "engaged": True, "rule": "R1 score-band holdover",
@@ -9110,12 +9180,14 @@ def _apply_etf_retention(first, est_ok, n, cap, min_score, veto,
             f"walk stands; exits: {_exits}")
         return first
     # fill pass: same candidate order, theme cap across
-    # retained + filled
-    _seated = {str(r["ticker"]) for r in _retained}
+    # retained + filled (and across the guaranteed seat, when one
+    # was pre-seated: it holds a real seat and a real theme slot)
+    _seated = {str(r["ticker"]) for r in _prefix_rows + _retained}
     _counts = Counter(_ret_counts)
     _filled = []
     for r in _cand:
-        if len(_retained) + len(_filled) >= n:
+        if (len(_prefix_rows) + len(_retained) + len(_filled)
+                >= n):
             break
         t = str(r["ticker"])
         if t in _seated:
@@ -9127,7 +9199,7 @@ def _apply_etf_retention(first, est_ok, n, cap, min_score, veto,
         _counts[_sec] += 1
         _seated.add(t)
     _retained_set = {str(r["ticker"]) for r in _retained}
-    _slate_rows = _retained + _filled
+    _slate_rows = _prefix_rows + _retained + _filled
     _slate = pd.DataFrame(_slate_rows)
     # pick_pass bookkeeping mirrors pick_group's passes: retained
     # funds hold first-pass seats; fresh-walk members keep theirs;
@@ -9160,7 +9232,7 @@ def _apply_etf_retention(first, est_ok, n, cap, min_score, veto,
             "slates_held": _run + 1}
     _retained_tickers = [str(r["ticker"]) for r in _retained]
     _exits = {t: _exit_reason(t) for t in _prior_picks
-              if t not in _retained_set}
+              if t not in _retained_set and t != _guarantee_ticker}
     _displaced = [str(t) for t in first["ticker"]
                   if str(t) not in _seated]
     _ETF_RETENTION_RUN = {
@@ -9174,6 +9246,19 @@ def _apply_etf_retention(first, est_ok, n, cap, min_score, veto,
         f"retained {len(_retained_tickers)}: {_retained_tickers}; "
         f"prior exits: {_exits}; "
         f"fresh picks displaced: {_displaced}")
+    if _guarantee_row is not None:
+        if _guarantee_base_retained:
+            log(f"etf ranker guarantee: {_guarantee_ticker} is a "
+                f"retained incumbent \u2014 seated first, no "
+                f"displacement")
+        else:
+            _missing = [str(r["ticker"]) for r in _base_retained
+                        if str(r["ticker"]) not in _seated]
+            _disp = _missing[-1] if _missing else None
+            if isinstance(_ETF_RANKER_GUARANTEE, dict):
+                _ETF_RANKER_GUARANTEE["displaced_ticker"] = _disp
+            log(f"etf ranker guarantee: {_guarantee_ticker} seated "
+                f"first; displaced incumbent: {_disp}")
     return _slate
 
 
@@ -9250,9 +9335,10 @@ def _etf_ranker_prepare(erank):
     None on ANY failure in the model path — the caller then keeps
     today's score ordering (fail-safe; the manifest records the
     status). Never raises."""
-    global _ETF_RANKER_RUN, _ETF_RANKER_MAP
+    global _ETF_RANKER_RUN, _ETF_RANKER_MAP, _ETF_RANKER_GUARANTEE
     _ETF_RANKER_RUN = None
     _ETF_RANKER_MAP = {}
+    _ETF_RANKER_GUARANTEE = None
     try:
         import etf_ranker as _rk
     except Exception as _e:
@@ -9356,12 +9442,16 @@ def _etf_ranker_manifest_block(rows):
     base = {"version": "etf-ranker-v1-2026-12-06",
             "recording_only": True}
     rec = _ETF_RANKER_RUN
+    _gs_inactive = {"status": "inactive", "ticker": None,
+                    "displaced_ticker": None, "pred_rel_ret": None}
     if not rec:
         return {**base, "ranker_status": "not_run",
-                "reason": "ranker did not run in this process"}
+                "reason": "ranker did not run in this process",
+                "guaranteed_seat": _gs_inactive}
     if rec.get("ranker_status") != "active":
         out = {**base, "ranker_status": "fallback",
-               "reason": rec.get("reason")}
+               "reason": rec.get("reason"),
+               "guaranteed_seat": _gs_inactive}
         if rec.get("training"):
             out["training"] = rec["training"]
         return out
@@ -9406,6 +9496,11 @@ def _etf_ranker_manifest_block(rows):
             "honorable_mentions": _sh.get("honorable_mentions")}
     else:
         shadow_block = None
+    _g = _ETF_RANKER_GUARANTEE or {}
+    _gs_active = {"status": "active",
+                  "ticker": _g.get("ticker"),
+                  "displaced_ticker": _g.get("displaced_ticker"),
+                  "pred_rel_ret": _g.get("pred_rel_ret")}
     return {**base, "ranker_status": "active",
             "decision_date": rec.get("decision_date"),
             "training": rec.get("training"),
@@ -9415,6 +9510,7 @@ def _etf_ranker_manifest_block(rows):
             "n_candidates": rec.get("n_candidates"),
             "n_eligible": rec.get("n_eligible"),
             "selected": selected, "ranked_top25": top25,
+            "guaranteed_seat": _gs_active,
             "shadow_slate_old_production": shadow_block}
 
 
@@ -9464,6 +9560,8 @@ def pick_final(adj, args, llm_path):
     _ETF_RANKER_APPEND = None
     global _ETF_RANKER_SHADOW
     _ETF_RANKER_SHADOW = None
+    global _ETF_RANKER_GUARANTEE
+    _ETF_RANKER_GUARANTEE = None
     global _ETF_OVERLAP_KEYED
     _ETF_OVERLAP_KEYED = False
     # reset per-run stock eligibility-gate record (ticker -> reason)
@@ -9564,6 +9662,7 @@ def pick_final(adj, args, llm_path):
         erank = _rk_stamped
 
     def pick_group(ranked, n, cap, label):
+        global _ETF_RANKER_GUARANTEE
         # STABILITY GATE (2026-10-16, Dan's call after DELL): a pick slot
         # requires stability B or better. The system knew DELL was fragile
         # (C: 76% vol, -32% drawdown) and picked it anyway on EV because
@@ -10016,10 +10115,39 @@ def pick_final(adj, args, llm_path):
             # like the other recording/selection overlays — a
             # retention failure leaves the fresh walk standing and
             # is logged, never silent.
+            # TOP-SEAT GUARANTEE (2026-12-06, Dan's directive):
+            # when the ranker ordered this walk, its first-seated
+            # fund (the fresh slate's smallest ranker_order — the
+            # walk's swaps and the overlap repair can never remove
+            # the top-priority fund) is guaranteed its seat against
+            # the retention holdover, and the guarantee is recorded
+            # for the manifest. The shadow walk runs on the
+            # unstamped frame (no ranker_order column), so it never
+            # computes a guarantee.
+            _guarantee = None
+            if _rk_key is not None and len(first) \
+                    and "ranker_order" in first.columns:
+                try:
+                    _ord = pd.to_numeric(first["ranker_order"],
+                                         errors="coerce")
+                    if _ord.notna().any():
+                        _grow = first.loc[_ord.idxmin()]
+                        _guarantee = str(_grow["ticker"])
+                        _ETF_RANKER_GUARANTEE = {
+                            "ticker": _guarantee,
+                            "displaced_ticker": None,
+                            "pred_rel_ret": _safe(
+                                _grow.get("ranker_pred_ret"))}
+                except Exception as _g_e:
+                    log(f"etf ranker guarantee: computation failed "
+                        f"({_g_e}) \u2014 no guarantee this run")
+                    _guarantee = None
+                    _ETF_RANKER_GUARANTEE = None
             try:
                 first = _apply_etf_retention(
                     first, est_ok, n=n, cap=cap,
-                    min_score=args.min_score, veto=veto)
+                    min_score=args.min_score, veto=veto,
+                    guarantee=_guarantee)
             except Exception as _ret_e:
                 log(f"etf retention: FAILED ({_ret_e}) — fresh "
                     f"walk stands")
@@ -10094,7 +10222,7 @@ def pick_final(adj, args, llm_path):
                          "_ETF_TIER2_CAPPED", "_LAST_OVERLAP_DROPS",
                          "_ETF_RETENTION", "_ETF_RETENTION_RUN",
                          "_ETF_OVERLAP_KEYED", "_ETF_RANKER_MAP",
-                         "_ETF_RANKER_RUN")
+                         "_ETF_RANKER_RUN", "_ETF_RANKER_GUARANTEE")
             _sh_saved = {}
             for _k in _sh_names:
                 _v = globals().get(_k)
@@ -10144,7 +10272,27 @@ def pick_final(adj, args, llm_path):
     if not final_stocks.empty:
         final_stocks = final_stocks.sort_values("est_next_1y", ascending=False)
     if not final_etfs.empty:
-        final_etfs = final_etfs.sort_values("est_next_1y", ascending=False)
+        # TOP-SEAT DISPLAY (2026-12-06, Dan's directive): on a
+        # ranker-active run the fund picks print in predicted
+        # relative-return order, so pick #1 is the selected fund
+        # expected to do best next year; a selected fund without a
+        # prediction (never on an active run — every candidate is
+        # predicted) sorts after the predicted ones by ETF score.
+        # Fallback days keep the historical score order.
+        if (_ranker_active_now()
+                and "ranker_pred_ret" in final_etfs.columns
+                and final_etfs["ranker_pred_ret"].notna().any()):
+            _fe = final_etfs.copy()
+            _fe["_rk_pred"] = pd.to_numeric(_fe["ranker_pred_ret"],
+                                            errors="coerce")
+            _fe["_rk_has"] = _fe["_rk_pred"].notna().astype(int)
+            _fe = _fe.sort_values(
+                ["_rk_has", "_rk_pred", "est_next_1y"],
+                ascending=[False, False, False], na_position="last")
+            final_etfs = _fe.drop(columns=["_rk_has", "_rk_pred"])
+        else:
+            final_etfs = final_etfs.sort_values("est_next_1y",
+                                                ascending=False)
     # ETF RANKER (2026-12-06): record the published fund picks on the
     # staged panel snapshot (the append itself fires at the daily
     # manifest write; recording only, never raises).
@@ -10815,6 +10963,7 @@ _ETF_RANKER_RUN = None  # ETF RANKER (2026-12-06, etf_ranker.py): this run's ran
 _ETF_RANKER_MAP = {}  # ticker -> (tier, key); ranker ordering for honorable mentions, set when the ranker is active
 _ETF_RANKER_APPEND = None  # staged live panel snapshot {date, rows, picks} for the manifest write hook (daily flow only)
 _ETF_RANKER_SHADOW = None  # old-production shadow slate {picks, retention_seated, honorable_mentions} for the manifest (Dan's validation program, 2026-12-06)
+_ETF_RANKER_GUARANTEE = None  # TOP-SEAT GUARANTEE (2026-12-06, Dan's directive): {ticker, displaced_ticker, pred_rel_ret} set by the real fund walk for the manifest's guaranteed_seat record; the shadow walk never sets it
 _ETF_OVERLAP_KEYED = False  # True when the overlap repair last ran on the ranker ordering (reason wording only)
 _FRAME_SNAPSHOT = None  # {frame_path, manifest_path, candidates} set by write_frame_snapshot_* (auditability, 2026-10-30)
 
