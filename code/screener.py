@@ -391,7 +391,6 @@ def get_fundamentals(tickers, workers=6, cache_root=None):
                 infos[t] = info
                 if cache is not None:
                     cache.put(f"info_{t}", info)
-            time.sleep(0.05)
     log(f"Got fundamentals for {len(infos)}/{len(tickers)} tickers")
     missing = [t for t in tickers if t not in infos]
     if missing and cache_root:
@@ -456,45 +455,6 @@ def apply_trash_filters(rows, closes, infos, us_only=True):
     report["dropped_total"] = len(rows) - len(kept)
     report["dropped_names"] = dropped_names
     return kept, report
-
-
-def get_sp500_tickers(limit=None):
-    """Fetch S&P 500 list from Wikipedia, fallback to datahub, then static."""
-    tickers = None
-    try:
-        log("Fetching S&P 500 ticker list from Wikipedia...")
-        # Use requests with user-agent to avoid 403
-        headers = {"User-Agent": "Mozilla/5.0 (compatible; stock-screener/1.0)"}
-        req = requests.Request("GET", "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies", headers=headers)
-        prepped = req.prepare()
-        s = requests.Session()
-        resp = s.send(prepped, timeout=15)
-        tables = pd.read_html(resp.text)
-        tickers = tables[0]["Symbol"].str.replace(".", "-", regex=False).tolist()
-        tickers = [t.strip() for t in tickers if isinstance(t, str)]
-        log(f"Got {len(tickers)} tickers from Wikipedia")
-    except Exception as e:
-        log(f"Wikipedia fetch failed ({e}), trying datahub...")
-    if not tickers:
-        try:
-            df = pd.read_csv("https://datahub.io/core/s-and-p-500-companies/r/constituents.csv")
-            col = "Symbol" if "Symbol" in df.columns else df.columns[0]
-            tickers = df[col].str.replace(".", "-", regex=False).tolist()
-            log(f"Got {len(tickers)} tickers from datahub")
-        except Exception as e:
-            log(f"Datahub fetch failed ({e}), using fallback list")
-    if not tickers:
-        tickers = [
-            "AAPL", "MSFT", "NVDA", "AMZN", "META", "GOOGL", "BRK-B", "LLY",
-            "AVGO", "JPM", "XOM", "UNH", "V", "MA", "TSLA", "COST", "JNJ",
-            "HD", "PG", "WMT", "BAC", "ABBV", "CRM", "ORCL", "NFLX",
-            "KO", "AMD", "PEP", "TMO", "LIN", "DIS", "ABT", "ACN",
-            "ADBE", "MRK", "CSCO", "VZ", "INTC", "PFE", "CMCSA",
-            "NEE", "XEL", "F", "GM", "CAT", "BA", "GE", "IBM", "T",
-        ]
-    if limit:
-        return tickers[:limit]
-    return tickers
 
 
 def download_prices(tickers, period="1y", batch_size=80, min_rows=50):
@@ -1220,8 +1180,8 @@ def est_parts(row, dep, cont, conf=1.0, dep_pick=None):
     """Decompose the expected-value heuristic into auditable components.
 
     Returns dict(r6, upside, dd, dd_freq, downside, character, dep, cont, conf, est).
-    estimate_next_year() is a thin wrapper over this; the log prints the
-    components per ticker so any reviewer can re-derive every estimate
+    The log prints the components per ticker so any reviewer can
+    re-derive every estimate
     from logged inputs alone.
     """
     try:
@@ -1495,44 +1455,6 @@ def est_parts(row, dep, cont, conf=1.0, dep_pick=None):
                               if not is_etf else ""),
             "conf_used": conf_used,
             "conf_adj": conf_adj, "ev_mode": _EV_MODE}
-
-
-def estimate_next_year(row, dep, cont, conf=1.0):
-    """Heuristic expected value, for display and ranking — NOT a prediction.
-
-    EV = conf x (1 + 0.25 x character)
-         x (BASE[kind] + GAMMA[kind] x (cont - 0.50) - dep_ev x 0.20)
-      BASE        = per-kind base rate (EV_BASE_STOCK / EV_BASE_ETF),
-                    fitted on the 2021-2026 historical snapshots by
-                    the 2026-11-07 design study: sign-constrained fits
-                    put both price coefficients (upside, downside) at
-                    zero, so the bracket is the base rate less the dep
-                    charge. est_parts still computes and records
-                    upside/downside (the gates and the audit consume
-                    them); they carry no EV weight.
-      GAMMA       = per-kind continuation tilt (EV_GAMMA_STOCK /
-                    EV_GAMMA_ETF, v2 shipped 2026-11-07): 0.0177 for
-                    ETFs (half the live bucket estimate; survived the
-                    dep-controlled and per-name robustness checks),
-                    0.0 for stocks (the stock continuation effect is
-                    not separately identified from dep on the live
-                    record). The applied tilt is recorded per row as
-                    cont_tilt.
-      character   = the Composure parts this formula doesn't already see
-                    (quality, entry timing, structure/cost), as a z-sum:
-                    high-character names get their estimate lifted, low-
-                    character names get it cut. Momentum and volatility are
-                    deliberately excluded (ret_6m/maxdd already cover them);
-      event_unwind= 20% haircut scaled by event_dependence (dep_ev is 0
-                    for diversified ETFs — see est_parts);
-      conf        = researcher's confidence in the assessment (0..1): low
-                    confidence shrinks the estimate toward zero (neutral).
-    Names differ only through the research layer: higher confidence and
-    character lift the estimate, higher event dependence cuts it.
-    """
-    return est_parts(row, dep, cont, conf)["est"]
-    raw = cont * upside - (1 - cont) * downside - dep * 0.20
-    return conf * raw
 
 
 # ---- Oct 30, 2026 changes (Dan delegated judgment; October audit) ----
@@ -3618,6 +3540,425 @@ def _stamp_rating_extras(final, raw_path):
         f"{len(_ve)} assessments")
 
 
+
+# ------------------------------------------------------------------
+# PROSPECTIVE RATINGS LOGGING (2026-12-05, Dan's blanket directive;
+# plan: nightshade/chatgpt_consult_parked_2026-12-05, revised plan
+# sections 6-8 and 10). Three recording-only blocks ride the
+# watchlist manifest alongside ratings_shadow: (1) the frozen v4
+# candidate's shadow ratings, (2) leave-one-fact-out fragility
+# labels for stock BUYs, (3) a conformal calibration record for
+# BUYs. Nothing reads these blocks; no rating, pick, or page byte
+# depends on them. add_ratings stashes the built blocks in
+# _PROSPECTIVE_LOG and _write_frame_manifest splices them into the
+# watchlist manifest only (the daily manifest is untouched, and a
+# process that never rated -- a rerender -- splices nothing).
+_PROSPECTIVE_LOG = {"ratings_v4_shadow": None,
+                    "ratings_fragility": None,
+                    "ratings_conformal": None}
+
+# CONFORMAL HALF-WIDTH (frozen 2026-12-05; never re-derived per
+# run): the 90th percentile of |realized fwd252 benchmark-relative
+# return minus coded ER| over the 159 BUYs of wave-1 architecture A
+# (the then-production formula) on the coded panel (840
+# assessments, 16 quarterly dates 2022-2025; panel as enriched in
+# wave 2). Empirical coverage on the panel at this half-width:
+# 89.9%. Provenance and the derivation script's numbers are in the
+# ship record (prospective_logging_ship_2026-12-05/SHIP.md and
+# conformal_constant.json in the same folder).
+_CONFORMAL_HALF_WIDTH = 0.5885066513461756
+_CONFORMAL_VERSION = "conf-v1-2026-12-05"
+
+# The four coded ER facts the fragility pass removes in turn (the
+# accuracy program's ER fact set; insider_buying's ER channel in
+# production is the mechanical f4_buy stamp, so removing it zeroes
+# both the coded key and the stamp -- see _plog_fragility_one).
+_PLOG_ER_FACTS = ("dividend_up", "buyback", "big_acquisition",
+                  "insider_buying")
+
+
+def _plog_num(x):
+    """float(x) or None (NaN and unparseable both become None)."""
+    try:
+        v = float(x)
+    except Exception:
+        return None
+    return None if v != v else v
+
+
+def _v4_tercile_labels(values):
+    """{key: 0/1/2} within-run tercile labels -- wave 3's tercile()
+    (ratings_v4_wave3_2026-12-04/run_wave3.py) over a {key: value}
+    mapping: quantile cuts, rank-based fallback when the edges
+    degenerate. Keys with missing values are dropped first, exactly
+    as the wave-3 panel code dropped NaN rows before cutting."""
+    import numpy as _np
+    s = pd.Series({k: v for k, v in values.items()
+                   if v is not None}, dtype=float)
+    v = s.dropna()
+    if len(v) < 3:
+        return {}
+    q = v.quantile([0, 1 / 3, 2 / 3, 1]).values
+    if len(_np.unique(q)) < 4:
+        r = v.rank(method="first")
+        lab = pd.qcut(r, 3, labels=[0, 1, 2]).astype(float)
+        return {k: int(x) for k, x in lab.items()}
+    q[0] -= 1e-12
+    q[-1] += 1e-12
+    lab = pd.cut(v, q, labels=[0, 1, 2]).astype(float)
+    return {k: (None if x != x else int(x))
+            for k, x in lab.items()}
+
+
+def _v4_momentum_rel(tickers):
+    """Trailing 12-1 momentum vs VGT per ticker, wave 2's
+    definition: the return from session j-252 to j-21 on each
+    series' own trading days (j = its last session), stock minus
+    VGT. Read from the price cache pickles only -- never a fetch,
+    never an approximation. Returns {ticker: {"mom", "asof",
+    "missing"}}; a series with fewer than 253 sessions, an
+    unreadable cache, or a last bar more than 14 days older than
+    the freshest last bar in the set is unavailable, with the
+    reason named in "missing"."""
+    import os as _os
+    base = _os.path.join(_os.path.dirname(
+        _os.path.abspath(__file__)), "price_cache")
+
+    def _load(t):
+        p = _os.path.join(base, f"{t}.pkl")
+        if not _os.path.exists(p):
+            return None, f"no price cache file for {t}"
+        try:
+            s = pd.read_pickle(p)
+        except Exception as e:
+            return None, f"price cache unreadable for {t} ({e})"
+        if hasattr(s, "columns"):
+            if not s.shape[1]:
+                return None, f"price cache for {t} has no columns"
+            s = s.iloc[:, 0]
+        try:
+            s = s.dropna()
+            s = s[~s.index.duplicated(keep="last")].sort_index()
+        except Exception as e:
+            return None, f"price cache for {t} unusable ({e})"
+        return s, None
+
+    series, errs = {}, {}
+    for t in list(tickers) + ["VGT"]:
+        s, err = _load(t)
+        if err is not None:
+            errs[t] = err
+        else:
+            series[t] = s
+    lasts = {t: s.index[-1] for t, s in series.items() if len(s)}
+    freshest = max(lasts.values()) if lasts else None
+
+    def _mom(t):
+        s = series.get(t)
+        if s is None:
+            return None, None, errs.get(t, "no price history")
+        asof = str(s.index[-1].date()) if len(s) else None
+        if len(s) < 253:
+            return None, asof, (f"only {len(s)} sessions of price "
+                                f"history; a 12-1 window needs 253")
+        if freshest is not None and (freshest - s.index[-1]).days > 14:
+            return None, asof, (f"price history stale (last bar "
+                                f"{asof}, freshest in set "
+                                f"{freshest.date()})")
+        j = len(s) - 1
+        try:
+            return float(s.iloc[j - 21] / s.iloc[j - 252] - 1.0), asof, None
+        except Exception as e:
+            return None, asof, f"momentum computation failed ({e})"
+
+    vgt_mom, _va, vgt_err = _mom("VGT")
+    out = {}
+    for t in tickers:
+        if vgt_mom is None:
+            out[t] = {"mom": None, "asof": None,
+                      "missing": (f"VGT 12-1 momentum unavailable "
+                                  f"({vgt_err})")}
+            continue
+        m, asof, err = _mom(t)
+        out[t] = {"mom": (None if m is None else m - vgt_mom),
+                  "asof": asof, "missing": err}
+    return out
+
+
+def _plog_v4_block(recs):
+    """The frozen v4 candidate's shadow ratings for this run's rated
+    names (ratings_v4_wave3_2026-12-04: BUY = top-tercile 12-1
+    momentum vs VGT AND coded ER >= +5% AND grade not D AND
+    drawdown depth not in the deepest tercile; SELL = continuation
+    < 0.40 OR bottom-tercile momentum with deepest-tercile
+    drawdown; SELL checked first; a missing value never satisfies a
+    condition that reads it). An input the live flow cannot supply
+    leaves the rating null with the input named -- never
+    approximated (the wave-3 live board's SPCX treatment). The one
+    exception is the continuation SELL leg itself: continuation
+    < 0.40 determines SELL without reading momentum or drawdown,
+    exactly as the frozen rule reads it."""
+    stocks = [r for r in recs if r["kind"] == "stock"]
+    try:
+        moms = _v4_momentum_rel([r["ticker"] for r in stocks]) \
+            if stocks else {}
+    except Exception as e:
+        moms = {r["ticker"]: {"mom": None, "asof": None,
+                              "missing": f"momentum pass failed ({e})"}
+                for r in stocks}
+    mom_vals, dd_vals = {}, {}
+    for r in stocks:
+        mom_vals[r["ticker"]] = moms.get(r["ticker"], {}).get("mom")
+        dd = _plog_num(r["row"].get("maxdd"))
+        dd_vals[r["ticker"]] = (None if dd is None else -dd)
+    mom_t = _v4_tercile_labels(mom_vals)
+    dd_t = _v4_tercile_labels(dd_vals)
+    rows = []
+    for r in recs:
+        t = r["ticker"]
+        if r["kind"] != "stock":
+            rows.append({
+                "ticker": t, "kind": r["kind"],
+                "production_rating": r["rating"],
+                "v4_rating": None, "status": "not_applicable",
+                "agree": None, "inputs": None,
+                "missing_inputs": ["coded continuation and expected "
+                                   "return (v4 is a stock rule; "
+                                   "funds carry neither)"]})
+            continue
+        cont = _plog_num(r["cont"])
+        er = _plog_num(r["er"])
+        grade = (r["stability"] if isinstance(r["stability"], str)
+                 else None)
+        mi = moms.get(t, {})
+        mom = mi.get("mom")
+        mt = mom_t.get(t)
+        dt = dd_t.get(t)
+        blocking, missing = [], []
+        if cont is None:
+            blocking.append("continuation")
+        if mom is None:
+            blocking.append(f"mom12_1_rel "
+                            f"({mi.get('missing') or 'unavailable'})")
+        elif mt is None:
+            blocking.append("mom12_1_rel tercile (fewer than 3 "
+                            "rated stocks with momentum)")
+        if dd_vals.get(t) is None:
+            blocking.append("maxdd")
+        elif dt is None:
+            blocking.append("drawdown tercile (fewer than 3 rated "
+                            "stocks with a drawdown)")
+        missing.extend(blocking)
+        if er is None:
+            missing.append("est_next_1y")
+        if grade is None:
+            missing.append("stability grade")
+        v4, status = None, "rated"
+        if cont is not None and cont < 0.40:
+            v4 = "SELL"
+        elif blocking:
+            status = "insufficient_inputs"
+        elif mt == 0 and dt == 2:
+            v4 = "SELL"
+        elif (mt == 2 and er is not None and er >= 0.05
+                and grade in ("A", "B", "C") and dt != 2):
+            v4 = "BUY"
+        else:
+            v4 = "HOLD"
+        rows.append({
+            "ticker": t, "kind": "stock",
+            "production_rating": r["rating"],
+            "v4_rating": v4, "status": status,
+            "agree": (None if v4 is None
+                      else bool(v4 == r["rating"])),
+            "inputs": {"continuation": cont, "er": er,
+                       "grade": grade, "mom12_1_rel": mom,
+                       "mom_tercile": mt,
+                       "dd_depth": dd_vals.get(t), "dd_tercile": dt,
+                       "mom_asof": mi.get("asof")},
+            "missing_inputs": missing})
+    return {
+        "recording_only": True,
+        "purpose": ("shadow ratings of the frozen v4 candidate of "
+                    "record (ratings_v4_wave3_2026-12-04) beside "
+                    "every live rating, per the revised parked plan "
+                    "2026-12-05 section 6; decision horizon: four "
+                    "non-overlapping annual vintages, one extension "
+                    "to five if inconclusive; failing the safety "
+                    "clause again retires v4"),
+        "rules": ("BUY: mom12_1_rel top within-run tercile AND "
+                  "coded ER >= +5% AND grade in {A,B,C} AND "
+                  "dd_depth not in deepest within-run tercile. "
+                  "SELL: continuation < 0.40 OR (bottom-tercile "
+                  "momentum AND deepest-tercile drawdown). SELL "
+                  "checked first; terciles over the run's rated "
+                  "stocks; a missing value never satisfies a "
+                  "condition that reads it"),
+        "rows": rows}
+
+
+def _plog_fragility_one(rec):
+    """Leave-one-fact-out for one stock BUY: remove each active ER
+    fact in turn and recompute the expected return (est_parts on
+    the stored assessment, the production function itself) and the
+    rating (compute_rating on the same inputs production consumed,
+    with the recomputed ER / research score / no-signal). The
+    original decision is preserved untouched; the labels are
+    informational only (revised parked plan section 8): Robust =
+    no single removal changes the rating or the ER; Sensitive = a
+    removal moves the ER but not the rating; Single-anchor = a
+    removal changes the rating."""
+    row = rec["row"]
+    facts = rec["facts"] if isinstance(rec["facts"], dict) else None
+    f4 = row.get("f4_buy")
+    f4 = int(f4) if f4 in (0, 1, 0.0, 1.0, True, False) else None
+    active = []
+    if facts is not None:
+        for f in ("dividend_up", "buyback", "big_acquisition"):
+            if facts.get(f) == 1:
+                active.append(f)
+        if facts.get("insider_buying") == 1 or f4 == 1:
+            active.append("insider_buying")
+    elif f4 == 1:
+        active.append("insider_buying")
+    # The filled cont/conf add_research_columns fed est_parts (its
+    # cont series is fillna(0.5); the confidence column itself was
+    # overwritten with the filled series before add_ratings ran).
+    cont_f = _plog_num(rec["cont"])
+    cont_f = 0.5 if cont_f is None else cont_f
+    conf_f = _plog_num(rec["conf"])
+    conf_f = 0.7 if conf_f is None else conf_f
+    dep_pick = _plog_num(row.get("dep_pick"))
+    removals = []
+    for fact in active:
+        try:
+            row2 = dict(row)
+            if facts is not None:
+                f2 = dict(facts)
+                f2[fact] = 0
+                row2["llm_facts"] = f2
+            if fact == "insider_buying":
+                row2["f4_buy"] = 0
+            parts = est_parts(row2, rec["dep"], cont_f, conf_f,
+                              dep_pick=dep_pick)
+            er2 = parts["est"]
+            rating2 = compute_rating(
+                rec["dep"], rec["cont"], rec["conf"],
+                rec["stability"], rec["strikes"], False,
+                rec["check_status"],
+                research_score=parts["research_score"],
+                no_signal=parts["no_signal"], is_etf=False,
+                er_now=er2, pe_veto=rec["pe_veto"],
+                verified_event=rec["verified_event"])[0]
+            removals.append({
+                "fact": fact, "er_without": er2,
+                "rating_without": rating2,
+                "rating_changed": bool(rating2 != rec["rating"]),
+                "er_delta": (None if rec["er"] is None or er2 is None
+                             else er2 - rec["er"])})
+        except Exception as e:
+            removals.append({"fact": fact, "error": str(e)})
+    decisive = [x["fact"] for x in removals if x.get("rating_changed")]
+    if decisive:
+        label = "Single-anchor"
+    elif any(x.get("er_delta") is not None
+             and abs(x["er_delta"]) > 1e-12 for x in removals):
+        label = "Sensitive"
+    else:
+        label = "Robust"
+    out = {"ticker": rec["ticker"], "rating": rec["rating"],
+           "er": rec["er"], "active_er_facts": active,
+           "removals": removals, "decisive_facts": decisive,
+           "label": label}
+    if not active:
+        out["note"] = "no active ER facts to remove"
+    return out
+
+
+def _plog_fragility_block(recs):
+    rows = []
+    for r in recs:
+        if r["kind"] != "stock" or r["rating"] != "BUY":
+            continue
+        try:
+            rows.append(_plog_fragility_one(r))
+        except Exception as e:
+            rows.append({"ticker": r["ticker"],
+                         "rating": r["rating"], "error": str(e)})
+    return {
+        "recording_only": True,
+        "purpose": ("leave-one-fact-out sensitivity for every stock "
+                    "BUY (revised parked plan 2026-12-05 section "
+                    "8): labels Robust / Sensitive / Single-anchor "
+                    "are informational only -- no gate, no score, "
+                    "no two-fact rule; outcomes judged "
+                    "prospectively"),
+        "er_facts": list(_PLOG_ER_FACTS),
+        "rows": rows}
+
+
+def _plog_conformal_block(recs):
+    rows = []
+    for r in recs:
+        if r["rating"] != "BUY":
+            continue
+        if r["kind"] == "stock":
+            er = _plog_num(r["er"])
+            rows.append({
+                "ticker": r["ticker"], "kind": "stock",
+                "rating": "BUY", "prediction": er,
+                "interval": (None if er is None else
+                             [er - _CONFORMAL_HALF_WIDTH,
+                              er + _CONFORMAL_HALF_WIDTH]),
+                "half_width": _CONFORMAL_HALF_WIDTH,
+                "outcome_rel_fwd252": None, "covered": None,
+                "matured_on": None})
+        else:
+            rows.append({
+                "ticker": r["ticker"], "kind": r["kind"],
+                "rating": "BUY", "prediction": None,
+                "interval": None, "half_width": None,
+                "note": ("rating only -- no interval; the frozen "
+                         "calibration target covers stock BUYs "
+                         "only"),
+                "outcome_rel_fwd252": None, "covered": None,
+                "matured_on": None})
+    return {
+        "recording_only": True,
+        "purpose": ("conformal calibration record for BUYs "
+                    "(revised parked plan 2026-12-05 section 10): "
+                    "90% marginal coverage target on stock BUYs' "
+                    "forward-252-day benchmark-relative return vs "
+                    "VGT; recording only -- no adaptive updating "
+                    "yet, and the calibration is never fed into "
+                    "BUY/HOLD/SELL decisions; outcome fields are "
+                    "filled by future audits at maturity"),
+        "target": ("stock BUYs' fwd252 benchmark-relative return "
+                   "vs VGT"),
+        "coverage_target": 0.90,
+        "half_width": _CONFORMAL_HALF_WIDTH,
+        "calibration_version": _CONFORMAL_VERSION,
+        "half_width_provenance": (
+            "90th percentile of |realized rel minus coded ER| "
+            "over the 159 BUYs of wave-1 architecture A on the "
+            "coded panel (840 assessments, 16 quarterly dates "
+            "2022-2025; empirical coverage 89.9%); frozen "
+            "2026-12-05, never re-derived per run"),
+        "rows": rows}
+
+
+def _prospective_log_build(recs):
+    """Build the three prospective blocks from the per-row rating
+    records add_ratings captured and stash them for the manifest
+    splice. Recording only; the caller wraps this fail-soft so a
+    logging failure can never touch a rating."""
+    global _PROSPECTIVE_LOG
+    _PROSPECTIVE_LOG = {
+        "ratings_v4_shadow": _plog_v4_block(recs),
+        "ratings_fragility": _plog_fragility_block(recs),
+        "ratings_conformal": _plog_conformal_block(recs)}
+
+
 def add_ratings(df):
     """Attach literal Buy/Hold/Sell columns ('what Mint would do').
 
@@ -3648,6 +3989,9 @@ def add_ratings(df):
                     latest_check[e["ticker"]] = e.get("status")
     except FileNotFoundError:
         pass
+    _plog_recs = []
+    for _pk in _PROSPECTIVE_LOG:
+        _PROSPECTIVE_LOG[_pk] = None
     prior_er = _prior_watchlist_er()
     sub = df.copy()
     # VALUATION VETO set (ratings corrections, 2026-12-04): the
@@ -3703,6 +4047,22 @@ def add_ratings(df):
         _veto = (_pe_line is not None
                  and _pe_set.get(str(r.get("ticker"))) is not None
                  and _pe_set[str(r.get("ticker"))] >= _pe_line)
+        _plog_recs.append({
+            "ticker": str(r.get("ticker")),
+            "kind": str(r.get("kind")),
+            "row": dict(r),
+            "dep": _dep_used_of(r),
+            "cont": r.get("llm_continuation"),
+            "conf": r.get("llm_confidence"),
+            "stability": r.get("stability"),
+            "strikes": r.get("risk_strike_count"),
+            "check_status": latest_check.get(str(r.get("ticker"))),
+            "score": _score, "nosig": _nosig,
+            "er": (None if _is_etf else r.get("est_next_1y")),
+            "pe_veto": _veto,
+            "verified_event": r.get("verified_event"),
+            "facts": (None if _is_etf else _facts_of(r)),
+            "rating": None})
         _rats.append(compute_rating(
             _dep_used_of(r), r.get("llm_continuation"),
             r.get("llm_confidence"), r.get("stability"),
@@ -3717,6 +4077,13 @@ def add_ratings(df):
             verified_event=r.get("verified_event"),
             closure_notice=_closure_f,
             sponsor_trouble=_sponsor_f))
+    for _rec, _rt in zip(_plog_recs, _rats):
+        _rec["rating"] = _rt[0]
+    try:
+        _prospective_log_build(_plog_recs)
+    except Exception as _plog_e:
+        log(f"prospective ratings logging: FAILED ({_plog_e}) -- "
+            f"recording only, ratings unaffected")
     sub["rating"] = [x[0] for x in _rats]
     sub["rating_reason"] = [x[1] for x in _rats]
     for _, r in sub.iterrows():
@@ -5048,6 +5415,12 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
         # under their expected-return label, funds under the ETF
         # score. The stocks list keeps the pl2 id the page's JS has
         # always used; the funds list is pl3 with its own toggle.
+        # ETF RANKER (2026-12-06): the fund group's title no longer
+        # claims a score ordering — since the ranker ship the fund
+        # mentions walk in ranker order on active runs, and an
+        # unconditional neutral title stays true in every bake
+        # (Phase B, fallback, and render-only re-bakes alike). Each
+        # fund row still prints its ETF score.
         _hm_stocks = [h for h in honorable
                       if str(h.get("kind", "")).strip().lower() != "etf"]
         _hm_etfs = [h for h in honorable
@@ -5056,7 +5429,7 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
             '<h2>Honorable mentions: strong names that didn\u2019t make the cut</h2>\n'
             + _hm_group(_hm_stocks, "Stocks, by expected return",
                         "pl2", "hm-toggle", "Expected return")
-            + _hm_group(_hm_etfs, "Funds, by ETF score",
+            + _hm_group(_hm_etfs, "Funds",
                         "pl3", "hm-toggle-3", "ETF score"))
     # Watchlist default sort (Dan's directive, 2026-11-13): on load,
     # click each section's Rating button, reusing the exact manual-tap
@@ -5733,7 +6106,7 @@ def holdings_overlap(h1, h2):
 
 
 def repair_etf_overlap(selected, pool, max_overlap=0.30, cap=2,
-                       min_score=0.0, veto_dep=None):
+                       min_score=0.0, veto_dep=None, order_key=None):
     """Enforce the holdings-overlap cap on the SELECTED ETF portfolio.
 
     While any two picks overlap above max_overlap (top-10 holdings), evict
@@ -5742,14 +6115,26 @@ def repair_etf_overlap(selected, pool, max_overlap=0.30, cap=2,
     filter can't do this correctly: it drops funds for overlapping a
     'winner' that may never make the chart (e.g. SOXQ/TTEQ were excluded
     for overlapping SMH, which then lost the Technology cap).
+
+    order_key (ETF RANKER, 2026-12-06): when given, a row -> float
+    function (higher = stronger) used INSTEAD of est_next_1y for the
+    eviction choice, and the refill walks the pool by its ranker_order
+    column. The daily fund walk passes it when the ranker is active;
+    every other caller gets the historical EV behavior and wording.
     """
-    global _LAST_OVERLAP_DROPS
+    global _LAST_OVERLAP_DROPS, _ETF_OVERLAP_KEYED
     _LAST_OVERLAP_DROPS = {}
+    _ETF_OVERLAP_KEYED = order_key is not None
     sel = selected.copy().reset_index(drop=True)
     if len(sel) < 2:
         return sel
 
     def _ev(r):
+        if order_key is not None:
+            try:
+                return float(order_key(r))
+            except Exception:
+                return float("-inf")
         try:
             return float(r["est_next_1y"])
         except Exception:
@@ -5785,18 +6170,27 @@ def repair_etf_overlap(selected, pool, max_overlap=0.30, cap=2,
         winner = b if loser == a else a
         lrow = sel.loc[sel["ticker"] == loser].iloc[0]
         _LAST_OVERLAP_DROPS[loser] = (winner, ov)
-        log(f"etf overlap repair: {loser} overlaps selected {winner} {ov:.0%} "
-            f"(top-10 holdings) > {max_overlap:.0%} — evicting lower EV "
-            f"({ev[loser]:+.1%} vs {ev[winner]:+.1%})")
+        if order_key is not None:
+            log(f"etf overlap repair: {loser} overlaps selected {winner} {ov:.0%} "
+                f"(top-10 holdings) > {max_overlap:.0%} — evicting lower "
+                f"ranker priority ({ev[loser]:+.2f} vs {ev[winner]:+.2f})")
+        else:
+            log(f"etf overlap repair: {loser} overlaps selected {winner} {ov:.0%} "
+                f"(top-10 holdings) > {max_overlap:.0%} — evicting lower EV "
+                f"({ev[loser]:+.1%} vs {ev[winner]:+.1%})")
         # idempotent: the two-pass Phase B reruns this repair, so skip
         # losers already recorded today
         if loser not in _ledger_seen_today(REJECTED_LEDGER, "rejected"):
             _rev = {
                 "event": "rejected", "ticker": loser, "kind": "etf",
                 "name": str(lrow.get("name", "")),
-                "price": None,
+                # W-3 PRICE (wiring audit, 2026-12-05): the run's
+                # own last close from the price store, as in
+                # record_picks_ledger -- was a hard-coded None.
+                "price": _run_close_price(loser),
                 "reason": (f"etf holdings overlap {ov:.0%} with selected {winner} "
-                           f"> {max_overlap:.0%} (lower EV)"),
+                           f"> {max_overlap:.0%} "
+                           f"({'lower ranker priority' if order_key is not None else 'lower EV'})"),
                 "est_next_1y": round(ev[loser], 4),
                 "dep": _safe(lrow.get("llm_event_dependence")),
                 "cont": _safe(lrow.get("llm_continuation")),
@@ -5838,12 +6232,21 @@ def repair_etf_overlap(selected, pool, max_overlap=0.30, cap=2,
             continue
         cands = cands.copy()
         cands["_newcat"] = (~cands["sector"].isin(set(counts))).astype(int)
-        cands = cands.sort_values(["_newcat", "est_next_1y"],
-                                  ascending=[False, False])
+        if order_key is not None and "ranker_order" in cands.columns:
+            cands = cands.sort_values(["_newcat", "ranker_order"],
+                                      ascending=[False, True],
+                                      na_position="last")
+        else:
+            cands = cands.sort_values(["_newcat", "est_next_1y"],
+                                      ascending=[False, False])
         add = cands.iloc[0:1].copy()
         add["pick_pass"] = 3
-        log(f"etf overlap repair: refill +{add['ticker'].tolist()} "
-            f"(ev={_ev(add.iloc[0]):+.1%})")
+        if order_key is not None:
+            log(f"etf overlap repair: refill +{add['ticker'].tolist()} "
+                f"(rank {int(_safe(add.iloc[0].get('ranker_order')) or 0)})")
+        else:
+            log(f"etf overlap repair: refill +{add['ticker'].tolist()} "
+                f"(ev={_ev(add.iloc[0]):+.1%})")
         sel = pd.concat([sel, add.drop(columns=["_newcat"], errors="ignore")],
                         ignore_index=True)
     return sel
@@ -5999,6 +6402,17 @@ def _reader_strike(s):
     return s
 
 
+def _ranker_active_now():
+    """True when this process's fund selection ran on the ETF ranker
+    ordering (2026-12-06). Reader-reason wording only: a fund that lost
+    on ranker order must not be told it lost on score."""
+    try:
+        return bool(_ETF_RANKER_RUN
+                    and _ETF_RANKER_RUN.get("ranker_status") == "active")
+    except Exception:
+        return False
+
+
 def _reader_reason(raw, kind=""):
     """Translate an internal honorable-mention reason into plain words
     a first-time reader understands (2026-11-13, Dan's directive: the
@@ -6101,6 +6515,10 @@ def _reader_reason(raw, kind=""):
                     f"funds were taken by higher-scoring funds.")
         m = re.match(r"overlaps (\S+) \((\d+)%\)", s)
         if m:
+            if "higher-ranked" in s:
+                return (f"It holds much the same stocks as {m.group(1)} "
+                        f"({m.group(2)}% overlap), so the fund ranked "
+                        f"ahead of it was kept.")
             return (f"It holds much the same stocks as {m.group(1)} "
                     f"({m.group(2)}% overlap), so the higher-scoring "
                     f"fund was kept.")
@@ -6110,6 +6528,10 @@ def _reader_reason(raw, kind=""):
                     f"({m.group(1)}), which is the limit.")
         if s == "lower expected value than picks":
             if str(kind) == "etf":
+                if _ranker_active_now():
+                    return ("Passed the checks, but the pick slots "
+                            "went to funds ranked ahead of it on "
+                            "expected return and blowup risk.")
                 return ("A solid score, but other funds scored higher "
                         "for the pick slots.")
             return ("Passed the checks, but other finalists ranked "
@@ -6176,6 +6598,21 @@ def honorable_mentions(ranked, final, args, top_k=10):
         sec_counts[k] = sec_counts.get(k, 0) + 1
     _by_ev = sorted(contenders, key=lambda r: float(r["est_next_1y"]),
                     reverse=True)
+    # ETF RANKER (2026-12-06): when the ranker ordered this run's fund
+    # selection, the fund mentions walk in ranker order too (mapped
+    # funds first, by (tier, key); unmapped funds keep EV order after
+    # them). Stocks always walk _by_ev, unchanged.
+    _fund_seq = _by_ev
+    if _ETF_RANKER_MAP:
+        _mapped = [r for r in contenders
+                   if str(r.get("kind", "")) == "etf"
+                   and str(r["ticker"]) in _ETF_RANKER_MAP]
+        _mapped.sort(key=lambda r: (*_ETF_RANKER_MAP[str(r["ticker"])],
+                                    str(r["ticker"])))
+        _unmapped = [r for r in _by_ev
+                     if str(r.get("kind", "")) == "etf"
+                     and str(r["ticker"]) not in _ETF_RANKER_MAP]
+        _fund_seq = _mapped + _unmapped
     # HM SECTOR CAP (2026-11-23): per kind, walk the EV ranking and
     # admit a name only while its _cap_key_of group holds fewer than
     # caps[kind] seats in the mention list itself. Counts are of
@@ -6186,7 +6623,7 @@ def honorable_mentions(ranked, final, args, top_k=10):
         _kind = "etf" if _want_etf else "stock"
         _hm_counts = {}
         _n = 0
-        for r in _by_ev:
+        for r in (_fund_seq if _want_etf else _by_ev):
             if _n >= top_k:
                 break
             if (str(r.get("kind", "stock")) == "etf") != _want_etf:
@@ -6219,7 +6656,8 @@ def honorable_mentions(ranked, final, args, top_k=10):
             reason = _ETF_TIER2_CAPPED[t]
         elif t in _LAST_OVERLAP_DROPS:
             w, ov = _LAST_OVERLAP_DROPS[t]
-            reason = f"overlaps {w} ({ov:.0%}) — kept the higher-EV fund"
+            reason = (f"overlaps {w} ({ov:.0%}) — kept the "
+                      f"{'higher-ranked' if _ETF_OVERLAP_KEYED else 'higher-EV'} fund")
         elif sec_counts.get((kind, ckey), 0) >= caps.get(kind, 2):
             reason = f"{ckey} cap full"
         elif t in _EV_RANKED:
@@ -6255,7 +6693,8 @@ def honorable_mentions(ranked, final, args, top_k=10):
 
 
 def pick_top_with_sector_cap(df, n=10, max_per_sector=2, min_score=0.0,
-                             veto_dep=None, initial_counts=None):
+                             veto_dep=None, initial_counts=None,
+                             tiebreak_key=None):
     """Pick top n with sector cap. Never fills slots with sub-floor or
     vetoed stocks: fewer strong picks beats 10 diluted ones.
     Grouping is by _cap_key_of: sector for stocks, economic theme for
@@ -6265,8 +6704,19 @@ def pick_top_with_sector_cap(df, n=10, max_per_sector=2, min_score=0.0,
     highest-expected-value names survive — a hard cap should cut the
     lowest-EV name, not whichever final_score happened to order last.
     initial_counts seeds the per-sector tally (used by the fill pass so the
-    cap stays hard across both passes)."""
+    cap stays hard across both passes).
+    tiebreak_key (ETF RANKER, 2026-12-06): when given, a row -> float
+    function used INSTEAD of _ev_of for the cap tiebreak and the
+    post-walk reconciliation sweep (higher wins). The daily fund walk
+    passes the ranker key so the per-theme top-cap is by ranker order —
+    the tested construction. Every other caller leaves it None and gets
+    the historical EV tiebreak with identical log wording."""
     picked, skipped = [], Counter()
+    _key = tiebreak_key if tiebreak_key is not None else _ev_of
+    _klab = "ev" if tiebreak_key is None else "ranker"
+
+    def _kfmt(v):
+        return f"{v:+.1%}" if tiebreak_key is None else f"{v:+.2f}"
     skipped_names = {}
     sector_counts = Counter(initial_counts) if initial_counts else Counter()
     picked_by_sector = {}  # sec -> list of picked rows (enables the EV tiebreak)
@@ -6287,19 +6737,19 @@ def pick_top_with_sector_cap(df, n=10, max_per_sector=2, min_score=0.0,
                 pass
         sec = _cap_key_of(r)
         if sector_counts[sec] >= max_per_sector:
-            cur_ev = _ev_of(r)
+            cur_ev = _key(r)
             incumbents = picked_by_sector.get(sec, [])
             if incumbents:
-                weakest = min(incumbents, key=_ev_of)
-                if cur_ev > _ev_of(weakest):
-                    # EV tiebreak: swap the weakest picked name in this sector out
+                weakest = min(incumbents, key=_key)
+                if cur_ev > _key(weakest):
+                    # tiebreak: swap the weakest picked name in this sector out
                     picked = [x for x in picked if x is not weakest]
                     picked_by_sector[sec] = [x for x in incumbents if x is not weakest]
                     skipped["sector_cap"] += 1
                     skipped_names.setdefault("sector_cap", []).append(
-                        f"{weakest['ticker']}({sec},ev={_ev_of(weakest):+.1%})")
-                    log(f"  ev_tiebreak: {r['ticker']} ({cur_ev:+.1%}) replaces "
-                        f"{weakest['ticker']} ({_ev_of(weakest):+.1%}) in {sec}")
+                        f"{weakest['ticker']}({sec},{_klab}={_kfmt(_key(weakest))})")
+                    log(f"  {_klab}_tiebreak: {r['ticker']} ({_kfmt(cur_ev)}) replaces "
+                        f"{weakest['ticker']} ({_kfmt(_key(weakest))}) in {sec}")
                     picked.append(r)
                     picked_by_sector[sec].append(r)
                     # sector_counts unchanged: still at cap
@@ -6350,21 +6800,21 @@ def pick_top_with_sector_cap(df, n=10, max_per_sector=2, min_score=0.0,
                 incumbents = picked_by_sector.get(sec, [])
                 if not incumbents:
                     continue
-                weakest = min(incumbents, key=_ev_of)
-                cur_ev = _ev_of(r)
-                if cur_ev > _ev_of(weakest):
+                weakest = min(incumbents, key=_key)
+                cur_ev = _key(r)
+                if cur_ev > _key(weakest):
                     picked = [x for x in picked if x is not weakest]
                     picked_by_sector[sec] = [x for x in incumbents
                                              if x is not weakest]
                     skipped["sector_cap"] += 1
                     skipped_names.setdefault("sector_cap", []).append(
-                        f"{weakest['ticker']}({sec},ev={_ev_of(weakest):+.1%})")
+                        f"{weakest['ticker']}({sec},{_klab}={_kfmt(_key(weakest))})")
                     _plain = f"{r['ticker']}({sec})"
                     if _plain in skipped_names.get("sector_cap", []):
                         skipped_names["sector_cap"].remove(_plain)
                         skipped["sector_cap"] -= 1
-                    log(f"  ev_tiebreak: {r['ticker']} ({cur_ev:+.1%}) replaces "
-                        f"{weakest['ticker']} ({_ev_of(weakest):+.1%}) in {sec} "
+                    log(f"  {_klab}_tiebreak: {r['ticker']} ({_kfmt(cur_ev)}) replaces "
+                        f"{weakest['ticker']} ({_kfmt(_key(weakest))}) in {sec} "
                         f"(post-walk)")
                     picked.append(r)
                     picked_by_sector[sec].append(r)
@@ -6858,6 +7308,112 @@ def _ratings_shadow_block(rows):
     }
 
 
+
+# ETF RATINGS SHADOW (2026-12-06, Dan commissioned -- "run both"):
+# the ETF Score adjusted by the full fund BUY-rating metrics,
+# recorded in the watchlist manifest only so the idea can be
+# judged on the live record at the February 2027 audit. Recording
+# only -- nothing reads this block; no pick, rating, printed
+# figure, or page depends on it. Frozen design:
+# nightshade/etf_ratings_shadow_ship_2026-12-06/SPEC.md.
+_ETF_RATINGS_SHADOW_VERSION = "etf-ratings-shadow-v1-2026-12-06"
+
+
+def _etf_ratings_shadow_block(rows):
+    """Build the watchlist manifest's etf_ratings_shadow block
+    from the frame rows (funds only). Pure function of the rows;
+    a malformed row is skipped rather than failing the manifest
+    write. Recording only.
+
+    Frozen formula (SPEC.md in the ship folder):
+      shadow_score = etf_abs_score + 20 x (continuation - 0.5)
+                     + clamp(10 x research_score, -10, +10)
+    A missing input leaves the shadow_score null with the input
+    named -- never filled or guessed. In the current system the
+    coded research score is stocks-only (production passes None
+    for every fund), so fund shadow scores record null until a
+    fund research score exists; the recorded inputs still let
+    the February 2027 audit judge the continuation term alone.
+    """
+    def _flag(facts, key):
+        v = facts.get(key)
+        return None if v is None else bool(v)
+
+    out = []
+    for row in rows:
+        try:
+            if str(row.get("kind")) != "etf":
+                continue
+            if not row.get("ticker"):
+                continue
+            score = _plog_num(row.get("etf_abs_score"))
+            cont = _plog_num(row.get("continuation"))
+            rs = _plog_num(row.get("research_score"))
+            facts = row.get("facts")
+            if not isinstance(facts, dict):
+                facts = {}
+            missing = []
+            if score is None:
+                missing.append("etf_abs_score")
+            if cont is None:
+                missing.append("continuation")
+            if rs is None:
+                missing.append("research_score")
+            if missing:
+                shadow = None
+                note = ("shadow_score null -- missing input(s): "
+                        + ", ".join(missing)
+                        + " (never filled or guessed)")
+            else:
+                adj = max(-10.0, min(10.0, 10.0 * rs))
+                shadow = score + 20.0 * (cont - 0.5) + adj
+                note = None
+            out.append({
+                "ticker": str(row.get("ticker")),
+                "etf_abs_score": score,
+                "continuation": cont,
+                "research_score": rs,
+                "stability": row.get("stability"),
+                "big_inflows": _flag(facts, "big_inflows"),
+                "closure_notice": _flag(facts, "closure_notice"),
+                "lifecycle": row.get("lifecycle"),
+                "shadow_score": shadow,
+                "shadow_rank": None,
+                "shadow_note": note})
+        except Exception:
+            continue
+    scored = sorted((r for r in out if r["shadow_score"] is not None),
+                    key=lambda r: (-r["shadow_score"], r["ticker"]))
+    for i, r in enumerate(scored):
+        r["shadow_rank"] = i + 1
+    return {
+        "recording_only": True,
+        "version": _ETF_RATINGS_SHADOW_VERSION,
+        "purpose": ("live record for Dan's 2026-12-06 question -- "
+                    "the ETF Score adjusted by the full fund "
+                    "BUY-rating metrics (continuation and the "
+                    "coded research score), shadow-ranked beside "
+                    "the production slate; judged at the "
+                    "February 2027 audit; recording only -- no "
+                    "pick, rating, printed figure, or page reads "
+                    "this block"),
+        "formula": ("shadow_score = etf_abs_score + 20 x "
+                    "(continuation - 0.5) + clamp(10 x "
+                    "research_score, -10, +10); null when any "
+                    "input is missing, with the missing input "
+                    "named"),
+        "research_score_note": ("the coded research score is "
+                    "stocks-only in production (a fact-weighted "
+                    "sum on [-0.253, +0.752]; funds carry no "
+                    "coded research score -- the ratings pass "
+                    "None for every fund), so fund shadow "
+                    "scores record null until a fund research "
+                    "score exists; the per-row inputs are "
+                    "recorded so the audit can still judge the "
+                    "continuation term from this block alone"),
+        "shadow_top": [r["ticker"] for r in scored[:3]],
+        "rows": out}
+
 def _write_frame_manifest(rows, flow, bundle_path, counts,
                           expected_candidates, chart=None):
     """Write frames/frame_<stamp>_<flow>.json and
@@ -6954,6 +7510,27 @@ def _write_frame_manifest(rows, flow, bundle_path, counts,
     if flow == "watchlist":
         _ratings_shadow_extra["ratings_shadow"] = (
             _ratings_shadow_block(rows))
+        # PROSPECTIVE RATINGS LOGGING (2026-12-05): the v4
+        # shadow, fragility, and conformal blocks add_ratings
+        # stashed ride alongside ratings_shadow; a process that
+        # never rated (a rerender) has no stash and splices
+        # nothing, exactly as the daily manifest never carries
+        # them.
+        for _pk, _pv in _PROSPECTIVE_LOG.items():
+            if _pv is not None:
+                _ratings_shadow_extra[_pk] = _pv
+        # ETF RATINGS SHADOW (2026-12-06): built
+        # from the frame rows like ratings_shadow;
+        # recording only.
+        _ratings_shadow_extra["etf_ratings_shadow"] = (
+            _etf_ratings_shadow_block(rows))
+    # ETF RANKER (2026-12-06): the daily manifest carries the
+    # recording-only etf_ranker block (including the old-production
+    # shadow slate); the watchlist manifest is untouched — the
+    # ranker never runs there.
+    _etf_ranker_extra = {}
+    if flow == "daily":
+        _etf_ranker_extra["etf_ranker"] = _etf_ranker_manifest_block(rows)
     with open(manifest_path, "w") as f:
         _json.dump({"date": run_date(), "flow": flow,
                     "bundle": bundle_name,
@@ -7037,13 +7614,35 @@ def _write_frame_manifest(rows, flow, bundle_path, counts,
                         "up_cap": STOCK_UP_CAP},
                     "pool_tail": _pool_tail,
                     "git_commit_of_pages_at_publish": None,
-                    **_ratings_shadow_extra},
+                    **_ratings_shadow_extra,
+                    **_etf_ranker_extra},
                    f, indent=1)
     _FRAME_SNAPSHOT = {"frame_path": frame_path,
                        "manifest_path": manifest_path,
                        "candidates": expected_candidates}
     log(f"frame snapshot: {frame_path} ({len(rows)} rows); "
         f"manifest: {manifest_path}")
+    # ETF RANKER PANEL APPEND (2026-12-06): the daily run appends its
+    # staged fund pool snapshot + published picks to the versioned
+    # training panel, here at the publication point (frame and
+    # manifest are on disk). The append is inert data for future
+    # fits; any failure is logged and never fails the run.
+    if flow == "daily" and _ETF_RANKER_APPEND:
+        try:
+            import etf_ranker as _rk_mod
+            _app_ok = _rk_mod.append_snapshot(
+                os.path.dirname(os.path.abspath(__file__)),
+                _ETF_RANKER_APPEND["date"],
+                _ETF_RANKER_APPEND["rows"],
+                _ETF_RANKER_APPEND["picks"])
+            log(f"etf ranker: panel append "
+                f"{'ok' if _app_ok else 'FAILED (run unaffected)'} "
+                f"for {_ETF_RANKER_APPEND['date']} "
+                f"({len(_ETF_RANKER_APPEND['rows'])} pool rows, "
+                f"{len(_ETF_RANKER_APPEND['picks'])} picks)")
+        except Exception as _app_e:
+            log(f"etf ranker: panel append failed ({_app_e}) — "
+                f"run unaffected")
     return frame_path, manifest_path
 
 
@@ -7182,7 +7781,7 @@ def write_frame_snapshot_daily(ranked, pre_gate, final, hm, bundle_path,
             _w, _ov = _LAST_OVERLAP_DROPS[t]
             outcome = "honorable" if contender else "rejected"
             reason = (f"overlaps {_w} ({_ov:.0%}) — kept the "
-                      f"higher-EV fund")
+                      f"{'higher-ranked' if _ETF_OVERLAP_KEYED else 'higher-EV'} fund")
         elif t in _FRAME_DEDUPE_DROPS:
             outcome, reason = "rejected", _FRAME_DEDUPE_DROPS[t]
         elif t in gated_tickers:
@@ -7302,6 +7901,25 @@ def write_frame_snapshot_watchlist(final, bundle_path, args):
                    "SELL": "rejected"}.get(rating, "rejected")
         row = _frame_row(r, outcome, str(r.get("rating_reason") or ""))
         row["rating"] = rating or None
+        # RATING-INPUT RECORDING (wiring audit W-4, 2026-12-05):
+        # the inputs behind the rating ride the frame row, so a
+        # frame-only replay can re-derive the call: the verified
+        # thesis-breaking event and the trailing P/E the apply path
+        # stamped on the frame (the band-SELL and valuation-veto
+        # inputs), and the fund lifecycle state the rating consumed
+        # (closure_notice coded -> "terminating"; the facts
+        # themselves already ride the row's facts dict). Additive
+        # recording only -- no rating reads these fields.
+        _ve = r.get("verified_event")
+        row["verified_event"] = (_ve if isinstance(_ve, str)
+                                 and _ve in VERIFIED_EVENT_PHRASES
+                                 else None)
+        row["tpe"] = _safe(r.get("tpe"))
+        _lf = _facts_of(r)
+        row["lifecycle"] = ("terminating"
+                            if str(r.get("kind", "")) == "etf"
+                            and isinstance(_lf, dict)
+                            and _lf.get("closure_notice") else None)
         rows.append(row)
     counts = {
         "candidates": len(rows),
@@ -8559,6 +9177,247 @@ def _apply_etf_retention(first, est_ok, n, cap, min_score, veto,
     return _slate
 
 
+def _ranker_spike_of(r):
+    """The blowoff/spike feature exactly as the ETF grade computes it
+    (_spike_raw's chain): the row's stamped spike, else the sum over
+    the present components. None when neither is available (the model
+    median-fills)."""
+    v = _safe(r.get("spike"))
+    if v is not None:
+        return float(v)
+    r2w = _safe(r.get("ret_2w"))
+    d20 = _safe(r.get("dist_20dma"))
+    if r2w is None and d20 is None:
+        return None
+    s = 0.0
+    if r2w is not None:
+        s += max(float(r2w) - 0.15, 0.0)
+    if d20 is not None:
+        s += max(float(d20) - 0.10, 0.0)
+    return s
+
+
+def _ranker_aum_of(r):
+    """The AUM feature: the grade's filings-primary value stamped as
+    aum_graded, else the row's aum, else screener_aum (the _aum_raw
+    value order). Positive values only; None otherwise."""
+    for _k in ("aum_graded", "aum", "screener_aum"):
+        v = _safe(r.get(_k))
+        if v is not None and float(v) > 0:
+            return float(v)
+    return None
+
+
+def _ranker_features_of(r):
+    return {"expense": _safe(r.get("expense_ratio")),
+            "spike": _ranker_spike_of(r),
+            "trail_vol": _safe(r.get("etf_trail_vol")),
+            "aum": _ranker_aum_of(r)}
+
+
+def _stage_etf_ranker_append(erank):
+    """Stage this run's fund pool snapshot for the training panel:
+    one row per post-dedupe fund candidate, features as stamped on
+    the frame, theme/category as selection groups them. The append
+    itself fires at the daily manifest write (the publication
+    point); staging never raises and never blocks selection."""
+    global _ETF_RANKER_APPEND
+    _ETF_RANKER_APPEND = None
+    try:
+        if erank is None or not len(erank):
+            return
+        rows = []
+        for _, r in erank.iterrows():
+            f = _ranker_features_of(r)
+            rows.append({"ticker": str(r["ticker"]),
+                         "theme": str(_cap_key_of(r)),
+                         "category": str(_etf_category_of(r)),
+                         "expense": f["expense"], "spike": f["spike"],
+                         "trail_vol": f["trail_vol"], "aum": f["aum"]})
+        _ETF_RANKER_APPEND = {"date": run_date(), "rows": rows,
+                              "picks": []}
+    except Exception as _e:
+        log(f"etf ranker: panel snapshot staging failed ({_e}) — "
+            f"run unaffected")
+        _ETF_RANKER_APPEND = None
+
+
+def _etf_ranker_prepare(erank):
+    """Fit the ETF ranker (etf_ranker.py) on the versioned training
+    panel and stamp its ordering on the fund frame: ranker_order
+    (0-based position in the frozen tier order), ranker_pred_ret,
+    ranker_pred_blow, ranker_eligible. Returns the stamped frame, or
+    None on ANY failure in the model path — the caller then keeps
+    today's score ordering (fail-safe; the manifest records the
+    status). Never raises."""
+    global _ETF_RANKER_RUN, _ETF_RANKER_MAP
+    _ETF_RANKER_RUN = None
+    _ETF_RANKER_MAP = {}
+    try:
+        import etf_ranker as _rk
+    except Exception as _e:
+        _ETF_RANKER_RUN = {"version": "etf-ranker-v1-2026-12-06",
+                           "recording_only": True,
+                           "ranker_status": "fallback",
+                           "reason": f"ranker module unavailable: {_e}"}
+        log(f"etf ranker: module unavailable ({_e}) — score order "
+            f"stands")
+        return None
+    try:
+        if erank is None or not len(erank):
+            _ETF_RANKER_RUN = {"version": _rk.VERSION,
+                               "recording_only": True,
+                               "ranker_status": "fallback",
+                               "reason": "no fund candidates"}
+            return None
+        root = os.path.dirname(os.path.abspath(__file__))
+        panel = _rk.load_panel(root)
+        cands = []
+        for _, r in erank.iterrows():
+            f = _ranker_features_of(r)
+            cands.append({"ticker": str(r["ticker"]),
+                          "expense": f["expense"], "spike": f["spike"],
+                          "trail_vol": f["trail_vol"], "aum": f["aum"]})
+        res = _rk.fit_predict(root, panel, run_date(),
+                              pd.DataFrame(cands))
+        if res.get("status") != "active":
+            _ETF_RANKER_RUN = {"version": _rk.VERSION,
+                               "recording_only": True,
+                               "ranker_status": "fallback",
+                               "reason": res.get("reason"),
+                               "training": res.get("training")}
+            log(f"etf ranker: FALLBACK to score order "
+                f"({res.get('reason')})")
+            return None
+        preds = res["predictions"]
+        order = list(res["order"])
+        pos = {t: i for i, t in enumerate(order)}
+        pmap = {str(pr["ticker"]): pr for _, pr in preds.iterrows()}
+        out = erank.copy()
+        out["ranker_order"] = [pos.get(str(t)) for t in out["ticker"]]
+        out["ranker_pred_ret"] = [
+            (float(pmap[str(t)]["pred_ret"]) if str(t) in pmap else None)
+            for t in out["ticker"]]
+        out["ranker_pred_blow"] = [
+            (float(pmap[str(t)]["pred_blow"]) if str(t) in pmap else None)
+            for t in out["ticker"]]
+        out["ranker_eligible"] = [
+            (bool(pmap[str(t)]["eligible"]) if str(t) in pmap else None)
+            for t in out["ticker"]]
+        _ETF_RANKER_MAP = {}
+        for t in order:
+            pr = pmap[t]
+            if bool(pr["eligible"]):
+                _ETF_RANKER_MAP[t] = (0, -float(pr["pred_ret"]))
+            else:
+                _ETF_RANKER_MAP[t] = (1, float(pr["pred_blow"]))
+        _ETF_RANKER_RUN = {
+            "version": _rk.VERSION, "recording_only": True,
+            "ranker_status": "active",
+            "decision_date": run_date(),
+            "training": res["training"],
+            "p_max": float(res["p_max"]),
+            "alpha_return": float(res["alpha"]),
+            "lambda_blowup": float(res["lambda"]),
+            "n_candidates": int(len(preds)),
+            "n_eligible": int(preds["eligible"].sum()),
+            "predictions": {str(pr["ticker"]): {
+                "pred_rel_ret": float(pr["pred_ret"]),
+                "pred_blowup_prob": float(pr["pred_blow"]),
+                "cap_eligible": bool(pr["eligible"])}
+                for _, pr in preds.iterrows()},
+            "order": order}
+        log(f"etf ranker: ACTIVE — trained on "
+            f"{res['training']['n_dates']} dates / "
+            f"{res['training']['n_rows']} rows (latest matured "
+            f"{res['training']['latest_matured_date']}); "
+            f"p_max={res['p_max']:.4f}; "
+            f"{int(preds['eligible'].sum())}/{len(preds)} candidates "
+            f"cap-eligible")
+        return out
+    except Exception as _e:
+        # clear BOTH globals on any failure: a half-built ordering
+        # map must never leak into honorable mentions when the walk
+        # itself fell back to score order
+        _ETF_RANKER_MAP = {}
+        _ETF_RANKER_RUN = {"version": "etf-ranker-v1-2026-12-06",
+                           "recording_only": True,
+                           "ranker_status": "fallback",
+                           "reason": f"ranker prepare failed: {_e}"}
+        log(f"etf ranker: prepare FAILED ({_e}) — score order stands")
+        return None
+
+
+def _etf_ranker_manifest_block(rows):
+    """The daily manifest's recording-only etf_ranker block, built
+    from this run's ranker record joined with the published frame
+    rows. When the ranker did not run in this process (a rerender),
+    the block says so — the retention/prospective-block precedent."""
+    base = {"version": "etf-ranker-v1-2026-12-06",
+            "recording_only": True}
+    rec = _ETF_RANKER_RUN
+    if not rec:
+        return {**base, "ranker_status": "not_run",
+                "reason": "ranker did not run in this process"}
+    if rec.get("ranker_status") != "active":
+        out = {**base, "ranker_status": "fallback",
+               "reason": rec.get("reason")}
+        if rec.get("training"):
+            out["training"] = rec["training"]
+        return out
+    preds = rec.get("predictions") or {}
+    selected = []
+    for row in (rows or []):
+        if (str(row.get("kind", "")) == "etf"
+                and str(row.get("outcome", "")) == "picked"):
+            t = str(row.get("ticker"))
+            p = preds.get(t) or {}
+            selected.append({"ticker": t,
+                             "pred_rel_ret": p.get("pred_rel_ret"),
+                             "pred_blowup_prob": p.get("pred_blowup_prob"),
+                             "cap_eligible": p.get("cap_eligible")})
+    top25 = []
+    for t in (rec.get("order") or [])[:25]:
+        p = preds.get(t) or {}
+        top25.append({"ticker": t,
+                      "pred_rel_ret": p.get("pred_rel_ret"),
+                      "pred_blowup_prob": p.get("pred_blowup_prob"),
+                      "cap_eligible": p.get("cap_eligible")})
+    # OLD-PRODUCTION SHADOW SLATE (2026-12-06, Dan's validation
+    # program): the fund picks and honorable mentions the pre-ranker
+    # score ordering chose from the same gate-passing set on the same
+    # inputs, computed by the production selection itself in
+    # pick_final and stashed in _ETF_RANKER_SHADOW. Labelled as the
+    # never-revised counterfactual; the monthly audits judge the
+    # ranker on paired new-vs-old comparisons from this record.
+    _sh = _ETF_RANKER_SHADOW
+    if _sh is not None:
+        def _sh_rec(t):
+            p = preds.get(t) or {}
+            return {"ticker": t,
+                    "pred_rel_ret": p.get("pred_rel_ret"),
+                    "pred_blowup_prob": p.get("pred_blowup_prob"),
+                    "cap_eligible": p.get("cap_eligible")}
+        shadow_block = {
+            "label": ("old-production score-order counterfactual "
+                      "(never revised)"),
+            "picks": [_sh_rec(t) for t in _sh.get("picks") or []],
+            "retention_seated": _sh.get("retention_seated"),
+            "honorable_mentions": _sh.get("honorable_mentions")}
+    else:
+        shadow_block = None
+    return {**base, "ranker_status": "active",
+            "decision_date": rec.get("decision_date"),
+            "training": rec.get("training"),
+            "p_max": rec.get("p_max"),
+            "alpha_return": rec.get("alpha_return"),
+            "lambda_blowup": rec.get("lambda_blowup"),
+            "n_candidates": rec.get("n_candidates"),
+            "n_eligible": rec.get("n_eligible"),
+            "selected": selected, "ranked_top25": top25,
+            "shadow_slate_old_production": shadow_block}
+
+
 def pick_final(adj, args, llm_path):
     """Final picks: n_stocks most-confident stocks + n_etfs most-confident ETFs.
 
@@ -8596,6 +9455,17 @@ def pick_final(adj, args, llm_path):
     _ETF_RETENTION = {}
     global _ETF_RETENTION_RUN
     _ETF_RETENTION_RUN = None
+    # reset per-run ETF ranker records (2026-12-06)
+    global _ETF_RANKER_RUN
+    _ETF_RANKER_RUN = None
+    global _ETF_RANKER_MAP
+    _ETF_RANKER_MAP = {}
+    global _ETF_RANKER_APPEND
+    _ETF_RANKER_APPEND = None
+    global _ETF_RANKER_SHADOW
+    _ETF_RANKER_SHADOW = None
+    global _ETF_OVERLAP_KEYED
+    _ETF_OVERLAP_KEYED = False
     # reset per-run stock eligibility-gate record (ticker -> reason)
     global _STOCK_GATED
     _STOCK_GATED = {}
@@ -8680,6 +9550,18 @@ def pick_final(adj, args, llm_path):
         if _dropped_names:
             log(f"ETF portfolio dedupe: {len(_dropped_names)} duplicate "
                 f"wrappers removed: {_dropped_names}")
+
+    # ETF RANKER (2026-12-06): stage this run's fund pool snapshot for
+    # the training panel (appended at the daily manifest write; the
+    # staging never raises), then fit the ranker on the panel and stamp
+    # its ordering on the fund frame. Any failure in the model path
+    # leaves the historical score ordering in force for this run
+    # (fail-safe; the manifest records the ranker status).
+    _stage_etf_ranker_append(erank)
+    _erank_plain = erank
+    _rk_stamped = _etf_ranker_prepare(erank)
+    if _rk_stamped is not None:
+        erank = _rk_stamped
 
     def pick_group(ranked, n, cap, label):
         # STABILITY GATE (2026-10-16, Dan's call after DELL): a pick slot
@@ -8993,8 +9875,28 @@ def pick_final(adj, args, llm_path):
                 f"without z components in the shadow ranking")
         else:
             est_ok = est_ok.sort_values("est_next_1y", ascending=False)
-        first = pick_top_with_sector_cap(est_ok, n=n, max_per_sector=cap,
-                                         min_score=args.min_score, veto_dep=veto)
+        # ETF RANKER (2026-12-06): when the ranker is active for this
+        # run (its ordering stamped on the ranked frame by pick_final),
+        # the fund walk consumes a ranker-ordered copy of the eligible
+        # set, and the cap tiebreak + overlap eviction key on ranker
+        # order — the tested construction. Retention below still
+        # receives the score-ordered est_ok, exactly as today. Stocks
+        # never carry the stamp, so this is inert for them.
+        _est_walk = est_ok
+        _rk_key = None
+        if (label == "ETFs" and len(est_ok)
+                and "ranker_order" in est_ok.columns
+                and bool(est_ok["ranker_order"].notna().any())):
+            _est_walk = est_ok.sort_values(
+                ["ranker_order", "ticker"], ascending=[True, True],
+                na_position="last").copy()
+
+            def _rk_key(r):
+                _p = _safe(r.get("ranker_order"))
+                return -float(_p) if _p is not None else float("-inf")
+        first = pick_top_with_sector_cap(_est_walk, n=n, max_per_sector=cap,
+                                         min_score=args.min_score, veto_dep=veto,
+                                         tiebreak_key=_rk_key)
         first = first.copy()
         first["pick_pass"] = 1
         # second pass: fill empty slots with the next-best floor-passers.
@@ -9007,21 +9909,27 @@ def pick_final(adj, args, llm_path):
             taken_counts = (Counter(_cap_key_of(r)
                                     for _, r in first.iterrows())
                             if len(first) else Counter())
-            rest = est_ok[~est_ok["ticker"].isin(taken)].copy()
+            rest = _est_walk[~_est_walk["ticker"].isin(taken)].copy()
             rest["_capkey"] = rest.apply(_cap_key_of, axis=1)
             rest = rest[rest["_capkey"].map(lambda s: taken_counts.get(s, 0) < cap).astype(bool)]
             if not rest.empty:
                 rest["_newcat"] = (~rest["_capkey"].isin(set(taken_counts))).astype(int)
-                _fillkey = "est_next_1y"
-                rest = rest.sort_values(["_newcat", _fillkey],
-                                        ascending=[False, False],
-                                        na_position="last")
+                if _rk_key is not None and "ranker_order" in rest.columns:
+                    rest = rest.sort_values(["_newcat", "ranker_order"],
+                                            ascending=[False, True],
+                                            na_position="last")
+                else:
+                    _fillkey = "est_next_1y"
+                    rest = rest.sort_values(["_newcat", _fillkey],
+                                            ascending=[False, False],
+                                            na_position="last")
                 rest = rest.drop(columns=["_newcat", "_capkey"])
             fill = pick_top_with_sector_cap(rest, n=n - len(first),
                                             max_per_sector=cap,
                                             min_score=args.min_score,
                                             veto_dep=veto,
-                                            initial_counts=taken_counts)
+                                            initial_counts=taken_counts,
+                                            tiebreak_key=_rk_key)
             if len(fill):
                 fill = fill.copy()
                 fill["pick_pass"] = 2
@@ -9084,14 +9992,14 @@ def pick_final(adj, args, llm_path):
         if label == "ETFs" and len(first):
             # redundancy is not diversification: enforce the overlap cap on
             # the selected portfolio (post-selection repair, not pre-filter)
-            first = repair_etf_overlap(first, est_ok,
+            first = repair_etf_overlap(first, _est_walk,
                                        max_overlap=args.max_etf_overlap,
                                        cap=cap, min_score=args.min_score,
-                                       veto_dep=veto)
+                                       veto_dep=veto, order_key=_rk_key)
             # tier-2 (one-strike) picks were slot-capped under the
             # tiered gate; the cap was removed 2026-11-06 late, so this
             # call is now a no-op kept for the eviction bookkeeping path
-            first = enforce_etf_tier2_cap(first, est_ok, cap=cap,
+            first = enforce_etf_tier2_cap(first, _est_walk, cap=cap,
                                           min_score=args.min_score,
                                           veto_dep=veto)
         if label == "ETFs" and llm_path and _EV_MODE == "live" \
@@ -9164,6 +10072,70 @@ def pick_final(adj, args, llm_path):
             log("selection/divergence check (%s): skipped (%s)" % (label, e))
         return first
 
+    # OLD-PRODUCTION SHADOW SLATE (2026-12-06, Dan's validation
+    # program): when the ranker is active, also compute — with the
+    # production selection itself, on the unstamped frame — the fund
+    # picks and honorable mentions the pre-ranker score ordering
+    # would have chosen from the same gate-passing set on the same
+    # inputs, and stash them for the manifest's etf_ranker block as
+    # the never-revised counterfactual the monthly audits judge the
+    # ranker against (paired new-vs-old on identical pools/dates).
+    # Recording only: every selection global the shadow run touches
+    # is snapshotted and restored, and ledger appends are suppressed
+    # for its duration, so the real selection below is exactly the
+    # run that would have happened without it. Never raises.
+    if _rk_stamped is not None:
+        log("etf ranker shadow: computing the old-production "
+            "counterfactual slate (recording only) — the duplicate "
+            "fund walk in the log section that follows is the shadow")
+        try:
+            _sh_names = ("_STABILITY_GATED", "_RISK_GATED",
+                         "_ETF_GATED", "_ETF_TIER2",
+                         "_ETF_TIER2_CAPPED", "_LAST_OVERLAP_DROPS",
+                         "_ETF_RETENTION", "_ETF_RETENTION_RUN",
+                         "_ETF_OVERLAP_KEYED", "_ETF_RANKER_MAP",
+                         "_ETF_RANKER_RUN")
+            _sh_saved = {}
+            for _k in _sh_names:
+                _v = globals().get(_k)
+                _sh_saved[_k] = (dict(_v) if isinstance(_v, dict)
+                                 else _v)
+            _sh_append = globals().get("ledger_append")
+            globals()["ledger_append"] = lambda *a, **k: None
+            # the shadow must see the pre-ranker world: no ranker
+            # ordering map, no active-ranker flag for reason wording
+            globals()["_ETF_RANKER_MAP"] = {}
+            globals()["_ETF_RANKER_RUN"] = None
+            try:
+                _sh_etfs = pick_group(_erank_plain, args.n_etfs,
+                                      args.max_per_etf_category,
+                                      "ETFs")
+                _sh_retained = sorted(
+                    str(t) for t in (_ETF_RETENTION or {}).keys())
+                _sh_hm = honorable_mentions(adj, _sh_etfs, args)
+            finally:
+                globals()["ledger_append"] = _sh_append
+                for _k, _v in _sh_saved.items():
+                    globals()[_k] = _v
+            _ETF_RANKER_SHADOW = {
+                "picks": ([str(t) for t in _sh_etfs["ticker"]]
+                          if _sh_etfs is not None and len(_sh_etfs)
+                          else []),
+                "retention_seated": _sh_retained,
+                "honorable_mentions": [
+                    {"ticker": str(h.get("ticker")),
+                     "reason": str(h.get("reason", ""))}
+                    for h in (_sh_hm or [])
+                    if str(h.get("kind", "")) == "etf"]}
+            _sh_hm_tickers = [h["ticker"] for h in
+                              _ETF_RANKER_SHADOW["honorable_mentions"]]
+            log(f"etf ranker shadow (old production): picks "
+                f"{_ETF_RANKER_SHADOW['picks']}; fund HMs "
+                f"{_sh_hm_tickers}")
+        except Exception as _sh_e:
+            _ETF_RANKER_SHADOW = None
+            log(f"etf ranker shadow: FAILED ({_sh_e}) — recording "
+                f"only, run unaffected")
     final_stocks = pick_group(srank, args.n_stocks, args.max_per_sector, "stocks")
     # for ETFs the 'sector' column holds the fund category; the cap is a hard
     # max of 2 per category (a third tech ETF is redundant, not diversifying)
@@ -9173,6 +10145,16 @@ def pick_final(adj, args, llm_path):
         final_stocks = final_stocks.sort_values("est_next_1y", ascending=False)
     if not final_etfs.empty:
         final_etfs = final_etfs.sort_values("est_next_1y", ascending=False)
+    # ETF RANKER (2026-12-06): record the published fund picks on the
+    # staged panel snapshot (the append itself fires at the daily
+    # manifest write; recording only, never raises).
+    if _ETF_RANKER_APPEND is not None:
+        try:
+            _ETF_RANKER_APPEND["picks"] = (
+                [str(t) for t in final_etfs["ticker"]]
+                if final_etfs is not None and len(final_etfs) else [])
+        except Exception:
+            pass
     return final_stocks, final_etfs
 
 
@@ -9829,7 +10811,29 @@ _EV_RANKED = {}  # ticker -> (rank, n_eligible); expected-return ranking of elig
 _SHADOW_OFFENSE_PICKS = []  # tickers the offense (price-run) ordering would have picked this run; recorded in the manifest for the audit (2026-11-16)
 _ETF_RETENTION = {}  # ticker -> {entered_date, slates_held}; fund picks seated by the R1 retention rule this run (2026-11-22)
 _ETF_RETENTION_RUN = None  # run-level retention summary for the manifest (daily flow only, 2026-11-22)
+_ETF_RANKER_RUN = None  # ETF RANKER (2026-12-06, etf_ranker.py): this run's ranker record; the daily manifest's etf_ranker block is built from it
+_ETF_RANKER_MAP = {}  # ticker -> (tier, key); ranker ordering for honorable mentions, set when the ranker is active
+_ETF_RANKER_APPEND = None  # staged live panel snapshot {date, rows, picks} for the manifest write hook (daily flow only)
+_ETF_RANKER_SHADOW = None  # old-production shadow slate {picks, retention_seated, honorable_mentions} for the manifest (Dan's validation program, 2026-12-06)
+_ETF_OVERLAP_KEYED = False  # True when the overlap repair last ran on the ranker ordering (reason wording only)
 _FRAME_SNAPSHOT = None  # {frame_path, manifest_path, candidates} set by write_frame_snapshot_* (auditability, 2026-10-30)
+
+
+def _run_close_price(ticker):
+    """The run's own last close for a ticker, read from the price
+    store (price_store is the download chokepoint: every name the
+    run priced has its series on disk). Read-only, no fetch,
+    fail-soft -- None when the store holds no series for the name.
+    Recording only: entry prices for ledger events on names the
+    pick-price fetch never covered (the rejected control group)."""
+    try:
+        import price_store as _ps
+        s = _ps._load(str(ticker))
+        if s is None or not len(s):
+            return None
+        return float(s.iloc[-1])
+    except Exception:
+        return None
 
 
 def fetch_pick_prices(tickers, cache=None):
@@ -9893,8 +10897,8 @@ def fetch_pick_prices(tickers, cache=None):
     missing = [t for t in tickers if t not in prices]
     status = "COMPLETE" if not missing else "INCOMPLETE_DATA"
     log(f"data_completeness: {status} ({len(prices)}/{len(tickers)} pick prices)"
-        + (f" — missing: {missing}; ledger entries lack pick_price; "
-           "backfill before thesis_check" if missing else ""))
+        + (f" — missing: {missing}; ledger entries lack pick_price"
+           if missing else ""))
     completeness = {"status": status, "got": len(prices),
                     "total": len(tickers), "missing": missing}
     if cache is not None and status == "COMPLETE":
@@ -9902,53 +10906,6 @@ def fetch_pick_prices(tickers, cache=None):
         # poison later reruns — they should retry Yahoo fresh.
         cache.put(lkey, {"prices": prices, "completeness": completeness})
     return prices, completeness
-
-
-def backfill_ledger_prices(cache=None):
-    """Fill pick_price=None on today's picked events (completeness recovery).
-
-    The cron's thesis step can call this when a run was marked INCOMPLETE_DATA.
-    Returns the number of entries fixed.
-    """
-    import json as _json
-    today = run_date()
-    try:
-        lines = open(THESIS_LEDGER).read().splitlines()
-    except FileNotFoundError:
-        return 0
-    need = []
-    for line in lines:
-        try:
-            d = _json.loads(line)
-        except Exception:
-            continue
-        if (d.get("date") == today and d.get("event") == "picked"
-                and d.get("pick_price") is None and d.get("ticker")):
-            need.append(d["ticker"])
-    need = list(dict.fromkeys(need))
-    if not need:
-        return 0
-    prices, _ = fetch_pick_prices(need, cache)
-    fixed, out = 0, []
-    for line in lines:
-        try:
-            d = _json.loads(line)
-        except Exception:
-            # torn line (crash mid-append) — keep it verbatim, don't crash
-            out.append(line.rstrip("\n"))
-            continue
-        if (d.get("date") == today and d.get("event") == "picked"
-                and d.get("pick_price") is None and d.get("ticker") in prices):
-            d["pick_price"] = prices[d["ticker"]]
-            fixed += 1
-        out.append(_json.dumps(d, default=str))
-    # atomic rewrite: a crash mid-write must never truncate the ledger
-    tmp = THESIS_LEDGER + ".tmp"
-    with open(tmp, "w") as f:
-        f.write("\n".join(out) + "\n")
-    os.replace(tmp, THESIS_LEDGER)
-    log(f"ledger: backfilled {fixed} pick prices")
-    return fixed
 
 
 def record_picks_ledger(final, ranked, args, cache=None):
@@ -9961,7 +10918,7 @@ def record_picks_ledger(final, ranked, args, cache=None):
     prices, _LAST_DATA_COMPLETENESS = fetch_pick_prices(tickers, cache)
     if _LAST_DATA_COMPLETENESS["missing"]:
         log(f"ledger: recording {len(_LAST_DATA_COMPLETENESS['missing'])} picks "
-            f"without prices; backfill before thesis_check")
+            f"without prices")
     already = _ledger_seen_today(THESIS_LEDGER, "picked")
     _sup_before = _ledger_seen_today(THESIS_LEDGER, "superseded")
     # Pick evidence context (audit instrumentation only — never
@@ -10124,6 +11081,7 @@ def record_picks_ledger(final, ranked, args, cache=None):
     rseen = _ledger_seen_today(REJECTED_LEDGER, "rejected")
     veto = getattr(args, "veto_dep", 0.7) or 0.7
     recorded = 0
+    _rej_unpriced = 0
     for _, r in ranked.iterrows():
         t = r["ticker"]
         # NO per-call cap on the control group (cap removed 2026-11-12):
@@ -10208,9 +11166,21 @@ def record_picks_ledger(final, ranked, args, cache=None):
         for _fk in ("dividend_up", "buyback", "big_acquisition"):
             _fv = _rfacts.get(_fk) if isinstance(_rfacts, dict) else None
             _rstamp[_fk] = int(bool(_fv)) if _fv is not None else None
+        # W-3 PRICE (wiring audit, 2026-12-05): the prices dict
+        # was fetched for final-slate tickers only and this loop
+        # skips exactly those, so every rejected event recorded
+        # price: null (4,998 of 4,998). Fall back to the run's own
+        # last close from the price store -- data the run already
+        # has, no new fetch. Still null when the store holds no
+        # series for the name; the count is logged after the loop.
+        _rej_price = prices.get(t)
+        if _rej_price is None:
+            _rej_price = _run_close_price(t)
+            if _rej_price is None:
+                _rej_unpriced += 1
         ledger_append(REJECTED_LEDGER, {
             "event": "rejected", "ticker": t, "kind": r.get("kind", ""),
-            "name": r.get("name", ""), "price": prices.get(t),
+            "name": r.get("name", ""), "price": _rej_price,
             "reason": reason, "est_next_1y": round(p["est"], 4),
             "dep": d, "cont": c, "conf": f_,
             **extra,
@@ -10219,6 +11189,9 @@ def record_picks_ledger(final, ranked, args, cache=None):
         recorded += 1
     log(f"ledger: recorded {npick} new picks ({len(final)} final), "
         f"{recorded} rejected (control group)")
+    if _rej_unpriced:
+        log(f"ledger: {_rej_unpriced} rejected event(s) recorded "
+            f"without a price (no series in the run's price store)")
     # LEDGER RECONCILIATION (logging package, 2026-11-13): one line
     # comparing the frame's outcome counts against today's ledgers,
     # so a silent recording gap (the 2026-11-12 cap bug class) shows

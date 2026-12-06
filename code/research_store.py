@@ -80,13 +80,41 @@ _ASSESSMENT_FIELDS = ("event_dependence", "continuation", "confidence",
                       # retraction on file (see check_fact_flips).
                       # Recording only — nothing scores, gates, or ranks
                       # from it.
-                      "fact_retractions")
+                      "fact_retractions",
+                      # DEAL DETAIL CODING (2026-12-05, parked-program
+                      # instrumentation): "deal_details" carries the
+                      # structured record of the deal behind a coded
+                      # big_acquisition fact — status, announcement /
+                      # completion / termination dates, acquirer and
+                      # target, consideration type, and the financing
+                      # fields (method, amount, evidence, confidence)
+                      # exactly as the coder established them from the
+                      # evidence — so the announced-vs-completed and
+                      # financing distinctions the 2026-12-04 follow-up
+                      # study found uncodable become testable on future
+                      # assessments. Optional: present only when
+                      # big_acquisition is coded. Recording only —
+                      # nothing scores, gates, or ranks from it.
+                      "deal_details",
+                      # NEAR-LINE SELL GOVERNANCE (shipped in the rating
+                      # formula 2026-12-04; whitelisted 2026-12-05 when
+                      # the deal-status prep found it missing): the
+                      # coder's verified_event value (one of
+                      # liquidation_or_bankruptcy_filing,
+                      # going_concern_disclosure, exposed_fraud,
+                      # regulator_seizure) is what lets a continuation
+                      # in [0.30, 0.40) rate SELL. Before this entry the
+                      # field was silently dropped on write, so the
+                      # governance leg could never fire from a coded
+                      # assessment. screener.py validates the value.
+                      "verified_event")
 _COMPARE_FIELDS = ("event_dependence", "continuation", "confidence",
                    "risks", "rationale", "assessed_date",
                    "news_checked_through", "earnings_note",
                    "exclude", "exclude_reason",
                    "facts", "facts_evidence",
-                   "news_sweep", "coder", "mech_prefill", "fact_retractions")
+                   "news_sweep", "coder", "mech_prefill", "fact_retractions",
+                   "deal_details", "verified_event")
 
 
 def _today_str():
@@ -430,6 +458,26 @@ def put_assessment(store, ticker, assessment, by, enforce_fact_guard=True):
                 merged["news_sweep"] = new["news_sweep"]
                 entry["assessment"] = merged
                 return "kept-tie-stamped"
+        # VERIFIED-EVENT TIE MERGE (2026-12-05, wiring audit W-1): the
+        # same defect class as the sweep stamp. verified_event is an
+        # additive governance recording (a documented thesis-breaking
+        # event), not a score: when a same-date put is otherwise
+        # identical on every compare field except verified_event (and
+        # "coder"), merge the event into the stored record instead of
+        # discarding it with the tie. Without this, a watchlist coding
+        # that adds a verified event to a name the daily flow assessed
+        # the same day is silently lost and the near-line SELL rule
+        # cannot fire. A same-date put that changes any score still
+        # loses the tie exactly as before.
+        if new.get("verified_event") and new["verified_event"] != old.get("verified_event"):
+            event_only = all(
+                old.get(k) == new.get(k)
+                for k in _COMPARE_FIELDS if k not in ("verified_event", "coder"))
+            if event_only:
+                merged = dict(old)
+                merged["verified_event"] = new["verified_event"]
+                entry["assessment"] = merged
+                return "kept-tie-stamped"
         return "kept-tie"
     return "kept-newer"
 
@@ -555,18 +603,6 @@ def get_theme(store, category):
     if not category:
         return None
     return (store.get("themes") or {}).get(str(category))
-
-
-def is_theme_fresh(entry, today_str):
-    """Fresh iff coded_date is within the last 7 days (inclusive) —
-    the same freshness rule assessments use."""
-    try:
-        d0 = datetime.strptime(str((entry or {}).get("coded_date")
-                                   or ""), "%Y-%m-%d").date()
-        d1 = datetime.strptime(str(today_str), "%Y-%m-%d").date()
-        return 0 <= (d1 - d0).days <= 7
-    except (ValueError, TypeError):
-        return False
 
 
 def _world_written_date(data):

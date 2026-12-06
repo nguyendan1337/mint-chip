@@ -315,10 +315,17 @@ large net outflows or redemptions from this fund on the same basis. A flow
 fact is 1 ONLY with a named supporting headline in facts_evidence; no
 evidence, no fact.
 
-EVENT FACTS (RECORDING ONLY — these carry NO weight in expected value,
-gates, or ratings; they are recorded so the live record can judge them):
-in the same "facts" object also code these seven, each 1 ONLY with a named
-supporting headline or filing in facts_evidence (no evidence, no fact):
+EVENT FACTS: in the same "facts" object also code these seven, each
+1 ONLY with a named supporting headline or filing in facts_evidence
+(no evidence, no fact). Five of them (fee_cut, fee_hike,
+manager_change, index_change, holdings_shock) are RECORDING ONLY --
+they carry no weight in expected value, gates, or ratings and are
+recorded so the live record can judge them. Two are LIVE decision
+inputs since 2026-12-04: closure_notice bars the fund from the
+daily picks and drives the watchlist lifecycle rating (a coded
+closure makes the fund terminating: it cannot rate BUY and defaults
+to HOLD while the payout comes), and closure_notice together with
+sponsor_trouble rates the fund SELL. The seven:
 fee_cut = the fund's expense ratio was reduced at any point in the trailing
 12 months (fund announcement, updated prospectus, or fee reporting);
 fee_hike = the expense ratio was raised in the trailing 12 months;
@@ -504,9 +511,12 @@ FACT_KEYS = ("guidance_raised", "guidance_cut", "beat_streak", "miss_recent",
 # too rare to record (0-4 carriers per 240); the flow pair feeds the
 # watchlist ratings cap (big_inflows caps a fund at HOLD).
 ETF_FACT_KEYS = ("big_inflows", "big_outflows",
-                 # Event facts (2026-11-11, Dan approved): RECORDING ONLY —
-                 # no EV, gate, or rating weight anywhere. Coded daily so
-                 # the live record can judge them (Feb 2027 audit, R-I).
+                 # Event facts (2026-11-11, Dan approved): five are
+                 # RECORDING ONLY (no EV, gate, or rating weight);
+                 # closure_notice and sponsor_trouble are LIVE since
+                 # 2026-12-04 (pick bar + fund lifecycle rating).
+                 # Coded daily so the live record can judge them
+                 # (Feb 2027 audit, R-I).
                  "fee_cut", "fee_hike", "manager_change", "index_change",
                  "closure_notice", "sponsor_trouble", "holdings_shock")
 
