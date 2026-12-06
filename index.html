@@ -70,6 +70,9 @@ h2 { font-size: 15px; font-weight: 600; letter-spacing: 0.14em;
 .sec { font-size: 16px; color:#a8b3a8; }
 .lbl { font-size: 16px; margin-bottom: 4px; color: #93a093; }
 .exp { font-size: 13px; margin-top: 5px; color: #a8b3a8; }
+.scorestat { font-size: 13px; margin-top: 5px; color: #a8b3a8; }
+.id .frank { display:inline-block; width:22px; color: var(--gold); font-weight: 600; flex: 0 0 auto; }
+.framing { font-size: 15px; color: #a8b3a8; line-height: 1.55; margin: 0 0 12px; }
 .lbl.r1y { color: var(--green); font-weight: 600; }
 .lbl.est { color: var(--gold); font-weight: 700; }
 .lbl.neg { color: var(--red) !important; }
@@ -243,7 +246,7 @@ a.navbtn:hover { background:
 <body>
 <h1>Mint <span class="chip">(Chip)</span></h1>
 <div class="tagline">Straight from the Mint.</div>
-<div class="subhead">Top picks vs VGT (stocks) / VOO (ETFs), 2026-12-06 2:18pm PT</div>
+<div class="subhead">Top picks vs VGT (stocks) / VOO (ETFs), 2026-12-06 2:36pm PT</div>
 <div class="navwrap"><a class="navbtn" href="watchlist.html">Dan&apos;s watchlist &rarr;</a></div>
 <h2>Top 10 stocks (most confident)</h2>
 <div class="sortctl" data-pl="pl0"><span>Sort by:</span> <button class="sbtn" data-k="r1y">1-year return</button><button class="sbtn on" data-k="ev">Expected return</button></div>
@@ -376,126 +379,127 @@ a.navbtn:hover { background:
 </div>
 </div>
 <h2>Top 10 ETFs (most confident)</h2>
+<p class="framing">These funds are ranked by expected return over the next year, shown on each row as the Expected Return Index. The ETF Score is a quality grade: a fund needs 50 or more to be eligible, but the score does not set the order.</p>
 <div class="sortctl" data-pl="pl1"><span>Sort by:</span> <button class="sbtn" data-k="r1y">1-year return</button><button class="sbtn on" data-k="exp">Expected return</button><button class="sbtn" data-k="ev">ETF score</button></div>
 
 <div class="row head nocf">
   <div># / Ticker / Name</div><div>Sector / Category</div>
-  <div>1-year return</div><div>ETF score</div>
+  <div>1-year return</div><div>Expected Return Index</div>
   <div>Stability</div>
 </div>
 <div class="picklist" id="pl1">
 
 <div class="row k-etf nocf has-blurb" data-ev="54.26984126984127" data-r1y="0.35518751496697276" data-exp="0.013362414448900073">
-  <div class="id"><span class="rank">1</span>
+  <div class="id"><span class="frank">1</span>
     <span class="tick">IBBQ</span>
     <span class="nm">Invesco Nasdaq Biotechnology ETF</span><span class="chev" title="Tap to expand">▸</span></div>
   <div class="sec">Health</div>
   <div class="cell" data-cap="1-year return"><div class="lbl r1y">+35.5%</div><div class="track"><div class="bar pos" style="width:23.7%"></div></div></div>
-  <div class="cell" data-cap="ETF score"><div class="lbl est">54.3</div><div class="track"><div class="bar est" style="width:27.1%"></div></div><div class="exp">Expected +1.3% vs group average</div></div>
+  <div class="cell" data-cap="Expected Return Index"><div class="lbl est">101.3</div><div class="scorestat">ETF Score 54.3</div></div>
   <div class="stab" data-cap="Stability">A</div>
   <div class="blurb"><div class="mc-what">IBBQ owns Nasdaq-listed biotechnology and drug companies, from large profitable names to smaller research-stage firms.</div><div class="mc-why">Biotech has had a strong year on a record pace of new drug approvals and big companies buying smaller ones to replace expiring patents, and the system&#x27;s fund ranker expects this basket to do best among today&#x27;s funds over the next year. A basket spreads the all-or-nothing risk of single drug trials across the whole sector. The risk is that trial failures and pricing politics can still hit the whole group at once.</div></div>
 </div>
 
 <div class="row k-etf nocf has-blurb" data-ev="81.11111111111111" data-r1y="0.12363574764980045" data-exp="0.0006276365538356994">
-  <div class="id"><span class="rank">2</span>
+  <div class="id"><span class="frank">2</span>
     <span class="tick">SPMD</span>
     <span class="nm">State Street SPDR Portfolio S&amp;P 400 Mi</span><span class="chev" title="Tap to expand">▸</span></div>
   <div class="sec">Mid-Cap Blend</div>
   <div class="cell" data-cap="1-year return"><div class="lbl r1y">+12.4%</div><div class="track"><div class="bar pos" style="width:8.2%"></div></div></div>
-  <div class="cell" data-cap="ETF score"><div class="lbl est">81.1</div><div class="track"><div class="bar est" style="width:40.6%"></div></div><div class="exp">Expected +0.1% vs group average</div></div>
+  <div class="cell" data-cap="Expected Return Index"><div class="lbl est">100.1</div><div class="scorestat">ETF Score 81.1</div></div>
   <div class="stab" data-cap="Stability">A</div>
   <div class="blurb"><div class="mc-what">SPMD tracks the S&amp;P MidCap 400, a portfolio of 400 mid-sized American companies chosen with a profitability screen.</div><div class="mc-why">The index insists its members actually earn money, which quietly filters out the weakest mid-sized firms that drag on rival funds. As investors look beyond the biggest names for steadier ground, profitable mid-sized companies are a natural landing spot. The risk is the same as any mid-cap holding: in a real recession these firms feel it sooner than the giants.</div></div>
 </div>
 
 <div class="row k-etf nocf has-blurb" data-ev="80.47619047619048" data-r1y="0.13247784645436345" data-exp="-0.0020729844490206617">
-  <div class="id"><span class="rank">3</span>
+  <div class="id"><span class="frank">3</span>
     <span class="tick">VB</span>
     <span class="nm">Vanguard Morningstar Small-Cap ETF</span><span class="chev" title="Tap to expand">▸</span></div>
   <div class="sec">Small Blend</div>
   <div class="cell" data-cap="1-year return"><div class="lbl r1y">+13.2%</div><div class="track"><div class="bar pos" style="width:8.8%"></div></div></div>
-  <div class="cell" data-cap="ETF score"><div class="lbl est">80.5</div><div class="track"><div class="bar est" style="width:40.2%"></div></div><div class="exp">Expected -0.2% vs group average</div></div>
+  <div class="cell" data-cap="Expected Return Index"><div class="lbl est">99.8</div><div class="scorestat">ETF Score 80.5</div></div>
   <div class="stab" data-cap="Stability">A</div>
   <div class="blurb"><div class="mc-what">VB holds roughly 1,400 small American companies, spread widely so no single small firm matters much to the fund.</div><div class="mc-why">Small companies have been left behind for years while giants soared, and money rotating out of expensive tech has started to find them again, with small caps attracting buyers in early December. A wide basket is the safer way to join that rotation, since individual small firms fail more often. The risk is that small companies are the most sensitive to high interest rates and a slowing economy.</div></div>
 </div>
 
 <div class="row k-etf nocf has-blurb" data-ev="69.68253968253968" data-r1y="0.16735291831029708" data-exp="-0.003802738883306278">
-  <div class="id"><span class="rank">4</span>
+  <div class="id"><span class="frank">4</span>
     <span class="tick">USRT</span>
     <span class="nm">iShares Core U.S. REIT ETF</span><span class="chev" title="Tap to expand">▸</span></div>
   <div class="sec">Real Estate</div>
   <div class="cell" data-cap="1-year return"><div class="lbl r1y">+16.7%</div><div class="track"><div class="bar pos" style="width:11.2%"></div></div></div>
-  <div class="cell" data-cap="ETF score"><div class="lbl est">69.7</div><div class="track"><div class="bar est" style="width:34.8%"></div></div><div class="exp">Expected -0.4% vs group average</div></div>
+  <div class="cell" data-cap="Expected Return Index"><div class="lbl est">99.6</div><div class="scorestat">ETF Score 69.7</div></div>
   <div class="stab" data-cap="Stability">A</div>
   <div class="blurb"><div class="mc-what">USRT owns a diversified portfolio of American property companies: apartment owners, warehouses, shopping centers and data centers that pay rent to the fund.</div><div class="mc-why">Most property companies raised their profit forecasts this year as rents held up, and landlords of warehouses and apartments have steady tenants even in a soft economy. Rent checks arrive every month, which suits a cautious market. The risk is interest rates: property values and REIT shares fall when borrowing stays expensive, and rates are the week&#x27;s big question.</div></div>
 </div>
 
 <div class="row k-etf nocf has-blurb" data-ev="75.71428571428571" data-r1y="0.17146409780423766" data-exp="-0.004433124805444996">
-  <div class="id"><span class="rank">5</span>
+  <div class="id"><span class="frank">5</span>
     <span class="tick">VBR</span>
     <span class="nm">Vanguard Morningstar Small-Cap Value E</span><span class="chev" title="Tap to expand">▸</span></div>
   <div class="sec">Small Value</div>
   <div class="cell" data-cap="1-year return"><div class="lbl r1y">+17.1%</div><div class="track"><div class="bar pos" style="width:11.4%"></div></div></div>
-  <div class="cell" data-cap="ETF score"><div class="lbl est">75.7</div><div class="track"><div class="bar est" style="width:37.9%"></div></div><div class="exp">Expected -0.4% vs group average</div></div>
+  <div class="cell" data-cap="Expected Return Index"><div class="lbl est">99.6</div><div class="scorestat">ETF Score 75.7</div></div>
   <div class="stab" data-cap="Stability">A</div>
   <div class="blurb"><div class="mc-what">VBR picks small American companies trading at low prices relative to their earnings and assets, about 820 of them.</div><div class="mc-why">The gap between cheap value stocks and expensive growth stocks is the widest it has been since 2000, and that gap has been closing in value&#x27;s favor as tech wobbles. Small value combines both halves of that rotation in one basket. The risk is that smaller borrowers struggle most while borrowing costs stay near 5%, so a hard economic landing would hit this fund early.</div></div>
 </div>
 
 <div class="row k-etf nocf has-blurb" data-ev="70.23809523809523" data-r1y="0.22454471775827556" data-exp="-0.010486782525240589">
-  <div class="id"><span class="rank">6</span>
+  <div class="id"><span class="frank">6</span>
     <span class="tick">XLV</span>
     <span class="nm">State Street Health Care Select Sector</span><span class="chev" title="Tap to expand">▸</span></div>
   <div class="sec">Health</div>
   <div class="cell" data-cap="1-year return"><div class="lbl r1y">+22.5%</div><div class="track"><div class="bar pos" style="width:15.0%"></div></div></div>
-  <div class="cell" data-cap="ETF score"><div class="lbl est">70.2</div><div class="track"><div class="bar est" style="width:35.1%"></div></div><div class="exp">Expected -1.0% vs group average</div></div>
+  <div class="cell" data-cap="Expected Return Index"><div class="lbl est">99.0</div><div class="scorestat">ETF Score 70.2</div></div>
   <div class="stab" data-cap="Stability">A</div>
   <div class="blurb"><div class="mc-what">XLV holds America&#x27;s large drugmakers, insurers, hospital companies and medical device makers in one sector basket.</div><div class="mc-why">An aging population needs more medicine and care every year regardless of the economy, and health care led the market in early December as investors hid from the AI sell-off. Its biggest drugmakers keep launching treatments people cannot skip. The risk is politics: drug pricing and insurance rules can change with a single law, and money actually left this fund over the past month.</div></div>
 </div>
 
 <div class="row k-etf nocf has-blurb" data-ev="83.88888888888889" data-r1y="0.13195426669949573" data-exp="-0.013054650786121837">
-  <div class="id"><span class="rank">7</span>
+  <div class="id"><span class="frank">7</span>
     <span class="tick">VO</span>
     <span class="nm">Vanguard Morningstar Mid-Cap ETF</span><span class="chev" title="Tap to expand">▸</span></div>
   <div class="sec">Mid-Cap Blend</div>
   <div class="cell" data-cap="1-year return"><div class="lbl r1y">+13.2%</div><div class="track"><div class="bar pos" style="width:8.8%"></div></div></div>
-  <div class="cell" data-cap="ETF score"><div class="lbl est">83.9</div><div class="track"><div class="bar est" style="width:41.9%"></div></div><div class="exp">Expected -1.3% vs group average</div></div>
+  <div class="cell" data-cap="Expected Return Index"><div class="lbl est">98.7</div><div class="scorestat">ETF Score 83.9</div></div>
   <div class="stab" data-cap="Stability">A</div>
   <div class="blurb"><div class="mc-what">VO tracks mid-sized American companies, the established but not yet giant businesses between small caps and the S&amp;P 500.</div><div class="mc-why">Mid-sized companies tend to be past their fragile early years but still growing faster than the biggest firms, and they have less exposure to the handful of tech giants driving the market&#x27;s swings. Money has been broadening out beyond the largest stocks as investors look for value after three rough months. The risk is that mid-sized firms borrow more than giants, so high interest rates bite them harder.</div></div>
 </div>
 
 <div class="row k-etf nocf has-blurb" data-ev="72.38095238095238" data-r1y="0.2130250303109149" data-exp="-0.013340807047223147">
-  <div class="id"><span class="rank">8</span>
+  <div class="id"><span class="frank">8</span>
     <span class="tick">XLP</span>
     <span class="nm">State Street Consumer Staples Select S</span><span class="chev" title="Tap to expand">▸</span></div>
   <div class="sec">Consumer Defensive</div>
   <div class="cell" data-cap="1-year return"><div class="lbl r1y">+21.3%</div><div class="track"><div class="bar pos" style="width:14.2%"></div></div></div>
-  <div class="cell" data-cap="ETF score"><div class="lbl est">72.4</div><div class="track"><div class="bar est" style="width:36.2%"></div></div><div class="exp">Expected -1.3% vs group average</div></div>
+  <div class="cell" data-cap="Expected Return Index"><div class="lbl est">98.7</div><div class="scorestat">ETF Score 72.4</div></div>
   <div class="stab" data-cap="Stability">A</div>
   <div class="blurb"><div class="mc-what">XLP owns the big makers and sellers of everyday essentials: food, drinks, soap, toothpaste and household goods.</div><div class="mc-why">People buy toothpaste and groceries in good times and bad, which is why staples stocks gained more than 14% since October while tech fell. In a nervous market, that steadiness is exactly what investors are paying for. The risk is that the defensive rush has already made these shares expensive, so the easy gains may be behind it.</div></div>
 </div>
 
 <div class="row k-etf nocf has-blurb" data-ev="82.6984126984127" data-r1y="0.0798582299566728" data-exp="-0.014778281081626932">
-  <div class="id"><span class="rank">9</span>
+  <div class="id"><span class="frank">9</span>
     <span class="tick">VTI</span>
     <span class="nm">Vanguard Morningstar Total Stock Marke</span><span class="chev" title="Tap to expand">▸</span></div>
   <div class="sec">Large Blend</div>
   <div class="cell" data-cap="1-year return"><div class="lbl r1y">+8.0%</div><div class="track"><div class="bar pos" style="width:5.3%"></div></div></div>
-  <div class="cell" data-cap="ETF score"><div class="lbl est">82.7</div><div class="track"><div class="bar est" style="width:41.3%"></div></div><div class="exp">Expected -1.5% vs group average</div></div>
+  <div class="cell" data-cap="Expected Return Index"><div class="lbl est">98.5</div><div class="scorestat">ETF Score 82.7</div></div>
   <div class="stab" data-cap="Stability">A</div>
   <div class="blurb"><div class="mc-what">VTI owns a slice of essentially every listed American company, about 3,500 stocks from the largest giants to small firms.</div><div class="mc-why">Owning the whole market means never betting on which corner wins next, and buyers kept doing exactly that through the autumn slide, putting about $63 billion into VTI this year. That steady buying is why it screens near the top for calm. The risk is the market itself: its biggest holdings are the same tech giants now falling, so a deeper slide pulls VTI down with everything else.</div></div>
 </div>
 
 <div class="row k-etf nocf has-blurb" data-ev="88.09523809523809" data-r1y="0.2071892477071715" data-exp="-0.019692993162314012">
-  <div class="id"><span class="rank">10</span>
+  <div class="id"><span class="frank">10</span>
     <span class="tick">VTV</span>
     <span class="nm">Vanguard Morningstar Value ETF</span><span class="chev" title="Tap to expand">▸</span></div>
   <div class="sec">Large Value</div>
   <div class="cell" data-cap="1-year return"><div class="lbl r1y">+20.7%</div><div class="track"><div class="bar pos" style="width:13.8%"></div></div></div>
-  <div class="cell" data-cap="ETF score"><div class="lbl est">88.1</div><div class="track"><div class="bar est" style="width:44.0%"></div></div><div class="exp">Expected -2.0% vs group average</div></div>
+  <div class="cell" data-cap="Expected Return Index"><div class="lbl est">98.0</div><div class="scorestat">ETF Score 88.1</div></div>
   <div class="stab" data-cap="Stability">A</div>
   <div class="blurb"><div class="mc-what">VTV holds a broad basket of large American companies trading at lower prices than the market, with heavy weights in banks, drugmakers and energy.</div><div class="mc-why">With expensive tech stocks sliding, investors have been rotating toward cheaper, profitable companies that pay their way today rather than promising growth tomorrow, and VTV is the plainest way to own that shift. It is up about 21% over the past year while the broad market stumbled. The risk is a return of enthusiasm for growth stocks, which would leave value shares behind again.</div></div>
 </div>
 </div>
-<div class="note"><p><b>Expected return, for funds.</b> Each fund’s expected figure compares it with the average fund in its group over the next year. A plus figure means it is expected to do that much better than the average, not a promise of that gain.</p></div>
+<div class="note"><p><b>Expected Return Index.</b> The headline figure for each fund is an index, and 100 is the average fund in its group. Above 100, a fund is expected to do better than that average over the next year by about that many points; below 100, worse. It compares the funds with each other, and it is not a predicted gain or loss.</p></div>
 
 
 <h2>Market today</h2>
@@ -635,116 +639,116 @@ a.navbtn:hover { background:
 <div class="hm-more"><button class="sbtn hm-toggle" id="hm-toggle" data-pl="pl2" data-n="10">Show all 10 ↓</button></div>
 <h3 class="hm-sub">Funds</h3>
 <div class="sortctl" data-pl="pl3"><span>Sort by:</span> <button class="sbtn" data-k="r1y">1-year return</button><button class="sbtn on" data-k="exp">Expected return</button><button class="sbtn" data-k="ev">ETF score</button></div>
-<div class="row head nocf"><div># / Ticker / Name</div><div>Sector / Category</div><div>1-year return</div><div>ETF score</div><div>Stability</div></div>
+<div class="row head nocf"><div># / Ticker / Name</div><div>Sector / Category</div><div>1-year return</div><div>Expected Return Index</div><div>Stability</div></div>
 <div class="picklist" id="pl3">
 
 <div class="row hm k-etf nocf has-blurb" data-ev="20.87025792206796" data-r1y="0.7218534107299392" data-exp="0.2214225593539841">
-  <div class="id"><span class="rank">1</span>
+  <div class="id"><span class="frank">1</span>
     <span class="tick">IHAK</span>
     <span class="kchip etf">ETF</span>
     <span class="nm">iShares Cybersecurity and Tech ETF</span><span class="chev" title="Tap to expand">▸</span></div>
   <div class="sec">Technology</div>
   <div class="cell" data-cap="1-year return"><div class="lbl r1y">+72.2%</div><div class="track"><div class="bar pos" style="width:48.1%"></div></div></div>
-  <div class="cell" data-cap="ETF score"><div class="lbl est">20.9</div><div class="track"><div class="bar est" style="width:10.4%"></div></div><div class="exp">Expected +22.1% vs group average</div></div>
+  <div class="cell" data-cap="Expected Return Index"><div class="lbl est">122.1</div><div class="scorestat">ETF Score 20.9</div></div>
   <div class="stab" data-cap="Stability">B</div>
 <div class="blurb"><div class="mc-what">IHAK holds companies that sell cybersecurity software, hardware and services around the world.</div><div class="mc-why">Every company now has to defend itself online, and the government&#x27;s own warnings about AI-powered attacks keep security budgets growing even when other spending is cut. That makes security one of tech&#x27;s most dependable corners. The risk is that these shares still trade like growth stocks and fell with the rest of tech in the December sell-off.</div><div class="mc-notpicked"><b>Why not picked:</b> Barred by 2 risk flags (up +40% in six months; a past slide of 18%). A fund with two or more flags is not picked.</div></div></div>
 
 <div class="row hm k-etf nocf has-blurb" data-ev="65.01587301587301" data-r1y="0.3748685002766001" data-exp="0.01433740676284986">
-  <div class="id"><span class="rank">2</span>
+  <div class="id"><span class="frank">2</span>
     <span class="tick">FENY</span>
     <span class="kchip etf">ETF</span>
     <span class="nm">Fidelity MSCI Energy Index ETF</span><span class="chev" title="Tap to expand">▸</span></div>
   <div class="sec">Equity Energy</div>
   <div class="cell" data-cap="1-year return"><div class="lbl r1y">+37.5%</div><div class="track"><div class="bar pos" style="width:25.0%"></div></div></div>
-  <div class="cell" data-cap="ETF score"><div class="lbl est">65.0</div><div class="track"><div class="bar est" style="width:32.5%"></div></div><div class="exp">Expected +1.4% vs group average</div></div>
+  <div class="cell" data-cap="Expected Return Index"><div class="lbl est">101.4</div><div class="scorestat">ETF Score 65.0</div></div>
   <div class="stab" data-cap="Stability">A</div>
 <div class="blurb"><div class="mc-what">FENY owns American energy companies, led by Exxon and Chevron, across oil production, refining and pipelines.</div><div class="mc-why">Energy companies remain some of the most profitable and cash-generous in the market, and the war in the Middle East keeps a floor under oil that few expected to last this long. The fund is a direct way to own that cash generation cheaply. The risk is the forecasters&#x27; consensus of too much oil in 2027, which has already pulled crude down about 20% from its November level.</div><div class="mc-notpicked"><b>Why not picked:</b> Barred by 2 risk flags (its outlook leans heavily on a single event; a past slide of 15%). A fund with two or more flags is not picked.</div></div></div>
 
 <div class="row hm k-etf nocf has-blurb" data-ev="63.80952380952381" data-r1y="0.373393240806311" data-exp="0.00994659415554024">
-  <div class="id"><span class="rank">3</span>
+  <div class="id"><span class="frank">3</span>
     <span class="tick">VDE</span>
     <span class="kchip etf">ETF</span>
     <span class="nm">Vanguard Energy Index Fund ETF Shares</span><span class="chev" title="Tap to expand">▸</span></div>
   <div class="sec">Equity Energy</div>
   <div class="cell" data-cap="1-year return"><div class="lbl r1y">+37.3%</div><div class="track"><div class="bar pos" style="width:24.9%"></div></div></div>
-  <div class="cell" data-cap="ETF score"><div class="lbl est">63.8</div><div class="track"><div class="bar est" style="width:31.9%"></div></div><div class="exp">Expected +1.0% vs group average</div></div>
+  <div class="cell" data-cap="Expected Return Index"><div class="lbl est">101.0</div><div class="scorestat">ETF Score 63.8</div></div>
   <div class="stab" data-cap="Stability">A</div>
 <div class="blurb"><div class="mc-what">VDE owns American energy companies of all sizes, from Exxon down to smaller drillers and refiners.</div><div class="mc-why">Energy shares pay strong dividends and generate cash even after crude&#x27;s fall, and the sector remains the market&#x27;s hedge if the Middle East war disrupts supply again. Vanguard&#x27;s version spreads the bet across the whole industry. The risk is the expected oil surplus in 2027, which drove record money out of energy funds in November.</div><div class="mc-notpicked"><b>Why not picked:</b> Barred by 2 risk flags (its outlook leans heavily on a single event; a past slide of 15%). A fund with two or more flags is not picked.</div></div></div>
 
 <div class="row hm k-etf nocf has-blurb" data-ev="55.3968253968254" data-r1y="0.11861945137464325" data-exp="0.0075310286380780985">
-  <div class="id"><span class="rank">4</span>
+  <div class="id"><span class="frank">4</span>
     <span class="tick">WELD</span>
     <span class="kchip etf">ETF</span>
     <span class="nm">Tema U.S. Manufacturing &amp; Reshoring ET</span><span class="chev" title="Tap to expand">▸</span></div>
   <div class="sec">Mid-Cap Blend</div>
   <div class="cell" data-cap="1-year return"><div class="lbl r1y">+11.9%</div><div class="track"><div class="bar pos" style="width:7.9%"></div></div></div>
-  <div class="cell" data-cap="ETF score"><div class="lbl est">55.4</div><div class="track"><div class="bar est" style="width:27.7%"></div></div><div class="exp">Expected +0.8% vs group average</div></div>
+  <div class="cell" data-cap="Expected Return Index"><div class="lbl est">100.8</div><div class="scorestat">ETF Score 55.4</div></div>
   <div class="stab" data-cap="Stability">B</div>
 <div class="blurb"><div class="mc-what">WELD picks American companies tied to bringing manufacturing back to the United States, from factory builders to industrial suppliers.</div><div class="mc-why">Tariffs and the long push to rebuild American industry keep steering orders and factory spending toward the companies this fund owns, a policy direction both parties support. That is a real multi-year story. The risk is the record so far: the fund is down about 23% since June and money keeps leaving, so the story has yet to turn into returns.</div><div class="mc-notpicked"><b>Why not picked:</b> Barred by 2 risk flags (a past slide of 29%; deep slides happen often). A fund with two or more flags is not picked.</div></div></div>
 
 <div class="row hm k-etf nocf has-blurb" data-ev="60.682539682539684" data-r1y="0.29087294693339505" data-exp="0.004480041415005033">
-  <div class="id"><span class="rank">5</span>
+  <div class="id"><span class="frank">5</span>
     <span class="tick">PBPH</span>
     <span class="kchip etf">ETF</span>
     <span class="nm">Portfolio Building Block World Pharma </span><span class="chev" title="Tap to expand">▸</span></div>
   <div class="sec">Health</div>
   <div class="cell" data-cap="1-year return"><div class="lbl r1y">+29.1%</div><div class="track"><div class="bar pos" style="width:19.4%"></div></div></div>
-  <div class="cell" data-cap="ETF score"><div class="lbl est">60.7</div><div class="track"><div class="bar est" style="width:30.3%"></div></div><div class="exp">Expected +0.4% vs group average</div></div>
+  <div class="cell" data-cap="Expected Return Index"><div class="lbl est">100.4</div><div class="scorestat">ETF Score 60.7</div></div>
   <div class="stab" data-cap="Stability">A</div>
 <div class="blurb"><div class="mc-what">PBPH is a portfolio of pharmaceutical and biotechnology companies from developed markets around the world.</div><div class="mc-why">Drugmakers are seeing a record pace of approvals, and big firms keep buying smaller ones for new products, as Sanofi&#x27;s roughly $41 billion deal for Insmed showed in November. Health care has also been a shelter in the current sell-off. The risk is that it is a small, newer fund, and drug pricing politics apply in every country it owns.</div><div class="mc-notpicked"><b>Why not picked:</b> The list already holds 2 picks in its group (Health), which is the limit.</div></div></div>
 
 <div class="row hm k-etf nocf hm-extra has-blurb" data-ev="61.15873015873016" data-r1y="0.21887090449415902" data-exp="0.0020844735720794787">
-  <div class="id"><span class="rank">6</span>
+  <div class="id"><span class="frank">6</span>
     <span class="tick">VFVA</span>
     <span class="kchip etf">ETF</span>
     <span class="nm">Vanguard U.S. Value Factor ETF Shares</span><span class="chev" title="Tap to expand">▸</span></div>
   <div class="sec">Mid-Cap Value</div>
   <div class="cell" data-cap="1-year return"><div class="lbl r1y">+21.9%</div><div class="track"><div class="bar pos" style="width:14.6%"></div></div></div>
-  <div class="cell" data-cap="ETF score"><div class="lbl est">61.2</div><div class="track"><div class="bar est" style="width:30.6%"></div></div><div class="exp">Expected +0.2% vs group average</div></div>
+  <div class="cell" data-cap="Expected Return Index"><div class="lbl est">100.2</div><div class="scorestat">ETF Score 61.2</div></div>
   <div class="stab" data-cap="Stability">A</div>
 <div class="blurb"><div class="mc-what">VFVA actively picks American stocks trading at low prices compared with their earnings and assets, across large, mid and small companies.</div><div class="mc-why">Its assets grew steadily through the year as value kept beating growth, and an active screen can avoid the weakest cheap stocks that simple indexes must hold. The value rotation still has room if tech keeps sliding. The risk is that active value picks can trail the plain index funds for long stretches.</div><div class="mc-notpicked"><b>Why not picked:</b> The list already holds 2 picks in its group (Mid-cap), which is the limit.</div></div></div>
 
 <div class="row hm k-etf nocf hm-extra has-blurb" data-ev="44.920634920634924" data-r1y="0.2909032015197808" data-exp="0.0012169083551182983">
-  <div class="id"><span class="rank">7</span>
+  <div class="id"><span class="frank">7</span>
     <span class="tick">XPH</span>
     <span class="kchip etf">ETF</span>
     <span class="nm">State Street SPDR S&amp;P Pharmaceuticals </span><span class="chev" title="Tap to expand">▸</span></div>
   <div class="sec">Health</div>
   <div class="cell" data-cap="1-year return"><div class="lbl r1y">+29.1%</div><div class="track"><div class="bar pos" style="width:19.4%"></div></div></div>
-  <div class="cell" data-cap="ETF score"><div class="lbl est">44.9</div><div class="track"><div class="bar est" style="width:22.5%"></div></div><div class="exp">Expected +0.1% vs group average</div></div>
+  <div class="cell" data-cap="Expected Return Index"><div class="lbl est">100.1</div><div class="scorestat">ETF Score 44.9</div></div>
   <div class="stab" data-cap="Stability">A</div>
 <div class="blurb"><div class="mc-what">XPH owns pharmaceutical companies in roughly equal weights, so mid-sized drugmakers count about as much as the giants.</div><div class="mc-why">Large drugmakers face a wave of expiring patents and are buying smaller developers to refill their product lines, and equal weighting means this fund holds plenty of the likely targets. Drug demand does not depend on the economy, which helped the group gain about 24% over the past year. The risk is drug pricing politics and the trial failures that are a normal part of this industry.</div><div class="mc-notpicked"><b>Why not picked:</b> The list already holds 2 picks in its group (Health), which is the limit.</div></div></div>
 
 <div class="row hm k-etf nocf hm-extra has-blurb" data-ev="68.4920634920635" data-r1y="0.21036170853486058" data-exp="-0.0012135755385710427">
-  <div class="id"><span class="rank">8</span>
+  <div class="id"><span class="frank">8</span>
     <span class="tick">XLB</span>
     <span class="kchip etf">ETF</span>
     <span class="nm">State Street Materials Select Sector S</span><span class="chev" title="Tap to expand">▸</span></div>
   <div class="sec">Natural Resources</div>
   <div class="cell" data-cap="1-year return"><div class="lbl r1y">+21.0%</div><div class="track"><div class="bar pos" style="width:14.0%"></div></div></div>
-  <div class="cell" data-cap="ETF score"><div class="lbl est">68.5</div><div class="track"><div class="bar est" style="width:34.2%"></div></div><div class="exp">Expected -0.1% vs group average</div></div>
+  <div class="cell" data-cap="Expected Return Index"><div class="lbl est">99.9</div><div class="scorestat">ETF Score 68.5</div></div>
   <div class="stab" data-cap="Stability">A</div>
 <div class="blurb"><div class="mc-what">XLB holds America&#x27;s big chemical, mining, packaging and building-materials companies.</div><div class="mc-why">Materials companies sell the basic ingredients everything else is built from, and several have been raising prices and cutting costs while their shares stayed cheaper than the rest of the market. The group held up better than tech through the recent slide. The risk is that a slowing economy cuts demand for chemicals and metals quickly, and this sector feels a downturn early.</div><div class="mc-notpicked"><b>Why not picked:</b> Passed the checks, but the pick slots went to funds ranked ahead of it on expected return and blowup risk.</div></div></div>
 
 <div class="row hm k-etf nocf hm-extra has-blurb" data-ev="59.126984126984134" data-r1y="0.4029653012352383" data-exp="-0.002469878734787977">
-  <div class="id"><span class="rank">9</span>
+  <div class="id"><span class="frank">9</span>
     <span class="tick">VLUE</span>
     <span class="kchip etf">ETF</span>
     <span class="nm">iShares MSCI USA Value Factor ETF</span><span class="chev" title="Tap to expand">▸</span></div>
   <div class="sec">Large Value</div>
   <div class="cell" data-cap="1-year return"><div class="lbl r1y">+40.3%</div><div class="track"><div class="bar pos" style="width:26.9%"></div></div></div>
-  <div class="cell" data-cap="ETF score"><div class="lbl est">59.1</div><div class="track"><div class="bar est" style="width:29.6%"></div></div><div class="exp">Expected -0.2% vs group average</div></div>
+  <div class="cell" data-cap="Expected Return Index"><div class="lbl est">99.8</div><div class="scorestat">ETF Score 59.1</div></div>
   <div class="stab" data-cap="Stability">A</div>
 <div class="blurb"><div class="mc-what">VLUE selects large and mid-sized American stocks that look cheap compared with their earnings, assets and cash flow.</div><div class="mc-why">Cheap stocks have been beating expensive ones by the widest margin since 2000, and this fund is a focused way to stay with that shift while owning financially solid companies. The risk is that money has been leaving this particular fund even as value wins, and a growth rebound would strand it.</div><div class="mc-notpicked"><b>Why not picked:</b> The list already holds 2 picks in its group (Large-cap), which is the limit.</div></div></div>
 
 <div class="row hm k-etf nocf hm-extra has-blurb" data-ev="45.63492063492064" data-r1y="0.22008660648328715" data-exp="-0.004281856044986984">
-  <div class="id"><span class="rank">10</span>
+  <div class="id"><span class="frank">10</span>
     <span class="tick">GRPM</span>
     <span class="kchip etf">ETF</span>
     <span class="nm">Invesco S&amp;P MidCap 400 GARP ETF</span><span class="chev" title="Tap to expand">▸</span></div>
   <div class="sec">Small Blend</div>
   <div class="cell" data-cap="1-year return"><div class="lbl r1y">+22.0%</div><div class="track"><div class="bar pos" style="width:14.7%"></div></div></div>
-  <div class="cell" data-cap="ETF score"><div class="lbl est">45.6</div><div class="track"><div class="bar est" style="width:22.8%"></div></div><div class="exp">Expected -0.4% vs group average</div></div>
+  <div class="cell" data-cap="Expected Return Index"><div class="lbl est">99.6</div><div class="scorestat">ETF Score 45.6</div></div>
   <div class="stab" data-cap="Stability">A</div>
 <div class="blurb"><div class="mc-what">GRPM uses rules to buy about 60 mid-sized companies from the S&amp;P MidCap 400 that combine growth with reasonable prices and solid finances.</div><div class="mc-why">The growth-at-a-reasonable-price approach avoids both sleepy value traps and the most expensive momentum names, which suits a market now punishing expensive shares. Mid-sized growers with clean balance sheets are a sensible middle ground. The risk is that any rules-based screen can own yesterday&#x27;s winners, and mid-caps still fall hard in a recession.</div><div class="mc-notpicked"><b>Why not picked:</b> The list already holds 2 picks in its group (Small-cap), which is the limit.</div></div></div>
 </div>
