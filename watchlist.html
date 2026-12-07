@@ -69,6 +69,21 @@ h2 { font-size: 15px; font-weight: 600; letter-spacing: 0.14em;
 .id .nm { color:#a8b3a8; font-size: 16px; }
 .sec { font-size: 16px; color:#a8b3a8; }
 .lbl { font-size: 16px; margin-bottom: 4px; color: #93a093; }
+.exp { font-size: 13px; margin-top: 5px; color: #a8b3a8; }
+.scorestat { font-size: 13px; margin-top: 5px; color: #a8b3a8; }
+.id .frank { display:inline-block; width:22px; color: var(--gold); font-weight: 600; flex: 0 0 auto; }
+.framing { font-size: 15px; color: #a8b3a8; line-height: 1.55; margin: 0 0 12px; }
+/* Fund rows on a prediction bake (2026-12-06 realign,
+   extended by the card-layout ship): top-align the cells so
+   both figure columns share one label line and one bar line,
+   and the rank sits on the first line. The swapped fund row
+   now carries the same six cells as a stock row (the ETF
+   Score sits in the Confidence slot, Stability last), so it
+   takes the stock cards' six-track grid outright; on mobile
+   the media query below collapses it with every other row,
+   and its four stat cells pair exactly like a stock's. */
+.row.err { grid-template-columns: 290px 160px 1fr 1fr 80px 70px;
+  align-items: start; }
 .lbl.r1y { color: var(--green); font-weight: 600; }
 .lbl.est { color: var(--gold); font-weight: 700; }
 .lbl.neg { color: var(--red) !important; }
@@ -230,19 +245,26 @@ a.navbtn:hover { background:
      fund rows need their own line here or they keep the desktop
      five-track grid on phones (2026-12-04 fix). */
   .row.nocf { grid-template-columns: 1fr 1fr; }
+  .row.err { grid-template-columns: 1fr 1fr; }
   .row.head { display: none; }
   .id, .sec { grid-column: 1 / -1; }
   .cell::before, .cf::before, .stab::before {
     content: attr(data-cap); display: block;
     font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em;
     color: #93a093; margin-bottom: 3px; }
+  /* The Confidence caption is a label, not the value: it must
+     not inherit the value's 600 weight (2026-12-06, Dan's
+     directive). Every other caption's cell is weight 400
+     already, so this one line unboldens only the .cf labels
+     (Confidence on stock cards, ETF score on fund cards). */
+  .cf::before { font-weight: 400; }
   .cf, .stab { text-align: left; font-size: 16px; }
 }
 </style></head>
 <body>
 <h1>Mint <span class="chip">(Chip)</span> <span>Watchlist</span></h1>
 <div class="tagline">Straight from the Mint.</div>
-<div class="subhead">Watchlist: by rating, 2026-12-06 12:12pm PT</div>
+<div class="subhead">Watchlist: by rating, 2026-12-06 4:53pm PT</div>
 <div class="navwrap"><a class="navbtn" href="index.html">&larr; Mint picks</a></div>
 <h2>Stocks: by rating</h2>
 <div class="sortctl" data-pl="pl0"><span>Sort by:</span> <button class="sbtn" data-k="r1y">1-year return</button><button class="sbtn" data-k="ev">Expected return</button><button class="sbtn on" data-k="rate">Rating</button></div>
