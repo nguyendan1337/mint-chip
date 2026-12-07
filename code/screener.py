@@ -4982,6 +4982,20 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                     f'style="width:{w:.1f}%"></div></div>')
         return bar(val, gold=True)
 
+    def idx_bar(idx):
+        # EXPECTED RANKED RETURN BAR (2026-12-06, Dan's
+        # directive): the index fills its track at index / 400,
+        # so the average fund (100) sits exactly a quarter full,
+        # better funds fill more, worse funds less. Same gold
+        # bar component as the other headline figures.
+        try:
+            v = float(idx)
+        except Exception:
+            return ""
+        w = max(2, min(100, v / 4.0))
+        return (f'<div class="track"><div class="bar est" '
+                f'style="width:{w:.1f}%"></div></div>')
+
     def ev_fmt(val, is_etf):
         # ETF SCORE (2026-11-12): the fund figure prints as a plain
         # 0-100 number (no % sign, no leading +); stocks keep percent.
@@ -5077,7 +5091,7 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
         # rows carry the prediction as data-exp for the sort
         # script. Other bakes render exactly as today.
         _exp_btn = ('<button class="sbtn on" data-k="exp">'
-                    'Expected return</button>' if _fund_pred else '')
+                    'Expected ranked return</button>' if _fund_pred else '')
         if _fund_pred:
             # FRAMING LINE (2026-12-06, Dan approved the design):
             # one line under the fund picks title saying how this
@@ -5088,7 +5102,7 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
             rows_html += (
                 '<p class="framing">These funds are ranked by '
                 'expected return over the next year, shown on '
-                'each row as the Expected Return Index. The ETF '
+                'each row as the Expected Ranked Return. The ETF '
                 'Score is a quality grade: a fund needs 50 or '
                 'more to be eligible, but the score does not set '
                 'the order.</p>\n')
@@ -5098,7 +5112,7 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
             f'{_exp_btn}'
             f'<button class="sbtn{_ev_on}" data-k="ev">{ev_label}</button>'
             f'{_rate_btn}</div>\n')
-        _hdr_label = ("Expected Return Index" if _fund_pred
+        _hdr_label = ("Expected Ranked Return" if _fund_pred
                       else ev_label)
         rows_html += _header(_hdr_label, show_conf=(si == 0)) + f'<div class="picklist" id="pl{si}">\n'
         for i, (_, r) in enumerate(df.iterrows(), 1):
@@ -5152,10 +5166,10 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                     _pred = None
             _exp_attr = (f' data-exp="{_pred}"'
                          if _pred is not None else '')
-            _exp_line = (f'<div class="exp">Expected {pct(_pred)} '
-                         f'vs group average</div>'
+            _exp_line = (f'<div class="exp">Expected Ranked Return '
+                         f'{100.0 * (1.0 + _pred):.1f}</div>'
                          if _pred is not None else '')
-            # EXPECTED RETURN INDEX (2026-12-06, Dan's naming and
+            # EXPECTED RANKED RETURN (2026-12-06, Dan's naming and
             # design): on a prediction bake a fund row headlines
             # the index (100 x (1 + prediction); 100 is the
             # average fund in the group, so no minus sign ever
@@ -5172,9 +5186,10 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                 _rank_cls = "frank"
                 _ev_cell = (
                     '<div class="cell" '
-                    'data-cap="Expected Return Index">'
+                    'data-cap="Expected Ranked Return">'
                     f'<div class="{lbl(_idx, "est")}">'
                     f'{_idx:.1f}</div>'
+                    f'{idx_bar(_idx)}'
                     '<div class="scorestat">ETF Score '
                     f'{ev_fmt(est, True)}</div></div>')
             else:
@@ -5184,12 +5199,13 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                     f'<div class="{lbl(est, "est")}">'
                     f'{ev_fmt(est, _kk == "etf")}</div>'
                     f'{ev_bar(est, _kk == "etf")}{_exp_line}</div>')
+            _row_swap = " err" if _swap else ""
             _cf_cell = ("" if _kk == "etf" else
                         f'  <div class="cf" data-cap="Confidence">'
                         f'{conf_pct(r.get("llm_confidence"))}</div>\n')
             _nocf = " nocf" if _kk == "etf" else ""
             rows_html += f"""
-<div class="row k-{_kk}{_nocf}{_hasb}" data-ev="{_evf}" data-r1y="{_r1yf}"{_exp_attr}{_rate_attr}>
+<div class="row k-{_kk}{_nocf}{_row_swap}{_hasb}" data-ev="{_evf}" data-r1y="{_r1yf}"{_exp_attr}{_rate_attr}>
   <div class="id"><span class="{_rank_cls}">{i}</span>
     <span class="tick">{_html.escape(str(r['ticker']))}</span>
     <span class="nm">{_html.escape(str(r['name'])[:38])}{nonus}</span>{_wchip}{_chev}</div>
@@ -5202,14 +5218,14 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
 """
         rows_html += '</div>\n'  # close .picklist
         if _fund_pred:
-            # EXPECTED RETURN INDEX (2026-12-06, Dan's naming):
+            # EXPECTED RANKED RETURN (2026-12-06, Dan's naming):
             # one short note under the fund picks defining the
             # index the fund rows now headline. Prediction bakes
             # only; the mentions below get no note (this one
             # covers the page). Copy follows COPY_PHILOSOPHY.md.
             rows_html += (
-                '<div class="note"><p><b>Expected Return '
-                'Index.</b> The headline figure for each fund '
+                '<div class="note"><p><b>Expected Ranked '
+                'Return.</b> The headline figure for each fund '
                 'is an index, and 100 is the average fund in '
                 'its group. Above 100, a fund is expected to '
                 'do better than that average over the next '
@@ -5416,9 +5432,11 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
 "<p><b>Weigh the odds.</b> Each stock gets one honest number: its expected\n"
 "return, what we think it might gain over the next year, good signs weighed\n"
 "against warning signs. It is a judgment, not a promise; its job is\n"
-"comparison, so only the best odds make the cut. Funds get a grade\n"
-"instead, the ETF Score, based mostly on cost, and partly on how calmly\n"
-"and steadily the fund has behaved.</p>\n"
+"comparison, so only the best odds make the cut. Funds are ranked by\n"
+"their Expected Ranked Return, an index where 100 is the average fund\n"
+"in its group. Each fund also gets a grade, the ETF Score, based\n"
+"mostly on cost, and partly on how calmly and steadily the fund has\n"
+"behaved, and a fund needs a score of 50 or more to be eligible.</p>\n"
 "<p>Mint is built around a simple idea: find strength, question the story,\n"
 "weigh the odds, and only make room for what earns it.</p>\n"
 "<p class=\"fineprint\">Not financial advice. Past performance doesn&apos;t\n"
@@ -5480,10 +5498,10 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                     _hpred = None
             _hexp_attr = (f' data-exp="{_hpred}"'
                           if _hpred is not None else '')
-            _hexp_line = (f'<div class="exp">Expected {pct(_hpred)} '
-                          f'vs group average</div>'
+            _hexp_line = (f'<div class="exp">Expected Ranked Return '
+                          f'{100.0 * (1.0 + _hpred):.1f}</div>'
                           if _hpred is not None else '')
-            # EXPECTED RETURN INDEX (2026-12-06, Dan's naming and
+            # EXPECTED RANKED RETURN (2026-12-06, Dan's naming and
             # design): the same swap as the fund pick rows:
             # headline index, demoted score stat, no score bar,
             # static rank. Watchlist mentions never carry a
@@ -5495,9 +5513,10 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                 _hrank_cls = "frank"
                 _hev_cell = (
                     '<div class="cell" '
-                    'data-cap="Expected Return Index">'
+                    'data-cap="Expected Ranked Return">'
                     f'<div class="{lbl(_hidx, "est")}">'
                     f'{_hidx:.1f}</div>'
+                    f'{idx_bar(_hidx)}'
                     '<div class="scorestat">ETF Score '
                     f'{ev_fmt(h.get("est_next_1y"), True)}'
                     '</div></div>')
@@ -5509,8 +5528,9 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                     f'{ev_fmt(h.get("est_next_1y"), _hk == "etf")}</div>'
                     f'{ev_bar(h.get("est_next_1y"), _hk == "etf")}'
                     f'{_hexp_line}</div>')
+            _hrow_swap = " err" if _hswap else ""
             return f"""
-<div class="row hm k-{_hk}{_hnocf}{_extra}{_hhasb}" data-ev="{_hev}" data-r1y="{_hr1y}"{_hexp_attr}>
+<div class="row hm k-{_hk}{_hnocf}{_extra}{_hrow_swap}{_hhasb}" data-ev="{_hev}" data-r1y="{_hr1y}"{_hexp_attr}>
   <div class="id"><span class="{_hrank_cls}">{i}</span>
     <span class="tick">{_html.escape(str(h.get('ticker', '')))}</span>
     <span class="kchip {_hk}">{_hk.upper()}</span>
@@ -5545,12 +5565,12 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                 and h.get("ranker_pred_ret")
                 == h.get("ranker_pred_ret")
                 for h in rows))
-            _g_hdr = ("Expected Return Index" if _g_pred
+            _g_hdr = ("Expected Ranked Return" if _g_pred
                       else ev_word)
             _g_btns = (
                 '<button class="sbtn" data-k="r1y">1-year return</button>'
                 + ('<button class="sbtn on" data-k="exp">'
-                   'Expected return</button>'
+                   'Expected ranked return</button>'
                    f'<button class="sbtn" data-k="ev">{ev_word}</button>'
                    if _g_pred else
                    f'<button class="sbtn on" data-k="ev">{ev_word}'
@@ -5679,6 +5699,10 @@ h2 {{ font-size: 15px; font-weight: 600; letter-spacing: 0.14em;
 .scorestat {{ font-size: 13px; margin-top: 5px; color: #a8b3a8; }}
 .id .frank {{ display:inline-block; width:22px; color: var(--gold); font-weight: 600; flex: 0 0 auto; }}
 .framing {{ font-size: 15px; color: #a8b3a8; line-height: 1.55; margin: 0 0 12px; }}
+/* Fund rows on a prediction bake (2026-12-06 realign):
+   top-align the cells so both figure columns share one label
+   line and one bar line, and the rank sits on the first line. */
+.row.err {{ align-items: start; }}
 .lbl.r1y {{ color: var(--green); font-weight: 600; }}
 .lbl.est {{ color: var(--gold); font-weight: 700; }}
 .lbl.neg {{ color: var(--red) !important; }}
@@ -6671,7 +6695,7 @@ def _reader_reason(raw, kind=""):
         if m:
             return (f"It carries one risk flag, and the "
                     f"{m.group(1)} pick slots allowed for one-flag "
-                    f"funds were taken by higher-scoring funds.")
+                    f"funds were taken by higher-ranked funds.")
         m = re.match(r"overlaps (\S+) \((\d+)%\)", s)
         if m:
             if "higher-ranked" in s:
@@ -6679,7 +6703,7 @@ def _reader_reason(raw, kind=""):
                         f"({m.group(2)}% overlap), so the fund ranked "
                         f"ahead of it was kept.")
             return (f"It holds much the same stocks as {m.group(1)} "
-                    f"({m.group(2)}% overlap), so the higher-scoring "
+                    f"({m.group(2)}% overlap), so the higher-ranked "
                     f"fund was kept.")
         m = re.match(r"(.+) cap full$", s)
         if m:
