@@ -5044,11 +5044,15 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
         for _t in market_chat["honorable"]:
             _bmap[str(_t.get("ticker", "")).upper()] = (
                 "hm", str(_t.get("what", "")), str(_t.get("why", "")))
-    def _header(ev_label, show_conf=True):
+    def _header(ev_label, show_conf=True, conf_label="Confidence"):
         # FUND CONFIDENCE COLUMN (2026-12-03, Dan's directive):
         # fund confidence is pinned at 0.65, so the fund section
-        # drops the column; stock sections keep it.
-        _conf = "<div>Confidence</div>" if show_conf else ""
+        # drops the column; stock sections keep it. CARD LAYOUT
+        # (2026-12-06): on a prediction bake the fund section
+        # shows the column again, labeled "ETF score", because
+        # the swapped fund rows carry the score in the
+        # Confidence slot (see the swap branch below).
+        _conf = f"<div>{conf_label}</div>" if show_conf else ""
         _cls = "" if show_conf else " nocf"
         return f"""
 <div class="row head{_cls}">
@@ -5114,7 +5118,11 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
             f'{_rate_btn}</div>\n')
         _hdr_label = ("Expected Ranked Return" if _fund_pred
                       else ev_label)
-        rows_html += _header(_hdr_label, show_conf=(si == 0)) + f'<div class="picklist" id="pl{si}">\n'
+        rows_html += _header(
+            _hdr_label, show_conf=(si == 0 or _fund_pred),
+            conf_label=("ETF score" if _fund_pred
+                        else "Confidence")) + \
+            f'<div class="picklist" id="pl{si}">\n'
         for i, (_, r) in enumerate(df.iterrows(), 1):
             est = r.get("est_next_1y")
             ctry = str(r.get("country") or "")
@@ -5173,12 +5181,17 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
             # design): on a prediction bake a fund row headlines
             # the index (100 x (1 + prediction); 100 is the
             # average fund in the group, so no minus sign ever
-            # prints), the score is demoted to a labeled stat,
-            # the score bar is dropped, and the rank span takes
-            # the frank class so the sort script never renumbers
-            # it: the rank belongs to the fund, not to the
-            # display position. Every other row renders its cell
-            # exactly as before.
+            # prints), the score bar is dropped, and the rank span
+            # takes the frank class so the sort script never
+            # renumbers it: the rank belongs to the fund, not to
+            # the display position. CARD LAYOUT (2026-12-06):
+            # the score no longer rides inside this cell as a
+            # stat line; it renders in its own .cf cell in the
+            # Confidence slot (see _score_cell below), yellow
+            # and bold like a stock's confidence value, with
+            # Stability in the final slot, so the fund card
+            # mirrors the stock cards on desktop and mobile.
+            # Every other row renders its cell exactly as before.
             _swap = (_fund_pred and _kk == "etf"
                      and _pred is not None)
             if _swap:
@@ -5189,9 +5202,7 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                     'data-cap="Expected Ranked Return">'
                     f'<div class="{lbl(_idx, "est")}">'
                     f'{_idx:.1f}</div>'
-                    f'{idx_bar(_idx)}'
-                    '<div class="scorestat">ETF Score '
-                    f'{ev_fmt(est, True)}</div></div>')
+                    f'{idx_bar(_idx)}</div>')
             else:
                 _rank_cls = "rank"
                 _ev_cell = (
@@ -5203,6 +5214,13 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
             _cf_cell = ("" if _kk == "etf" else
                         f'  <div class="cf" data-cap="Confidence">'
                         f'{conf_pct(r.get("llm_confidence"))}</div>\n')
+            # CARD LAYOUT (2026-12-06): a swapped fund row's score
+            # gets the Confidence slot — a .cf cell of its own,
+            # yellow and bold like a stock's confidence value,
+            # captioned "ETF score" on mobile.
+            _score_cell = (
+                f'  <div class="cf" data-cap="ETF score">'
+                f'{ev_fmt(est, True)}</div>\n' if _swap else "")
             _nocf = " nocf" if _kk == "etf" else ""
             rows_html += f"""
 <div class="row k-{_kk}{_nocf}{_row_swap}{_hasb}" data-ev="{_evf}" data-r1y="{_r1yf}"{_exp_attr}{_rate_attr}>
@@ -5212,7 +5230,7 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
   <div class="sec">{_html.escape(str(disp_sector(r['sector'], r['ticker'], _kk))[:26])}</div>
   <div class="cell" data-cap="1-year return"><div class="{lbl(r['ret_1y'], 'r1y')}">{pct(r['ret_1y'])}</div>{bar(r['ret_1y'])}</div>
   {_ev_cell}
-{_cf_cell}  <div class="stab" data-cap="Stability">{_html.escape(str(r.get('stability', '?')))}</div>
+{_cf_cell}{_score_cell}  <div class="stab" data-cap="Stability">{_html.escape(str(r.get('stability', '?')))}</div>
   {_blurb_html}
 </div>
 """
@@ -5503,8 +5521,10 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                           if _hpred is not None else '')
             # EXPECTED RANKED RETURN (2026-12-06, Dan's naming and
             # design): the same swap as the fund pick rows:
-            # headline index, demoted score stat, no score bar,
-            # static rank. Watchlist mentions never carry a
+            # headline index, no score bar, static rank; the
+            # score sits in its own .cf cell in the Confidence
+            # slot (see _hscore_cell below), mirroring the stock
+            # cards. Watchlist mentions never carry a
             # prediction; the _is_wl guard keeps that absolute.
             _hswap = (_hk == "etf" and _hpred is not None
                       and not _is_wl)
@@ -5516,10 +5536,7 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                     'data-cap="Expected Ranked Return">'
                     f'<div class="{lbl(_hidx, "est")}">'
                     f'{_hidx:.1f}</div>'
-                    f'{idx_bar(_hidx)}'
-                    '<div class="scorestat">ETF Score '
-                    f'{ev_fmt(h.get("est_next_1y"), True)}'
-                    '</div></div>')
+                    f'{idx_bar(_hidx)}</div>')
             else:
                 _hrank_cls = "rank"
                 _hev_cell = (
@@ -5529,6 +5546,12 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                     f'{ev_bar(h.get("est_next_1y"), _hk == "etf")}'
                     f'{_hexp_line}</div>')
             _hrow_swap = " err" if _hswap else ""
+            # CARD LAYOUT (2026-12-06): the same Confidence-slot
+            # score cell as the fund pick rows.
+            _hscore_cell = (
+                f'  <div class="cf" data-cap="ETF score">'
+                f'{ev_fmt(h.get("est_next_1y"), True)}</div>\n'
+                if _hswap else "")
             return f"""
 <div class="row hm k-{_hk}{_hnocf}{_extra}{_hrow_swap}{_hhasb}" data-ev="{_hev}" data-r1y="{_hr1y}"{_hexp_attr}>
   <div class="id"><span class="{_hrank_cls}">{i}</span>
@@ -5538,7 +5561,7 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
   <div class="sec">{_html.escape(str(disp_sector(h.get('sector', ''), h.get('ticker', ''), _hk))[:26])}</div>
   <div class="cell" data-cap="1-year return"><div class="{lbl(h.get('ret_1y'), 'r1y')}">{pct(h.get('ret_1y'))}</div>{bar(h.get('ret_1y'))}</div>
   {_hev_cell}
-{_hcf_cell}  <div class="stab" data-cap="Stability">{_html.escape(str(h.get('stability', '?')))}</div>
+{_hcf_cell}{_hscore_cell}  <div class="stab" data-cap="Stability">{_html.escape(str(h.get('stability', '?')))}</div>
 {_hblurb_html}</div>"""
 
         def _hm_group(rows, title, plid, toggle_id, ev_word):
@@ -5547,8 +5570,6 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
             _body = "\n".join(_hm_row(i, h)
                               for i, h in enumerate(rows, 1))
             _g_etf = str(rows[0].get("kind", "")).strip().lower() == "etf"
-            _g_conf = "" if _g_etf else "<div>Confidence</div>"
-            _g_cls = " nocf" if _g_etf else ""
             _toggle = (
                 f'<div class="hm-more"><button class="sbtn hm-toggle" '
                 f'id="{toggle_id}" data-pl="{plid}" '
@@ -5567,6 +5588,14 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                 for h in rows))
             _g_hdr = ("Expected Ranked Return" if _g_pred
                       else ev_word)
+            # CARD LAYOUT (2026-12-06): a prediction-bake fund
+            # group's header mirrors the stock header — six
+            # cells on the stock grid, the Confidence slot
+            # labeled "ETF score". Other groups render exactly
+            # as before.
+            _g_conf = ("<div>ETF score</div>" if _g_pred else
+                       "" if _g_etf else "<div>Confidence</div>")
+            _g_cls = "" if (_g_pred or not _g_etf) else " nocf"
             _g_btns = (
                 '<button class="sbtn" data-k="r1y">1-year return</button>'
                 + ('<button class="sbtn on" data-k="exp">'
@@ -5699,10 +5728,17 @@ h2 {{ font-size: 15px; font-weight: 600; letter-spacing: 0.14em;
 .scorestat {{ font-size: 13px; margin-top: 5px; color: #a8b3a8; }}
 .id .frank {{ display:inline-block; width:22px; color: var(--gold); font-weight: 600; flex: 0 0 auto; }}
 .framing {{ font-size: 15px; color: #a8b3a8; line-height: 1.55; margin: 0 0 12px; }}
-/* Fund rows on a prediction bake (2026-12-06 realign):
-   top-align the cells so both figure columns share one label
-   line and one bar line, and the rank sits on the first line. */
-.row.err {{ align-items: start; }}
+/* Fund rows on a prediction bake (2026-12-06 realign,
+   extended by the card-layout ship): top-align the cells so
+   both figure columns share one label line and one bar line,
+   and the rank sits on the first line. The swapped fund row
+   now carries the same six cells as a stock row (the ETF
+   Score sits in the Confidence slot, Stability last), so it
+   takes the stock cards' six-track grid outright; on mobile
+   the media query below collapses it with every other row,
+   and its four stat cells pair exactly like a stock's. */
+.row.err {{ grid-template-columns: 290px 160px 1fr 1fr 80px 70px;
+  align-items: start; }}
 .lbl.r1y {{ color: var(--green); font-weight: 600; }}
 .lbl.est {{ color: var(--gold); font-weight: 700; }}
 .lbl.neg {{ color: var(--red) !important; }}
@@ -5864,12 +5900,19 @@ a.navbtn:hover {{ background:
      fund rows need their own line here or they keep the desktop
      five-track grid on phones (2026-12-04 fix). */
   .row.nocf {{ grid-template-columns: 1fr 1fr; }}
+  .row.err {{ grid-template-columns: 1fr 1fr; }}
   .row.head {{ display: none; }}
   .id, .sec {{ grid-column: 1 / -1; }}
   .cell::before, .cf::before, .stab::before {{
     content: attr(data-cap); display: block;
     font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em;
     color: #93a093; margin-bottom: 3px; }}
+  /* The Confidence caption is a label, not the value: it must
+     not inherit the value's 600 weight (2026-12-06, Dan's
+     directive). Every other caption's cell is weight 400
+     already, so this one line unboldens only the .cf labels
+     (Confidence on stock cards, ETF score on fund cards). */
+  .cf::before {{ font-weight: 400; }}
   .cf, .stab {{ text-align: left; font-size: 16px; }}
 }}
 </style></head>
