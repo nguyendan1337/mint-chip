@@ -9310,6 +9310,12 @@ def _apply_etf_retention(first, est_ok, n, cap, min_score, veto,
     slate is identical to today's and it is carried in the
     retained bookkeeping. With guarantee=None every path is the
     historical one verbatim.
+
+    LIVE-WALK REMOVAL (2026-12-08, Dan's directive): the live
+    fund walk no longer calls this function. It survives only
+    inside the old-production shadow walk, whose definition is
+    frozen for the Feb 2027 audit; pick_group gates the call on
+    _ETF_SHADOW_WALK.
     """
     global _ETF_RETENTION, _ETF_RETENTION_RUN
     _ETF_RETENTION = {}
@@ -9689,7 +9695,10 @@ def _etf_ranker_manifest_block(rows):
     base = {"version": "etf-ranker-v1-2026-12-06",
             "recording_only": True}
     rec = _ETF_RANKER_RUN
-    _gs_inactive = {"status": "inactive", "ticker": None,
+    # TOP-SEAT GUARANTEE REMOVED (2026-12-08, Dan's directive):
+    # the guarantee no longer exists in the live walk, so the
+    # non-active record states the removal, not "inactive".
+    _gs_inactive = {"status": "removed", "ticker": None,
                     "displaced_ticker": None, "pred_rel_ret": None}
     if not rec:
         return {**base, "ranker_status": "not_run",
@@ -9744,10 +9753,19 @@ def _etf_ranker_manifest_block(rows):
     else:
         shadow_block = None
     _g = _ETF_RANKER_GUARANTEE or {}
-    _gs_active = {"status": "active",
-                  "ticker": _g.get("ticker"),
-                  "displaced_ticker": _g.get("displaced_ticker"),
-                  "pred_rel_ret": _g.get("pred_rel_ret")}
+    if _g:
+        _gs_active = {"status": "active",
+                      "ticker": _g.get("ticker"),
+                      "displaced_ticker": _g.get("displaced_ticker"),
+                      "pred_rel_ret": _g.get("pred_rel_ret")}
+    else:
+        # nothing sets the guarantee since its 2026-12-08
+        # removal: an active ranker run records the removal,
+        # not an "active" seat that does not exist.
+        _gs_active = {"status": "removed",
+                      "ticker": None,
+                      "displaced_ticker": None,
+                      "pred_rel_ret": None}
     return {**base, "ranker_status": "active",
             "decision_date": rec.get("decision_date"),
             "training": rec.get("training"),
@@ -9793,11 +9811,22 @@ def pick_final(adj, args, llm_path):
     _ETF_TIER2 = {}
     global _ETF_TIER2_CAPPED
     _ETF_TIER2_CAPPED = {}
-    # reset per-run fund-retention records (R1 holdover, 2026-11-22)
+    # reset per-run fund-retention records (R1 holdover, 2026-11-22;
+    # REMOVED from the live walk 2026-12-08, Dan's directive — the
+    # run record now states the removal so the daily manifest's
+    # etf_selection.retention block carries it explicitly; the
+    # old-production shadow walk still runs the rule internally
+    # and its writes are snapshot/restored over this record)
     global _ETF_RETENTION
     _ETF_RETENTION = {}
     global _ETF_RETENTION_RUN
-    _ETF_RETENTION_RUN = None
+    _ETF_RETENTION_RUN = {
+        "engaged": False, "status": "removed",
+        "rule": "R1 score-band holdover",
+        "reason": ("retention removed 2026-12-08 (Dan's "
+                   "directive): the live fund slate is the fresh "
+                   "walk; prior picks are not re-seated"),
+        "retained": []}
     # reset per-run ETF ranker records (2026-12-06)
     global _ETF_RANKER_RUN
     _ETF_RANKER_RUN = None
@@ -10348,8 +10377,13 @@ def pick_final(adj, args, llm_path):
             first = enforce_etf_tier2_cap(first, _est_walk, cap=cap,
                                           min_score=args.min_score,
                                           veto_dep=veto)
+        # RETENTION + GUARANTEE GATE (2026-12-08, Dan's directive):
+        # the block below now runs ONLY for the old-production
+        # shadow walk (_ETF_SHADOW_WALK), whose slate definition
+        # is frozen for the Feb 2027 audit. The live walk removed
+        # both mechanisms: the fresh walk above is the live slate.
         if label == "ETFs" and llm_path and _EV_MODE == "live" \
-                and len(first):
+                and len(first) and _ETF_SHADOW_WALK:
             # FUND RETENTION (R1 score-band holdover, shipped
             # 2026-11-22 — see RETENTION_BAND and
             # _apply_etf_retention): the fresh walk above stands
@@ -10398,6 +10432,16 @@ def pick_final(adj, args, llm_path):
             except Exception as _ret_e:
                 log(f"etf retention: FAILED ({_ret_e}) — fresh "
                     f"walk stands")
+        elif label == "ETFs" and llm_path and _EV_MODE == "live" \
+                and len(first):
+            # LIVE WALK (2026-12-08): retention and the top-seat
+            # guarantee are removed — the fresh walk stands as
+            # the live fund slate; no prior pick is re-seated and
+            # no fund is pre-seated. The manifest records the
+            # removal (etf_selection.retention, seeded at the
+            # pick_final reset, and etf_ranker.guaranteed_seat).
+            log("etf retention: removed 2026-12-08 (Dan's "
+                "directive) — fresh walk is the live fund slate")
         # divergence self-check (informational, not a gate): how much does
         # final_score-ordered selection disagree with pure EV ordering?
         # Flags high-EV unpicked names (e.g. HPE) for the monthly audit.
@@ -10469,7 +10513,8 @@ def pick_final(adj, args, llm_path):
                          "_ETF_TIER2_CAPPED", "_LAST_OVERLAP_DROPS",
                          "_ETF_RETENTION", "_ETF_RETENTION_RUN",
                          "_ETF_OVERLAP_KEYED", "_ETF_RANKER_MAP",
-                         "_ETF_RANKER_RUN", "_ETF_RANKER_GUARANTEE")
+                         "_ETF_RANKER_RUN", "_ETF_RANKER_GUARANTEE",
+                         "_ETF_SHADOW_WALK")
             _sh_saved = {}
             for _k in _sh_names:
                 _v = globals().get(_k)
@@ -10481,6 +10526,11 @@ def pick_final(adj, args, llm_path):
             # ordering map, no active-ranker flag for reason wording
             globals()["_ETF_RANKER_MAP"] = {}
             globals()["_ETF_RANKER_RUN"] = None
+            # and the retention block inside pick_group must run
+            # for this walk only (the frozen shadow definition):
+            # the live walk removed retention + the guarantee on
+            # 2026-12-08 and skips the block on this flag
+            globals()["_ETF_SHADOW_WALK"] = True
             try:
                 _sh_etfs = pick_group(_erank_plain, args.n_etfs,
                                       args.max_per_etf_category,
@@ -11210,7 +11260,8 @@ _ETF_RANKER_RUN = None  # ETF RANKER (2026-12-06, etf_ranker.py): this run's ran
 _ETF_RANKER_MAP = {}  # ticker -> (tier, key); ranker ordering for honorable mentions, set when the ranker is active
 _ETF_RANKER_APPEND = None  # staged live panel snapshot {date, rows, picks} for the manifest write hook (daily flow only)
 _ETF_RANKER_SHADOW = None  # old-production shadow slate {picks, retention_seated, honorable_mentions} for the manifest (Dan's validation program, 2026-12-06)
-_ETF_RANKER_GUARANTEE = None  # TOP-SEAT GUARANTEE (2026-12-06, Dan's directive): {ticker, displaced_ticker, pred_rel_ret} set by the real fund walk for the manifest's guaranteed_seat record; the shadow walk never sets it
+_ETF_SHADOW_WALK = False  # True only while pick_final runs the old-production shadow walk; pick_group's retention block keys on it (the live walk removed retention + the guarantee 2026-12-08 and never enters the block)
+_ETF_RANKER_GUARANTEE = None  # TOP-SEAT GUARANTEE (2026-12-06, Dan's directive; REMOVED from the live walk 2026-12-08, Dan's directive): formerly {ticker, displaced_ticker, pred_rel_ret} set by the real fund walk for the manifest's guaranteed_seat record; nothing sets it now and the manifest block records status "removed"
 _ETF_OVERLAP_KEYED = False  # True when the overlap repair last ran on the ranker ordering (reason wording only)
 _FRAME_SNAPSHOT = None  # {frame_path, manifest_path, candidates} set by write_frame_snapshot_* (auditability, 2026-10-30)
 

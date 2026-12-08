@@ -875,9 +875,9 @@
      "Hotel sales and reinvestment needs, with four hotels held for sale at September 30, 2026",
      "Rising hotel labor and operating costs across the lodging sector"
     ],
-    "rationale": "Entity verified: APLE is Apple Hospitality REIT, a hotel REIT owning 216 upscale rooms-focused hotels. Material news in the last 7 days: none. The only items since 2026-11-23 were routine institutional holding filings and Form 4 share gifts by executives (a gift is not an open-market purchase or a sale), with no earnings, guidance, dividend, acquisition or management news. The last material items are just outside that window: on 2026-11-19 the regular monthly distribution was declared at $0.08 per share, unchanged, so no dividend_up, consistent with the ledger showing declared dividends of $0.960 versus $0.960 a year earlier; and on 2026-11-05 Q3 comparable RevPAR rose 7.3%, EPS of $0.26 beat the $0.22 consensus and MFFO per share of $0.50 beat expectations, October RevPAR grew about 10%, and full-year RevPAR growth guidance was raised to 5.1%-6.1% in a third raise this year. Full trailing 12-month check: the May 22, 2026 action only extended the existing share repurchase program to July 2027 with $242.5M remaining and no shares were repurchased in the first nine months of 2026, so no buyback is coded under the announced-or-expanded rule; the ledger's $58M of executed repurchases for the period ended 2025-12-31 was under the pre-existing authorization. No acquisitions were found (ledger confirms none) and total debt was broadly stable, down about 4% year over year. Continuation is raised slightly on the Q3 beat, raised guidance and a strong lodging sector backdrop.",
-    "assessed_date": "2026-11-30",
-    "news_checked_through": "2026-11-30",
+    "rationale": "Entity verified: APLE is Apple Hospitality REIT, a hotel REIT owning 216 upscale rooms-focused hotels. Material news since the 2026-11-30 assessment: none on fundamentals. The shares reached a new 52-week high on 2026-12-04 (intraday $20.25, closing around $20.18 on Dec 7) on no company catalyst; items since Nov 30 are routine Form 4 director share grants and executive share gifts (neither is an open-market purchase, and the ledger confirms no Form 4 code P purchases in the trailing 6 months), so insider_buying stays 0. Dividend: the Nov 19 declaration held the recurring monthly distribution flat at $0.08 per share ($0.96 annualized, payable Dec 15), matching the ledger's declared $0.960 vs $0.960 a year earlier, so dividend_up stays 0 and agrees with mech=0. Buyback: no new program announcement or expansion was found in the trailing 12 months; the May 2026 board action was the one-year extension of the existing program already judged at the last assessment not to count under the announced-or-expanded rule, and the ledger's $58M of executed repurchases (period ended 2025-12-31) was under the pre-existing authorization, so buyback stays 0. No acquisitions were found (ledger confirms none) and total debt was broadly stable, down about 4% year over year. The Nov 5 Q3 beat and raised RevPAR guidance and the strong lodging backdrop remain the live positives. Continuation is held at 0.58: price strength without new fundamental news does not change the operating picture.",
+    "assessed_date": "2026-12-08",
+    "news_checked_through": null,
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -900,8 +900,8 @@
     "facts_evidence": {
      "dividend_up": [
       {
-       "date": "2026-11-30",
-       "title": "MECH CHECK: mech=0 coded=0 \u2014 agrees; ledger shows declared per share $0.960 vs $0.960 a year earlier and the 2026-11-19 declaration held the recurring monthly distribution flat at $0.08"
+       "date": "2026-12-08",
+       "title": "MECH CHECK: mech=0 coded=0 - agrees; ledger shows declared per share $0.960 vs $0.960 a year earlier and the 2026-11-19 declaration held the recurring monthly distribution flat at $0.08"
       },
       {
        "date": "2026-11-05",
@@ -931,6 +931,9 @@
      "big_acq_5pct": null,
      "dividend_up_mech": 0
     },
+    "fact_retractions": null,
+    "deal_details": null,
+    "verified_event": null,
     "assessed_by": "mint-chip-watchlist-daily"
    },
    "blurb": {
@@ -2933,16 +2936,16 @@
   "SPMO": {
    "assessment": {
     "event_dependence": 0.15,
-    "continuation": 0.5,
+    "continuation": 0.48,
     "confidence": 0.65,
     "risks": [
-     "Momentum can reverse quickly after a run, fund down about 14.4% in the month to November 27, 2026, worse than the broad market, and about 23% below its June 22, 2026 high",
-     "Current basket is heavily weighted to technology and semiconductors, with Apple, Alphabet, Micron, AMD, and Intel among the top holdings",
+     "Momentum can reverse quickly after a run, fund down about 16% over three months to December 7, 2026 and about 23% below its June 22, 2026 high",
+     "Current basket is heavily weighted to technology and semiconductors, with Micron, Apple, Alphabet, AMD and Intel among the top holdings, so the Nvidia-led chip selloff hits it directly",
      "Semi-annual reconstitution can be stale, the September basket reflects momentum measured through July and the next reconstitution is not until March 2027"
     ],
-    "rationale": "SPMO is Invesco's S&P 500 momentum fund, holding about 100 large caps with the strongest volatility-adjusted momentum, reconstituted each March and September. Material news in the last 7 days: coverage through November 30, 2026 shows a Thanksgiving-week rebound, with SPMO up 2.89% on November 27 as dip buyers bought beaten-down technology shares and US indexes posted their strongest weekly gains in more than a year, helped by Nvidia reinstating Jensen Huang as CEO on November 23; the rebound only partly retraced a steep fall, with SPMO down 14.4% over one month and 22.6% from June 30 to November 23, because its September basket carried the AI and semiconductor trade into its reversal and the rules give it no way out until March. Continuation stays moderate at 0.50: momentum as a factor has a strong long record (about 108% over three years versus 66% for SPY), the fund remains diversified across about 100 names, and money kept coming in through the fall, but the near-term trend is broken and the stale basket stays concentrated in the names that fell hardest. No fee change, manager change, index methodology change, closure notice, or sponsor trouble was found in the trailing 12 months; the September reconstitution was routine rebalancing, not an index change, and no top-5 holding collapsed over 30% or was hit by a major scandal in the trailing 6 months.",
-    "assessed_date": "2026-11-30",
-    "news_checked_through": "2026-11-30",
+    "rationale": "SPMO is Invesco's S&P 500 momentum fund, holding about 100 large caps with the strongest volatility-adjusted momentum, reconstituted each March and September. Material news since the November 30 assessment: SPMO held up better than the broad market over the past month, up about 1.0% over one month to December 7, 2026 versus -1.9% for VOO, and was essentially flat on December 8 near $125.65, but it remains down about 16% over three months and about 15% over six months because its September basket carried the AI and semiconductor trade into its reversal, and the December 4-7 Nvidia filing selloff hit its chip-heavy top holdings. Continuation is trimmed slightly from 0.50 to 0.48: money keeps coming in and the one-month relative performance has improved, but the near-term trend is still broken and the stale basket stays concentrated in the names under pressure until March 2027. Event dependence stays low at 0.15 because the fund is diversified across about 100 names. Flows remain strongly positive, with ETFDB showing 6-month net flows of about +$3.53 billion and 1-year flows of about +$6.68 billion, ETFIQ showing net $658 million in over the 44 trading days to December 4, 2026, and the prior November evidence ($6.06 billion taken in this year through November 11, 2026) still inside the trailing 6 months, so big_inflows stays coded 1 and big_outflows is 0. No fee cut or hike, manager change, index methodology change, closure notice, or sponsor trouble for the US-listed SPMO was found in the trailing 12 months; the November 2026 Invesco closure notice covered separate Irish UCITS funds, not SPMO, and ETFIQ shows no closure flag for SPMO. No top-5 holding per the fund's September fact sheet (Micron, Apple, Alphabet, AMD, Intel) collapsed more than 30% or was hit by a major scandal in the trailing 6 months, so holdings_shock is 0.",
+    "assessed_date": "2026-12-08",
+    "news_checked_through": null,
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -2960,18 +2963,25 @@
     "facts_evidence": {
      "big_inflows": [
       {
-       "date": "2026-11-24",
-       "title": "SPMO took in $6.06 billion of new money this year through Nov. 11, 2026, while rival momentum fund MTUM lost $6.3 billion (ETF Central data, reported by etf.net)"
+       "date": "2026-12-04",
+       "title": "SPMO Fund Flows: 6 Month Net Flows 3.53 B, 3 Month Net Flows 623.73 M, 1 Year Net Flows 6.68 B (ETFDB)"
       },
       {
-       "date": "2026-11-27",
-       "title": "SPMO: net fund flows +$129 million over the month to November 27, 2026, inflows on 20 of 21 trading days (ETFIQ Invesco flows ranking)"
+       "date": "2026-12-04",
+       "title": "SPMO: in the 44 trading days to Dec 4, 2026, net $658m came in (ETFIQ)"
+      },
+      {
+       "date": "2026-11-24",
+       "title": "SPMO took in $6.06 billion of new money this year through Nov. 11, 2026, while rival momentum fund MTUM lost $6.3 billion (ETF Central data, reported by etf.net)"
       }
      ]
     },
     "news_sweep": null,
     "coder": "mint-chip-watchlist-daily",
     "mech_prefill": null,
+    "fact_retractions": null,
+    "deal_details": null,
+    "verified_event": null,
     "assessed_by": "mint-chip-watchlist-daily"
    },
    "blurb": {
@@ -3008,18 +3018,18 @@
   },
   "VGT": {
    "assessment": {
-    "event_dependence": 0.1,
-    "continuation": 0.55,
+    "event_dependence": 0.15,
+    "continuation": 0.5,
     "confidence": 0.65,
     "risks": [
-     "Top holdings Apple and Nvidia are each roughly 17% of assets, so the fund moves heavily with a few megacap tech names",
-     "Semiconductors are a large share of assets, adding cyclicality on top of the broad tech exposure",
-     "Still below its 20-day and 60-day moving averages after falling about 15% over the past month, so the recovery is unproven",
-     "Investors are still reassessing AI capital spending returns and tech valuations, and a possible December Fed hike could pressure tech valuations"
+     "Top holdings Nvidia and Apple are each roughly 16 to 18% of assets, so the fund moves heavily with a few megacap tech names",
+     "Largest holding Nvidia faces a delayed quarterly filing, disclosed material weaknesses in internal controls, congressional scrutiny and tighter AI chip export controls",
+     "Down about 5.1% over one month and about 14.9% over three months to December 7, 2026, and still well below its October high, so the recovery is unproven",
+     "Investors are reassessing AI capital spending returns after reports OpenAI fell short of internal revenue targets, and Fed policy could pressure tech valuations"
     ],
-    "rationale": "VGT is Vanguard's broad US information technology fund, holding about 315 stocks led by Apple, Nvidia and Microsoft. Material news in the last 7 days: the fund rose 7.67% in the week to November 27, 2026, closing at $105.13 and outperforming the S&P 500, after Nvidia's board reinstated Jensen Huang as CEO on November 23 and the information technology sector surged about 9% that day; the week was volatile, with a midweek dip toward $97.81 before Friday's recovery, and the fund remains about 15% below its level a month earlier and under its 20-day average near $108.97. Continuation is raised slightly from 0.52 because the sector's biggest leadership overhang has cleared and buyers kept coming in through the selloff, but the fund has not yet reclaimed its recent averages. Event dependence stays low because the fund is diversified across the whole tech sector even though this week's rebound was led by one holding's news. The approximately $1.2 billion inflow detected in the week reported November 5, 2026 remains within the trailing 6 months, so big_inflows stays coded 1. The Vanguard fee cut that lowered VGT to 0.09% took effect February 1, 2025, outside the trailing 12-month window, so fee_cut is not coded. No manager change, index change, closure notice, sponsor trouble, or holdings shock was found for the fund itself; Vanguard's page shows no material filing updates beyond a routine 24F-2NT in the latest week.",
-    "assessed_date": "2026-11-30",
-    "news_checked_through": "2026-11-30",
+    "rationale": "VGT is Vanguard's broad US information technology fund, holding about 318 stocks led by Nvidia, Apple and Microsoft. Material news since the November 30 assessment: on December 4, 2026 technology stocks fell sharply as Nvidia dropped 7.8% on SEC filing fears and reports OpenAI was falling short of revenue targets, and on December 7 Nvidia fell another 5.7% after its delayed 10-Q disclosed material weaknesses in internal controls, with banks cutting price targets; VGT fell 2.2% on December 7 to about $103 and is down about 5.1% over one month and 14.9% over three months. Continuation is lowered from 0.55 to 0.50 because the sector's biggest holding now carries a filing and controls overhang, partly offset by persistent dip-buying inflows. Event dependence is raised slightly to 0.15 because Nvidia alone is about 18% of the fund, though the fund remains diversified across the whole tech sector. Flows stay strongly positive: a December 4, 2026 report detected about a $1.3 billion weekly inflow, a 0.9% week-over-week increase in shares outstanding, ETFDB shows 6-month net flows of about +$4.35 billion, and the prior approximately $1.2 billion inflow reported November 5, 2026 remains inside the trailing 6 months, so big_inflows stays coded 1 and big_outflows is 0. No fee cut or hike, manager change, index change, closure notice, or sponsor trouble for VGT was found in the trailing 12 months; its fee remains 0.09% and the March 2026 announcement was an 8:1 share split effective April 21, 2026, not an index or fee change. holdings_shock is coded 1 because largest holding Nvidia was hit by a major filing and internal-controls scandal in December, documented below.",
+    "assessed_date": "2026-12-08",
+    "news_checked_through": null,
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -3029,7 +3039,7 @@
      "closure_notice": 0,
      "fee_cut": 0,
      "fee_hike": 0,
-     "holdings_shock": 0,
+     "holdings_shock": 1,
      "index_change": 0,
      "manager_change": 0,
      "sponsor_trouble": 0
@@ -3037,14 +3047,35 @@
     "facts_evidence": {
      "big_inflows": [
       {
+       "date": "2026-12-04",
+       "title": "VGT, INTU, SNPS, MSI: Large Inflows Detected at ETF - VGT recorded an estimated $1.3B weekly inflow, representing a 0.9% increase in week-over-week shares outstanding (NewsAgent Data / Nasdaq)"
+      },
+      {
+       "date": "2026-12-04",
+       "title": "VGT Fund Flows: 6 Month Net Flows 4.35 B, 3 Month Net Flows 3.36 B, 1 Month Net Flows 1.51 B (ETFDB)"
+      },
+      {
        "date": "2026-11-05",
        "title": "Notable ETF Inflow Detected - VGT, DELL, WDC, GLW: approximately $1.2 billion inflow, a 0.9% week-over-week increase in outstanding units (Nasdaq / ETF Channel)"
+      }
+     ],
+     "holdings_shock": [
+      {
+       "date": "2026-12-07",
+       "title": "Stock Market Today, Dec. 7: Nvidia Falls After Delayed 10-Q Filing Discloses Material Internal-Control Weaknesses (Motley Fool)"
+      },
+      {
+       "date": "2026-12-04",
+       "title": "Stock Market Today, Dec. 4: Nvidia Stock Sinks 8% as SEC Filing Fears Spark a Semiconductor Sell-Off (Motley Fool)"
       }
      ]
     },
     "news_sweep": null,
     "coder": "mint-chip-watchlist-daily",
     "mech_prefill": null,
+    "fact_retractions": null,
+    "deal_details": null,
+    "verified_event": null,
     "assessed_by": "mint-chip-watchlist-daily"
    },
    "blurb": {
@@ -3935,7 +3966,7 @@
       }
      ]
     },
-    "news_sweep": null,
+    "news_sweep": "searched",
     "coder": "mint-chip-daily",
     "mech_prefill": {
      "dividend_up_mech": null,
@@ -3944,10 +3975,10 @@
     "assessed_by": "mint-chip-daily"
    },
    "blurb": {
-    "what": "This fund holds 148 US large and mid-sized stocks screened for value characteristics, meaning companies that look cheap relative to their fundamentals.",
-    "why": "The fund is up 51.9% over the past year, reflecting value stocks' strong run, with top holdings including Micron, Cisco, and General Motors and technology its largest sector at 41%. Its continuation rests on value leadership persisting rather than on any single company, which makes it a steadier, diversified way to ride the rotation.",
-    "written_date": "2026-10-28",
-    "based_on_assessment": "2026-10-28"
+    "what": "VLUE picks about 150 large and mid-sized American stocks that look cheap compared with the earnings and cash they produce.",
+    "why": "Investors have been moving toward cheaper stocks after years of paying up for growth, and this basket is built exactly for that shift, up about 36% over the past year. Its largest holding is Micron, a memory chip maker riding heavy demand from data centers. The risk is concentration in a few names, and if growth stocks take the lead again, this style falls behind.",
+    "written_date": "2026-12-08",
+    "based_on_assessment": "2026-12-01"
    }
   },
   "ARKG": {
@@ -10143,7 +10174,7 @@
       }
      ]
     },
-    "news_sweep": null,
+    "news_sweep": "searched",
     "coder": "mint-chip-daily",
     "mech_prefill": null,
     "fact_retractions": null,
@@ -10152,10 +10183,10 @@
     "assessed_by": "mint-chip-daily"
    },
    "blurb": {
-    "what": "DIVB holds American companies that return cash to shareholders through dividends and share buybacks, following a Morningstar index built around those payouts.",
-    "why": "Money has been rotating away from expensive AI stocks toward companies that hand cash back, and coverage rates this mix of dividends plus buybacks favorably against funds that pay dividends only. The fund sits near its high for the year after a strong run. The risk is that payouts depend on company cash flow and board choices, and higher interest rates can make dividend stocks less attractive.",
-    "written_date": "2026-11-19",
-    "based_on_assessment": "2026-11-13"
+    "what": "DIVB holds American companies that return cash to shareholders through dividends and share buybacks, weighted by how much they pay out in total.",
+    "why": "Money has been rotating away from expensive AI stocks toward companies that hand cash back, and this mix of dividends plus buybacks was the best performing dividend approach of 2026, returning about 37% over the past year while the typical dividend fund made about 17%. The fund keeps every sector close to its market weight, so it is not a bet on one industry. The risk is that payouts depend on company cash flow and board choices, and higher interest rates can make dividend stocks less attractive.",
+    "written_date": "2026-12-08",
+    "based_on_assessment": "2026-12-08"
    }
   },
   "HNGE": {
@@ -10303,22 +10334,21 @@
   },
   "SPCX": {
    "assessment": {
-    "event_dependence": 0.7,
-    "continuation": 0.4,
+    "event_dependence": 0.65,
+    "continuation": 0.38,
     "confidence": 0.5,
     "risks": [
      "180-day IPO lock-up expiry on 2026-12-08 freeing up to about 798 million shares",
      "Single AI compute customer Anthropic supplied 34.5% of Q3 revenue, declined to renew a lease on about 50,000 H200 chips, and its up to $120.5B deal is cancellable on 90 days notice after January and March 2027",
-     "Reported SpaceX-Tesla all-stock merger talks toward a year-end deadline, with exchange ratio unresolved and large dilution and regulatory risk if a deal is agreed",
-     "Capital spending guided to $35-40B in Q4 2026 alone, well above quarterly revenue, with free cash flow deeply negative",
+     "FCC approval still pending for the Grain 800 MHz spectrum deal, now opposed by a Dec 1 petition to deny and by AT&T's Dec 3 request for closer FCC scrutiny",
+     "Apollo GPU equipment lease of up to $51.3B at about 8.28% signed in early December adds fixed rent on top of capital spending guided to $35-40B in Q4 2026 alone, with free cash flow deeply negative",
      "Extreme valuation at about $1.8-1.9T market value, with the investment case dependent on sharply higher 2027 estimates",
-     "FCC approval still pending for the Grain 800 MHz spectrum deal",
      "Starship reusability still incomplete after Flight 15 lost its Super Heavy booster",
      "Only two quarters as a public company, with wide disagreement on reported figures"
     ],
-    "rationale": "Entity verified: SPCX is Space Exploration Technologies Corp., commonly SpaceX, Nasdaq listing from 2026-06-12; not SPCE (Virgin Galactic). Material news in the last 7 days: on 2026-11-25 the FCC granted conditional approval for up to 1 million Starmind orbital data-center satellites; on 2026-11-26 to 2026-11-27 SemiAnalysis reporting said Anthropic declined to renew a lease on about 50,000 H200 chips, SpaceX is seeking a replacement tenant at about $5 per GPU-hour, and small-cluster Blackwell rental rates were cut 20-35%; on 2026-11-26 SpaceX pledged one newly issued share to each active Trump Account, with Musk matching personally; on 2026-11-29 to 2026-11-30 the Wall Street Journal and others reported SpaceX and Tesla special committees are negotiating an all-stock merger valued at roughly $3.4T combined toward a year-end deadline, with no agreement signed and the exchange ratio unresolved; Deutsche Bank maintained Buy with a $250 target on 2026-11-30. Earlier window evidence still live: Q3 on 2026-10-20 beat consensus (revenue $14.6B) after a Q2 beat on 2026-08-04, and guided Q1 2027 revenue to $33-37B; NASA CLPS 2 selection on 2026-11-07; the roughly $8B Grain 800 MHz spectrum agreement on 2026-10-08 still awaits FCC approval. Full trailing 12-month check found no announced buyback authorization and no dividend. Continuation is lowered slightly: the Starmind approval and analyst support are offset by the Anthropic non-renewal and GPU price cuts, merger uncertainty, capex intensity and the December 8 lock-up.",
-    "assessed_date": "2026-11-30",
-    "news_checked_through": "2026-11-30",
+    "rationale": "Entity verified: SPCX is Space Exploration Technologies Corp., commonly SpaceX. Material news since the 2026-11-30 assessment: on 2026-12-07 Tesla and SpaceX filed that they terminated their all-stock merger talks over valuation, dissolving both special committees, which removes the merger dilution and regulatory risk cited last time but also ends the merger optimism; SpaceX closed down about 3% to $128.20 that day. On the coded big_acquisition, the Grain deal: a Dec 1 petition asked the FCC to deny or postpone transfer of the 546 800 MHz licenses, AT&T on Dec 3 asked the FCC to scrutinize the reported $8B deal, the next FCC filing deadline is Dec 8, and SpaceX expects closing in H1 2027, so the deal is still pending regulatory approval, not completed or terminated. Also new: SpaceX signed an Apollo-affiliate GPU equipment lease for up to $51.3B at about 8.28% (disclosed Dec 5), and the final 180-day lock-up tranche expires Dec 8, freeing up to about 797.6M shares. Full trailing 12-month check found no announced or expanded buyback program and no dividend, consistent with the ledger's Unknown lines on both. Continuation is lowered from 0.40 to 0.38: merger-talk termination is a modest positive, outweighed by the intensified FCC opposition to the Grain deal, the lock-up expiry, and the added lease burden on top of heavy capex and the Anthropic non-renewal. No verified thesis-breaking event is documented, so no verified_event is recorded.",
+    "assessed_date": "2026-12-08",
+    "news_checked_through": null,
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -10355,8 +10385,12 @@
        "title": "SpaceX agreed to acquire nationwide 800 MHz spectrum licenses from Grain Management for a reported $8 billion"
       },
       {
-       "date": "2026-11-30",
-       "title": "LEDGER OVERRIDE: ledger=No Item 2.01 completion filings and no large cash acquisition spend coded=1 \u2014 the $8B Grain spectrum deal is an announced, transformational acquisition meeting the $1B materiality test; the coded fact measures announced single-deal materiality, not completed deals"
+       "date": "2026-12-03",
+       "title": "Why Is SpaceX Stock (SPCX) Trending Lower in Pre-Market Today, December 3? - AT&T asked the FCC to examine the planned $8 billion spectrum deal; SpaceX expects the deal to close in the first half of 2027"
+      },
+      {
+       "date": "2026-12-08",
+       "title": "LEDGER OVERRIDE: ledger=No Item 2.01 completion filings, no Item 1.01 agreement filings, and no large cash acquisition spend found coded=1 - the $8B Grain spectrum deal is an announced, transformational acquisition meeting the materiality test and is still pending FCC approval; the coded fact measures announced single-deal materiality, not completed deals"
       }
      ],
      "contract_win": [
@@ -10389,6 +10423,14 @@
       {
        "date": "2026-11-10",
        "title": "FCC Accepts SpaceX Filing to Buy 800 MHz Spectrum Licenses - Grain purchase still needs FCC approval"
+      },
+      {
+       "date": "2026-12-01",
+       "title": "SpaceX's $8 Billion Spectrum Fight Is a Fight About the Calendar - petition filed with the FCC asking it to deny or postpone permission for SpaceX to take over 546 wireless licenses from Grain Management"
+      },
+      {
+       "date": "2026-12-03",
+       "title": "Why Is SpaceX Stock (SPCX) Trending Lower in Pre-Market Today, December 3? - AT&T urged the FCC to take a closer look at SpaceX's planned purchase of 800 MHz spectrum from Grain Management"
       }
      ],
      "sector_tailwind": [
@@ -10408,6 +10450,21 @@
      "big_acq_5pct": null,
      "dividend_up_mech": null
     },
+    "fact_retractions": null,
+    "deal_details": {
+     "acquirer": "Space Exploration Technologies Corp. (SpaceX)",
+     "consideration_type": "cash",
+     "deal_announcement_date": "2026-10-08",
+     "deal_completion_date": null,
+     "deal_status": "pending_regulatory",
+     "deal_termination_date": null,
+     "financing_amount": null,
+     "financing_confidence": "unknown",
+     "financing_evidence": "",
+     "financing_method": "unknown",
+     "target": "Grain Management (nationwide 800 MHz spectrum licenses)"
+    },
+    "verified_event": null,
     "assessed_by": "mint-chip-watchlist-daily"
    },
    "blurb": {
@@ -10492,14 +10549,14 @@
     "continuation": 0.55,
     "confidence": 0.7,
     "risks": [
-     "Gross margins near 57-58% sit at cyclical highs and depend on tight hard drive supply; UBS on 2026-11-27 cut its target to $520 citing potential supply growth as Western Digital shifts to HAMR, and Seagate's 2028 nearline pricing is not yet settled",
+     "Gross margins near 57-58% sit at cyclical highs and depend on tight hard drive supply; Goldman Sachs on 2026-12-03 downgraded to Neutral with a $700 target citing Toshiba plans to expand data-center hard drive output, which could pressure Seagate's unsettled calendar 2028 pricing",
      "Most recent revenue growth was led mainly by price, with nearline exabyte shipments up only about 1.5% sequentially in the September quarter, so the December guide needs volume to return",
-     "Shares remain highly sensitive to AI spending sentiment, down sharply over one and three months despite record results, with large insider sales on 2026-11-23 (partly tax withholding on vesting)",
+     "Shares remain highly sensitive to AI spending sentiment and are down about 48% from the June 2026 high despite record results, with CEO plan sales under a Rule 10b5-1 plan continuing in December",
      "No insider open-market buying in the trailing 6 months per the evidence ledger, against continued insider selling"
     ],
-    "rationale": "Material news in the last 7 days was analyst-only, with no company announcement, guidance change, or miss: UBS cut its target to $520 on 2026-11-27 (Neutral) citing future hard drive supply growth as Western Digital shifts to HAMR and unsettled 2028 pricing, partly offset by Citi reaffirming Buy at $1,050 on 2026-11-26 and Rosenblatt reaffirming Buy at $1,100 on 2026-11-23, and storage names rebounded on 2026-11-30. The last company event remains fiscal Q1 2027 on 2026-10-27: revenue $4.23B up 61% year over year, non-GAAP EPS $7.68 above consensus, record free cash flow, debt cut sharply (ledger: total debt down 44% over the year), quarterly dividend raised about 3% to $0.76, and fiscal Q2 guidance raised to $4.8B revenue and $9.20 EPS. Buyback is recoded to 0 under the announcement-only rule: the $5B authorization increase dates to May 2025, outside the trailing 12 months, and the $400M executed in the September quarter was under that pre-existing authorization. The ledger's Item 5.02 filing (2026-09-04) is a routine director decision not to stand for re-election with no disagreement stated, so it is not management upheaval. Continuation stays at 0.55: demand visibility through 2028 is real, but growth was price-led and margins sit at cyclical highs.",
-    "assessed_date": "2026-11-30",
-    "news_checked_through": "2026-11-30",
+    "rationale": "No company announcement, guidance change, or earnings miss since the 2026-11-30 assessment. The main new item is analyst-only: Goldman Sachs downgraded STX to Neutral on 2026-12-03 and cut its target to $700 from $900, citing Toshiba's planned expansion of data-center hard drive capacity, while still expecting the hard drive market to stay tight through 2028; Zacks on 2026-12-04 noted enterprise OEM revenue nearing decade highs and Mozaic 4 qualifications progressing. CEO Dave Mosley's Dec 1 Form 144 proposed sale was under a Rule 10b5-1 plan adopted in February 2026, not a thesis change. The last company event remains fiscal Q1 2027 on 2026-10-27: revenue $4.23B up 61% year over year, non-GAAP EPS $7.68 above consensus, record free cash flow, debt cut sharply (ledger: total debt down 44% over the year), quarterly dividend raised about 3% to $0.76, and fiscal Q2 guidance raised to $4.8B revenue and $9.20 EPS. Buyback stays 0 under the announcement-only rule: the $5B authorization increase dates to May 2025, outside the trailing 12 months, and executions were under that pre-existing authorization; no new buyback announcement was found in the trailing 12 months. All prior windowed facts are carried forward unchanged. Continuation stays at 0.55: demand visibility through 2028 is real and supply stays tight, but growth was price-led, margins sit at cyclical highs, and Toshiba supply is a new 2028 pricing overhang.",
+    "assessed_date": "2026-12-08",
+    "news_checked_through": null,
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -10522,7 +10579,7 @@
     "facts_evidence": {
      "beat_streak": [
       {
-       "date": "2026-07-29",
+       "date": "2026-11-09",
        "title": "Seagate Technology (STX) Q4 FY26 Earnings Recap: Outperform"
       },
       {
@@ -10544,6 +10601,10 @@
       {
        "date": "2026-10-29",
        "title": "LEDGER: Dividends declared per share rose over trailing 12 months, $2.860 to $2.940"
+      },
+      {
+       "date": "2026-12-08",
+       "title": "MECH CHECK: mech=1 coded=1 \u2014 agreed, quarterly dividend raised to $0.76"
       }
      ],
      "guidance_raised": [
@@ -10558,8 +10619,12 @@
        "title": "Seagate Stocks Jump 8.27% as Anthropic IPO Rekindles AI Storage Trade"
       },
       {
-       "date": "2026-11-27",
-       "title": "AI data centers drove up HDD and SSD prices in 2026 (hard drives about 50% above November 2025 levels, nearline still tightly allocated)"
+       "date": "2026-12-03",
+       "title": "Goldman Sachs Just Downgraded Seagate With a $700 Target, and It's Not About Demand (Goldman still expects hard-drive market to stay tight through 2028)"
+      },
+      {
+       "date": "2026-12-04",
+       "title": "Can Enterprise Storage Demand Diversify Seagate's Revenue Base? (data center revenue up 63% year over year, enterprise OEM near decade highs)"
       }
      ]
     },
@@ -10569,6 +10634,9 @@
      "big_acq_5pct": null,
      "dividend_up_mech": 1
     },
+    "fact_retractions": null,
+    "deal_details": null,
+    "verified_event": null,
     "assessed_by": "mint-chip-watchlist-daily"
    },
    "blurb": {
@@ -10585,13 +10653,14 @@
     "confidence": 0.72,
     "risks": [
      "Cloud customers are 88% of revenue, so hyperscaler spending decisions dominate the outlook",
-     "HAMR transition risk: first-generation HAMR qualification with two hyperscalers is not expected to finish until early calendar 2027, behind Seagate's shipping HAMR ramp, and a faster HAMR shift also pressures industry pricing over time",
-     "Shares remain volatile and valuation-sensitive, down sharply since mid-2026 despite beats, with target cuts from Cantor and TD Cowen in November on multiple compression",
-     "No insider open-market buying in the trailing 6 months per the evidence ledger; insiders sold shares in August to October 2026, mostly under pre-set plans"
+     "HAMR transition risk: first-generation HAMR shipments are now guided to start in the first half of 2027, behind Seagate's shipping HAMR ramp, and a faster industry HAMR shift also pressures pricing over time",
+     "Shares remain volatile and valuation-sensitive, down sharply since mid-2026 despite beats, with profit-taking pullbacks in storage names in early December",
+     "No insider open-market buying in the trailing 6 months per the evidence ledger; insiders have sold shares, mostly under pre-set plans",
+     "Capital spending is expected to run above the company's 4% to 6% of revenue range over the next two years, which could weigh on free cash flow margin"
     ],
-    "rationale": "No company-specific material news was found in the last 7 days: the only name-level item was the sector-wide storage rebound on 2026-11-30, when Western Digital rose about 9% alongside Seagate, SanDisk and Micron on optimism that AI memory and storage demand was underestimated. Just outside that window, on 2026-11-13, the company signed a new five-year $1.5B unsecured revolving credit facility replacing its prior facility, a routine refinancing consistent with its net cash position, not debt stress (ledger: total debt down 81% over the year). The last earnings event remains fiscal Q1 2027 on 2026-10-22: revenue $4.38B up 55% year over year, non-GAAP EPS $4.64 above the $4.09 consensus, free cash flow about $1.4B, quarterly dividend raised about 17% to $0.175, about $1.0B of shares repurchased in the quarter under the additional $4.0B authorization announced 2026-02-03, and fiscal Q2 guidance of $5.1B revenue and $5.80 EPS well above consensus, with demand visibility from top customers through 2030 and 2031. Continuation stays at 0.62, the stronger of this storage pair on beat consistency and customer visibility, held below 0.7 by customer concentration and the unproven HAMR ramp.",
-    "assessed_date": "2026-11-30",
-    "news_checked_through": "2026-11-30",
+    "rationale": "Constructive management commentary, no negative company event, since the 2026-11-30 assessment. At a UBS discussion reported 2026-12-05, CEO Irving Tan said the company has seen no slowdown in customer demand, is discussing commercial arrangements extending through calendar 2031, expects pricing increases to continue for the next three to four quarters, and outlined 40TB drive ramps and a first-generation 44TB HAMR platform shipping in the first half of 2027. On 2026-12-08 the company introduced TrackFlex technology to make UltraSMR easier to adopt, a product launch, not a coded fact. Zacks on 2026-12-04 confirmed fiscal Q1 free cash flow of $1.4B (about 32% margin) and $1.1B returned to shareholders. The last earnings event remains fiscal Q1 2027 on 2026-10-22: revenue $4.38B up 55% year over year, non-GAAP EPS $4.64 above the $4.09 consensus, quarterly dividend raised about 17% to $0.175, about $1.0B repurchased in the quarter under the additional $4.0B authorization announced 2026-02-03, and fiscal Q2 guidance of $5.1B revenue and $5.80 EPS, with demand visibility through 2030 and 2031 (ledger: total debt down 81% over the year). All prior windowed facts are carried forward unchanged. Continuation stays at 0.62, the stronger of this storage pair on beat consistency and customer visibility, held below 0.7 by customer concentration and the unproven HAMR ramp.",
+    "assessed_date": "2026-12-08",
+    "news_checked_through": null,
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -10636,6 +10705,10 @@
       {
        "date": "2026-11-04",
        "title": "Is WDC a Buy as Earnings Surge but Valuation and Execution Risks Rise? (customer demand visibility through 2030 and 2031)"
+      },
+      {
+       "date": "2026-12-05",
+       "title": "Western Digital Sees No Demand Slowdown, Discusses Supply Deals Through 2031"
       }
      ],
      "dividend_up": [
@@ -10646,6 +10719,10 @@
       {
        "date": "2026-10-23",
        "title": "LEDGER: Dividends declared per share rose over trailing 12 months, $0.100 to $0.500"
+      },
+      {
+       "date": "2026-12-08",
+       "title": "MECH CHECK: mech=1 coded=1 \u2014 agreed, quarterly dividend raised to $0.175"
       }
      ],
      "guidance_raised": [
@@ -10660,8 +10737,8 @@
        "title": "Western Digital shares rise 8.96% as storage stocks rebound on AI demand optimism"
       },
       {
-       "date": "2026-11-27",
-       "title": "AI data centers drove up HDD and SSD prices in 2026 (hard drives about 50% above November 2025 levels, nearline still tightly allocated)"
+       "date": "2026-12-05",
+       "title": "Western Digital Sees No Demand Slowdown, Discusses Supply Deals Through 2031 (storage demand growth projected above 25% compound over five years)"
       }
      ]
     },
@@ -10671,6 +10748,9 @@
      "big_acq_5pct": null,
      "dividend_up_mech": 1
     },
+    "fact_retractions": null,
+    "deal_details": null,
+    "verified_event": null,
     "assessed_by": "mint-chip-watchlist-daily"
    },
    "blurb": {
@@ -10859,36 +10939,60 @@
   },
   "FTXL": {
    "assessment": {
-    "event_dependence": 0.45,
-    "continuation": 0.42,
+    "event_dependence": 0.5,
+    "continuation": 0.35,
     "confidence": 0.65,
     "risks": [
-     "Concentrated non-diversified semiconductor exposure, about 37 holdings, high beta, so single-sector shocks hit the whole fund",
-     "Extreme two-way volatility in late November 2026: up 13.4% on November 23, down 7.8% on November 24, up 5.0% on November 27, and still down about 15 to 20% over the past month",
-     "Sensitive to AI data center spending and regulation, US export controls on AI chips, interest rates, and sentiment around top holdings such as Nvidia, Intel, Micron and Qualcomm",
-     "Steady modest net outflows in recent weeks, about $48 million over the last month on daily flow data"
+     "Concentrated non-diversified semiconductor exposure, about 37 holdings, so single-sector shocks hit the whole fund",
+     "Still in a steep downtrend: down about 9.5% over one month and about 29% over six months to December 8, 2026, and well below its June 22, 2026 high",
+     "Top holding Nvidia faces a delayed quarterly filing, disclosed material weaknesses in internal controls, congressional scrutiny and tighter AI chip export controls, dragging the whole semiconductor sector",
+     "Large sustained net outflows, about $1.08 billion over six months, shrinking the fund while it falls"
     ],
-    "rationale": "FTXL is First Trust's concentrated, factor-weighted semiconductor fund tracking the Nasdaq US Smart Semiconductor Index, holding names such as Intel, Micron, Qualcomm, Broadcom and Nvidia. Material news in the last 7 days: on November 23, 2026 Nvidia's board reinstated Jensen Huang as CEO and Nvidia surged about 31%, lifting FTXL about 13.4% in its best day of the month; the bounce partly reversed on November 24 as chip stocks slid again in an AI-related selloff with Micron reversing sharply, then FTXL rose about 5.0% on November 27 in a broad post-Thanksgiving chip rebound and was up again intraday on November 30. Continuation is raised modestly from 0.35 because the leadership overhang that drove the selloff has cleared and the fund finished the week well off its November 20 low, but the November 24 relapse shows the recovery is not yet steady and the fund remains well below its October levels. Event dependence stays high because the fund's recent moves have been driven by single-name and sector event headlines. No named fund-level fee cut or hike, manager change, index change, closure notice, or sponsor trouble was found in the trailing 12 months; the First Trust fee reductions effective February 2026 covered fixed income funds only. Flow data shows only modest net outflows, with no named coverage of large inflows or outflows, so both flow facts are coded zero. No top-5 holding collapsed more than 30% or was hit by a major scandal in the trailing 6 months, so holdings_shock is zero.",
-    "assessed_date": "2026-11-30",
-    "news_checked_through": "2026-11-30",
+    "rationale": "FTXL is First Trust's concentrated, factor-weighted semiconductor fund tracking the Nasdaq US Smart Semiconductor Index, holding names such as Qualcomm, Broadcom, Micron, Intel and Nvidia. Material news since the November 30 assessment: on December 4, 2026 Nvidia fell 7.8% as fears of an SEC filing delay and disappointing OpenAI revenue sparked a semiconductor selloff, with AMD down 8.0% and Broadcom down 7.8% the same day and the PHLX Semiconductor Index down 6.4%; on December 7 Nvidia fell another 5.7% after its delayed 10-Q filing disclosed material weaknesses in internal financial controls, and several banks cut Nvidia price targets citing tighter export controls. FTXL spiked early in December then gave it back, closing near $179 on December 8, down about 9.5% over one month. Continuation is lowered from 0.42 to 0.35 because the late-November recovery has failed, the fund's largest-name overhang has worsened rather than cleared, and flows have turned heavily negative. Event dependence is raised to 0.50 because recent moves are driven by single-name filing and sector headlines. Flows: ETFDB shows 6-month net flows of about -$1.08 billion and 3-month flows of -$112.66 million, and ETFIQ shows net $87.7 million out over the 44 trading days to December 4, 2026, so big_outflows is coded 1; no large inflow coverage was found, so big_inflows is 0. No named fund-level fee cut or hike, manager change, index change, closure notice, or sponsor trouble for FTXL itself was found in the trailing 12 months; its fee remains 0.60% and the First Trust February 2026 fee reductions covered other funds. holdings_shock is coded 1 because top-5 holding Nvidia was hit by a major filing and internal-controls scandal in December, documented below.",
+    "assessed_date": "2026-12-08",
+    "news_checked_through": null,
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
     "facts": {
      "big_inflows": 0,
-     "big_outflows": 0,
+     "big_outflows": 1,
      "closure_notice": 0,
      "fee_cut": 0,
      "fee_hike": 0,
-     "holdings_shock": 0,
+     "holdings_shock": 1,
      "index_change": 0,
      "manager_change": 0,
      "sponsor_trouble": 0
     },
-    "facts_evidence": {},
+    "facts_evidence": {
+     "big_outflows": [
+      {
+       "date": "2026-12-04",
+       "title": "FTXL Fund Flows: 6 Month Net Flows -1.08 B, 3 Month Net Flows -112.66 M, 1 Month Net Flows -37.48 M (ETFDB)"
+      },
+      {
+       "date": "2026-12-04",
+       "title": "FTXL: in the 44 trading days to Dec 4, 2026, net $87.7m went out (ETFIQ)"
+      }
+     ],
+     "holdings_shock": [
+      {
+       "date": "2026-12-07",
+       "title": "Stock Market Today, Dec. 7: Nvidia Falls After Delayed 10-Q Filing Discloses Material Internal-Control Weaknesses (Motley Fool)"
+      },
+      {
+       "date": "2026-12-04",
+       "title": "Stock Market Today, Dec. 4: Nvidia Stock Sinks 8% as SEC Filing Fears Spark a Semiconductor Sell-Off (Motley Fool)"
+      }
+     ]
+    },
     "news_sweep": null,
     "coder": "mint-chip-watchlist-daily",
     "mech_prefill": null,
+    "fact_retractions": null,
+    "deal_details": null,
+    "verified_event": null,
     "assessed_by": "mint-chip-watchlist-daily"
    },
    "blurb": {
@@ -20687,11 +20791,17 @@
      "holdings_shock": 0
     },
     "facts_evidence": {},
-    "news_sweep": null,
+    "news_sweep": "searched",
     "coder": "mint-chip-daily",
     "mech_prefill": null,
     "fact_retractions": null,
     "assessed_by": "mint-chip-daily"
+   },
+   "blurb": {
+    "what": "PBPH tracks an index of pharmaceutical and biotech companies listed in developed markets, chosen by rules rather than by a manager.",
+    "why": "Big drugmakers are buying smaller developers at a record pace to replace medicines losing patent protection, and buying on that scale lifts the whole group, as Sanofi's roughly $41 billion agreement to buy Insmed showed. New drug approvals are also running at a record pace, which keeps fresh products coming. The risk is concentration: the fund is narrow, so one failed trial or rejected drug among its holdings can hit it hard.",
+    "written_date": "2026-12-08",
+    "based_on_assessment": "2026-12-03"
    }
   },
   "CROX": {
@@ -23846,13 +23956,19 @@
      "holdings_shock": 0
     },
     "facts_evidence": {},
-    "news_sweep": null,
+    "news_sweep": "searched",
     "coder": "mint-chip-daily",
     "mech_prefill": {
      "dividend_up_mech": null,
      "big_acq_5pct": null
     },
     "assessed_by": "mint-chip-daily"
+   },
+   "blurb": {
+    "what": "VFVA is Vanguard's actively managed value fund, hunting across companies of every size for American stocks priced low compared with what the businesses earn and own.",
+    "why": "It beat the broad Russell 3000 index over the year to September while spreading its money across hundreds of companies, so no single name carries it. Investors added money steadily through the year, growing what it manages from about $738 million to about $966 million. The risk is the style itself: cheap stocks can stay cheap for a long time when buyers keep preferring fast growers.",
+    "written_date": "2026-12-08",
+    "based_on_assessment": "2026-12-01"
    }
   },
   "DUSA": {
@@ -29517,7 +29633,7 @@
    "blurb": {
     "what": "IBBQ tracks the Nasdaq biotechnology index, a basket of drug developers working on new medicines.",
     "why": "Biotech is having its moment while tech struggles: big drugmakers need new products as patents expire, and they are buying smaller developers at a record pace, which lifts the whole group. Biotech funds rose about 4% in the first days of December while the broad market fell, and the sector's biggest names are raising their forecasts. The risk is that biotech lives on trial results and regulators, so the group can drop sharply on a few bad headlines.",
-    "written_date": "2026-12-07",
+    "written_date": "2026-12-08",
     "based_on_assessment": "2026-12-02"
    }
   },
@@ -44315,76 +44431,63 @@
    "world": {
     "drivers": [
      {
-      "title": "Fed decision Wednesday: quarter-point hike to 4.00-4.25% almost fully priced",
-      "summary": "The FOMC meets Dec 8-9 with new projections; futures price roughly a 95% chance of a 25bp hike despite November payrolls falling 6,000. The dot plot and Chair Warsh press conference set the 2027 path, and November CPI lands Thursday Dec 10, the morning after the decision.",
+      "title": "Fed decision and CPI dominate the week",
+      "summary": "The FOMC meets Dec 8-9 with markets pricing about an 89% chance of a 25bp hike to 4.00-4.25%, and November CPI follows Dec 10. The 10-year Treasury yield sits at 5.0% and VIX at 21.83, so safe bonds compete hard with stocks and rate guidance will set the tone into year end.",
       "affected_sectors": [
-       "Financials",
+       "Financial Services",
        "Technology",
-       "Rate-sensitive"
+       "Real Estate"
       ],
       "direction": "negative"
      },
      {
-      "title": "Tech-led selloff on AI profitability doubts",
-      "summary": "Wall Street fell sharply Friday (S&P 500 -1.5%, Nasdaq -2.4%) and extended losses Monday as investors questioned AI spending returns; Tesla fell about 10% after ending SpaceX merger talks, and Nvidia faces a Wednesday deadline to file its delayed quarterly report amid scrutiny. VIX at 23.26 and the 10-year Treasury yield near 5.0% confirm a risk-off tape.",
+      "title": "AI and mega-cap tech stabilizes after a sharp selloff",
+      "summary": "After Monday falls of about 1% in the S&P 500 and 1.5% in the Nasdaq, hyperscalers Microsoft and Meta led a modest Tuesday recovery while Nvidia steadied after falling more than 16% in four sessions on its delayed quarterly report. Tesla kept falling after its SpaceX merger talks collapsed.",
       "affected_sectors": [
        "Technology",
        "Communication Services"
       ],
-      "direction": "negative"
+      "direction": "mixed"
      },
      {
-      "title": "Oil falling despite renewed Hormuz attacks as 2027 surplus dominates",
-      "summary": "Iranian mine attacks on tankers in the Strait of Hormuz resumed in early December, yet Brent fell about 4% on the week to near $91.63 because Gulf exports run above 80% of prewar levels and forecasters project a 2027 supply surplus of up to 5 million barrels a day. Energy inflation pressure is easing even while shipping risk persists.",
-      "affected_sectors": [
-       "Energy",
-       "Industrials",
-       "Transportation"
-      ],
+      "title": "Weak November jobs give the Fed a conflicting signal",
+      "summary": "November payrolls fell 6,000 against expectations of a 90,000 gain, with prior months revised down 78,000, while unemployment dipped to 4.0%. Soft hiring argues against tightening even as inflation remains near 3.7%, leaving policy risk two-sided.",
+      "affected_sectors": [],
       "direction": "mixed"
      }
     ],
     "risk_events": [
      {
-      "title": "Fed hike plus hot CPI could extend tightening into 2027",
-      "summary": "Mechanism: a hike Wednesday followed by a November CPI print near 3.7% would push the 10-year yield, already near 5.0%, higher still; safe bonds paying 5% compete directly with stocks for money, which pulls cash out of equities and hits long-duration growth names hardest.",
-      "affected_sectors": [
-       "Technology",
-       "Growth",
-       "Financials"
-      ],
-      "severity": 4
-     },
-     {
-      "title": "Strait of Hormuz shipping attacks",
-      "summary": "Mechanism: renewed Iranian attacks on tankers raise the chance of a supply interruption through the strait that carries about half its prewar volume of roughly 17 million barrels a day; a real closure would spike oil, feed inflation, and force rates higher for longer, though the market currently prices surplus over disruption.",
+      "title": "US-Iran war and Strait of Hormuz disruption",
+      "summary": "Tankers continue to hit mines and projectiles in the Strait of Hormuz and US blockade keeps Iranian crude off the market, with Hormuz flows near half pre-war levels. The mechanism: impaired Gulf shipping keeps an oil risk premium and diesel shortage alive, which feeds inflation, which keeps rate pressure on stock valuations, even though rising US output and surplus forecasts have pulled Brent below $90 this week.",
       "affected_sectors": [
        "Energy",
        "Industrials",
-       "Consumer"
-      ],
-      "severity": 3
-     },
-     {
-      "title": "AI valuation reset and Nvidia filing deadline",
-      "summary": "Mechanism: doubts about AI profitability are de-rating the chip and megacap names that lead the indexes; Nvidia must file its delayed quarterly report by Wednesday, and a weak or further-delayed filing would deepen the selloff across semiconductors and the funds that hold them.",
-      "affected_sectors": [
-       "Technology",
-       "Semiconductors"
-      ],
-      "severity": 3
-     },
-     {
-      "title": "US government funding deadline December 11",
-      "summary": "Mechanism: a fight over war funding could shut the government on Dec 11; a shutdown delays economic data the Fed depends on and adds headline risk into an already fragile week, which tends to push investors toward cash.",
-      "affected_sectors": [
-       "Broad market"
+       "Consumer Defensive"
       ],
       "severity": 2
+     },
+     {
+      "title": "Fed hike into a weakening jobs market",
+      "summary": "A 25bp hike on Dec 9 followed by a hot CPI print on Dec 10 would push yields above 5% and pull money out of stocks into safe bonds, hitting rate-sensitive sectors and high-multiple growth names hardest.",
+      "affected_sectors": [
+       "Real Estate",
+       "Technology",
+       "Financial Services"
+      ],
+      "severity": 2
+     },
+     {
+      "title": "AI valuation air pocket",
+      "summary": "Renewed doubts about AI spending returns have driven steep falls in Nvidia, memory and data-center names in recent sessions. Further disappointment, including Nvidia delayed filing resolution, would pressure the tech-heavy benchmarks the picks are measured against.",
+      "affected_sectors": [
+       "Technology"
+      ],
+      "severity": 1
      }
     ]
    },
-   "written_date": "2026-12-07"
+   "written_date": "2026-12-08"
   }
  },
  "themes": {
