@@ -2497,6 +2497,24 @@ def _dep_used_of(r):
     return used
 
 
+def _dep_event_of(r):
+    """The researcher's named event/driver behind the dep score
+    (DEP EVENT NAMING, 2026-12-08, Dan's directive): the llm_dep_event
+    column when the assessment recorded one, else "". Re-sanitized
+    here (no commas, semicolons, or parentheses — strike labels are
+    comma/semicolon-joined downstream) so any caller can embed it
+    in a strike label safely. Display/recording only."""
+    try:
+        v = r.get("llm_dep_event")
+    except Exception:
+        v = None
+    if not isinstance(v, str):
+        return ""
+    v = " ".join(v.replace(",", " ").replace(";", " ")
+                 .replace("(", " ").replace(")", " ").split())
+    return v[:80].strip().rstrip(".")
+
+
 def _dep_pick_of(r):
     """dep the PICK decisions consume for a frame row (DEP-BLIND,
     2026-12-03; ER UNIFICATION, 2026-12-04): the dep_pick column
@@ -2994,7 +3012,9 @@ def _etf_strikes_of(r):
     if r6 > ETF_STRIKE_MAX_RUN:
         strikes.append(f"6m run {r6:+.0%} > +{ETF_STRIKE_MAX_RUN:.0%}")
     if du > ETF_STRIKE_MAX_DEP:
-        strikes.append(f"dep {du:.2f} > {ETF_STRIKE_MAX_DEP:.2f}")
+        _ev = _dep_event_of(r)
+        strikes.append(f"dep {du:.2f} > {ETF_STRIKE_MAX_DEP:.2f}"
+                       + (f" ({_ev})" if _ev else ""))
     if mdd < ETF_STRIKE_MIN_MAXDD:
         strikes.append(f"max drawdown {mdd:.0%} deeper than "
                        f"{ETF_STRIKE_MIN_MAXDD:.0%}")
@@ -3344,7 +3364,9 @@ def compute_risk_strikes(df, llm_path=True):
             strikes.append(f"implied upside {iu:+.0%}")
         dep = _safe(r.get(dep_col)) if dep_col else None
         if dep is not None and dep >= 0.40:
-            strikes.append(f"dep {dep:.2f}")
+            _ev = _dep_event_of(r)
+            strikes.append(f"dep {dep:.2f}"
+                           + (f" ({_ev})" if _ev else ""))
         all_strikes.append(strikes)
         counts.append(len(strikes))
         if strikes:
@@ -6618,7 +6640,10 @@ def _reader_strike(s):
         return f"up {m.group(1)}% in six months"
     if s.startswith("implied upside"):
         return "analyst price targets sit below today's price"
-    if s.startswith("dep "):
+    m = re.match(r"dep [\d.]+(?: > [\d.]+)?(?: \((.+)\))?$", s)
+    if m:
+        if m.group(1):
+            return f"its outlook leans heavily on {m.group(1)}"
         return "its outlook leans heavily on a single event"
     m = re.match(r"max drawdown (-?\d+)%", s)
     if m:
@@ -6684,8 +6709,13 @@ def _reader_reason(raw, kind=""):
                     bits.append("analyst price targets sit below "
                                 "today's price")
                 elif part.startswith("dep "):
-                    bits.append("too much of its outlook rides on a "
-                                "single event")
+                    _dm = re.match(r"dep [\d.]+(?: \((.+)\))?$", part)
+                    if _dm and _dm.group(1):
+                        bits.append("too much of its outlook rides on "
+                                    f"{_dm.group(1)}")
+                    else:
+                        bits.append("too much of its outlook rides on a "
+                                    "single event")
                 elif part.startswith("earnings yield"):
                     bits.append("its earnings are slightly negative "
                                 "for its size, a pattern that has "
@@ -7138,7 +7168,9 @@ def _mirror_risk_strikes(r, dep_used):
     if iu is not None and iu < 0:
         strikes.append(f"implied upside {iu:+.0%}")
     if dep_used is not None and dep_used >= 0.40:
-        strikes.append(f"dep {dep_used:.2f}")
+        _ev = _dep_event_of(r)
+        strikes.append(f"dep {dep_used:.2f}"
+                       + (f" ({_ev})" if _ev else ""))
     return strikes
 
 
@@ -7343,6 +7375,11 @@ def _frame_row(r, outcome, reason):
         # re-derivable from the frame alone.
         "dep_pick": dep_pick,
         "dep_capped": dep_capped,
+        # DEP EVENT NAMING (2026-12-08): the researcher's named
+        # event/driver behind the dep score, recorded so a
+        # why-not-picked reason that names it is re-derivable from
+        # the frame alone. None when no event was recorded.
+        "dep_event": (_dep_event_of(r) or None),
         "continuation": _safe(r.get("llm_continuation")),
         "confidence": _safe(r.get("llm_confidence")),
         # ETF CONF PIN (2026-11-11): the confidence the EV actually

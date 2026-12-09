@@ -3208,7 +3208,8 @@
      "dividend_up_mech": null,
      "big_acq_5pct": null
     },
-    "assessed_by": "mint-chip-daily"
+    "assessed_by": "mint-chip-daily",
+    "dep_event": "oil prices"
    },
    "blurb": {
     "what": "XLE owns the large American energy companies of the S&P 500, led by the big oil producers.",
@@ -7831,7 +7832,8 @@
      "dividend_up_mech": null,
      "big_acq_5pct": null
     },
-    "assessed_by": "mint-chip-daily"
+    "assessed_by": "mint-chip-daily",
+    "dep_event": "oil prices"
    }
   },
   "VHT": {

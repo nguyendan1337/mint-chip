@@ -107,14 +107,24 @@ _ASSESSMENT_FIELDS = ("event_dependence", "continuation", "confidence",
                       # field was silently dropped on write, so the
                       # governance leg could never fire from a coded
                       # assessment. screener.py validates the value.
-                      "verified_event")
+                      "verified_event",
+                      # DEP EVENT NAMING (2026-12-08, Dan's
+                      # directive): "dep_event" carries the
+                      # researcher's short plain phrase naming the
+                      # single event or driver behind a material
+                      # event_dependence score (e.g. "oil prices"),
+                      # so why-not-picked reasons can name the event
+                      # instead of saying "a single event". Recording
+                      # and reader display only — nothing scores,
+                      # gates, or ranks from it.
+                      "dep_event")
 _COMPARE_FIELDS = ("event_dependence", "continuation", "confidence",
                    "risks", "rationale", "assessed_date",
                    "news_checked_through", "earnings_note",
                    "exclude", "exclude_reason",
                    "facts", "facts_evidence",
                    "news_sweep", "coder", "mech_prefill", "fact_retractions",
-                   "deal_details", "verified_event")
+                   "deal_details", "verified_event", "dep_event")
 
 
 def _today_str():
@@ -476,6 +486,23 @@ def put_assessment(store, ticker, assessment, by, enforce_fact_guard=True):
             if event_only:
                 merged = dict(old)
                 merged["verified_event"] = new["verified_event"]
+                entry["assessment"] = merged
+                return "kept-tie-stamped"
+        # DEP-EVENT TIE MERGE (2026-12-08, dep_event ship): the
+        # same defect class as the verified-event merge above.
+        # dep_event is an additive recording/display field, not a
+        # score: when a same-date put is otherwise identical on
+        # every compare field except dep_event (and "coder"), merge
+        # the phrase into the stored record instead of discarding
+        # it with the tie. A same-date put that changes any score
+        # still loses the tie exactly as before.
+        if new.get("dep_event") and new["dep_event"] != old.get("dep_event"):
+            dep_only = all(
+                old.get(k) == new.get(k)
+                for k in _COMPARE_FIELDS if k not in ("dep_event", "coder"))
+            if dep_only:
+                merged = dict(old)
+                merged["dep_event"] = new["dep_event"]
                 entry["assessment"] = merged
                 return "kept-tie-stamped"
         return "kept-tie"

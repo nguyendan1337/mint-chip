@@ -232,6 +232,7 @@ Return JSON:
   "confidence": 0.0-1.0,
   "risks": ["short risk phrases"],
   "rationale": "2 sentences max",
+  "dep_event": "short phrase naming the single event/driver the outlook leans on (required when event_dependence >= 0.30, empty otherwise)",
   "facts": {{"guidance_raised": 0, "guidance_cut": 0, "beat_streak": 0,
              "miss_recent": 0, "buyback": 0, "insider_buying": 0,
              "contract_win": 0, "customer_problem": 0,
@@ -242,6 +243,10 @@ Return JSON:
 }}
 event_dependence = how much the run-up depends on the risky event drivers above
   (0 = pure business quality, 1 = entirely riding a spiking event).
+dep_event = the single event or driver behind a material event_dependence
+  score, named in a few plain words (e.g. "oil prices", "the FDA decision
+  on its lead drug"); required when event_dependence >= 0.30, empty
+  otherwise. No commas, semicolons, or parentheses.
 continuation = probability-flavoured 0..1 that it keeps doing well without a
   sharp post-buy drawdown, given quality + trend + news.
 confidence = how confident you are in THIS assessment (0..1): high when
@@ -293,10 +298,15 @@ Return JSON:
   "continuation": 0.0-1.0,
   "confidence": 0.0-1.0,
   "risks": ["short risk phrases"],
-  "rationale": "2 sentences max"
+  "rationale": "2 sentences max",
+  "dep_event": "short phrase naming the single event/driver the outlook leans on (required when event_dependence >= 0.30, empty otherwise)"
 }}
 event_dependence = how much the run-up depends on the risky event drivers above
   (0 = structural theme strength, 1 = entirely riding a spiking event).
+dep_event = the single event or driver behind a material event_dependence
+  score, named in a few plain words (e.g. "oil prices"); required when
+  event_dependence >= 0.30, empty otherwise. No commas, semicolons, or
+  parentheses.
 continuation = probability-flavoured 0..1 that it keeps doing well without a
   sharp post-buy drawdown, given trend + structure + news.
 confidence = how confident you are in THIS assessment (0..1): high when
@@ -479,6 +489,11 @@ def build_research_bundle(candidates, market_headlines, meta, market_internals=N
             "be vetoed via high event_dependence; only a genuinely structural "
             "repricing earns a high continuation. "
             "Write llm_outputs.json in the schema below. "
+            "When event_dependence is 0.30 or higher, also set "
+            "dep_event: a short plain phrase naming the single event "
+            "or driver the outlook leans on (e.g. 'oil prices'), with "
+            "no commas, semicolons, or parentheses; leave it empty "
+            "below 0.30. "
             "Stamp EVERY assessment with assessed_date (today's date, "
             "YYYY-MM-DD) — later runs must be able to tell fresh research "
             "from carried-over assessments."
@@ -494,7 +509,7 @@ def build_research_bundle(candidates, market_headlines, meta, market_internals=N
                                        "affected_sectors": [], "severity": 0}]},
             "stocks": {"TICKER": {"event_dependence": 0.0, "continuation": 0.0,
                                   "confidence": 0.0, "risks": [],
-                                  "rationale": "",
+                                  "rationale": "", "dep_event": "",
                                   "assessed_date": "YYYY-MM-DD"}}
         },
         "candidates": candidates,
@@ -646,6 +661,22 @@ def apply_llm_outputs(df, outputs, w_down=1.5, w_up=1.0, w_outlier=0.5):
         _ev = s.get("facts_evidence")
         ev_strs.append(_json.dumps(_ev)
                        if isinstance(_ev, dict) and _ev else "")
+    # DEP EVENT NAMING (2026-12-08, Dan's directive): the
+    # researcher's short phrase naming the single event/driver
+    # behind a material event_dependence score, carried so
+    # why-not-picked reasons can name it instead of "a single
+    # event". Sanitized here (no commas, semicolons, or
+    # parentheses — strike labels are comma/semicolon-joined
+    # downstream) and capped. Recording/display only.
+    dep_events = []
+    for _, r in df.iterrows():
+        s = stocks.get(r["ticker"], {})
+        _de = s.get("dep_event")
+        _de = _de if isinstance(_de, str) else ""
+        _de = " ".join(_de.replace(",", " ").replace(";", " ")
+                       .replace("(", " ").replace(")", " ").split())
+        dep_events.append(_de[:80].strip().rstrip("."))
+    df["llm_dep_event"] = dep_events
     df["llm_coder"] = coders
     df["llm_news_sweep"] = sweeps
     df["llm_facts_evidence"] = ev_strs
