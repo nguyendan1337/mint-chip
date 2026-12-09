@@ -6820,6 +6820,221 @@ def _reader_reason(raw, kind=""):
         return str(raw or "")
 
 
+# HM REASON ENRICHMENT (2026-12-09, Dan's expanded standard): every
+# honorable-mention 'Why not picked' must state the exact binding
+# reason WITH its numbers -- the named event/driver behind an
+# event-risk flag with the dependence score vs its 0.30 line and the
+# exact past-slide %, a score/floor figure vs its threshold, the
+# actual picks holding capped sector/theme slots, and for outranked
+# names the rank, the name's own figure, and the ticker + figure of
+# the lowest pick that beat it. _reader_reason translates the
+# internal reason string but cannot invent numbers it does not
+# carry; this enrichment pass runs after it, with the row's own
+# frame numbers and the pick slate in hand, in BOTH places reasons
+# are baked: honorable_mentions() at generation time and
+# run_rerender() (which rebuilds the ctx from the frame rows).
+# Display only: it rewrites reason text and nothing else, and any
+# number it cannot source from the row/slate is left unstated
+# rather than invented (fail-soft, never raises).
+
+def _hm_ctx_from_picks(pick_rows, preds=None):
+    """Enrichment ctx from the pick slate: cap holders per
+    (kind, group), the lowest stock pick by expected return, and
+    the lowest fund pick by ranker predicted index."""
+    cap_holders = {}
+    stock_cut = None
+    fund_cut = None
+    for r in pick_rows:
+        try:
+            kind = str(r.get("kind", ""))
+            t = str(r.get("ticker"))
+            est = _safe(r.get("est_next_1y"))
+            try:
+                group = _cap_key_of(r)
+            except Exception:
+                group = str(r.get("sector") or "")
+            if kind == "etf":
+                fig = (f"ETF Score {est:.1f}" if est is not None
+                       else "")
+            else:
+                fig = f"{est:+.2%}" if est is not None else ""
+            cap_holders.setdefault((kind, group), []).append((t, fig))
+            if kind != "etf" and est is not None and (
+                    stock_cut is None or est < stock_cut[1]):
+                stock_cut = (t, est)
+            if kind == "etf":
+                pred = _safe(r.get("ranker_pred_ret"))
+                if pred is None and preds:
+                    _p = preds.get(t)
+                    pred = (_safe(_p.get("pred_rel_ret"))
+                            if isinstance(_p, dict) else _safe(_p))
+                if pred is not None:
+                    _idx = 100.0 * (1.0 + float(pred))
+                    if fund_cut is None or _idx < fund_cut[1]:
+                        fund_cut = (t, _idx)
+        except Exception:
+            continue
+    return {"cap_holders": cap_holders, "stock_cutoff": stock_cut,
+            "fund_cutoff": fund_cut, "score_floor_min": None}
+
+
+def _hm_row_ctx(r, preds=None):
+    """The per-mention numbers the enrichment may print, sourced
+    from the mention's own row (generation DataFrame row or frame
+    row dict -- both carry these fields)."""
+    t = str(r.get("ticker") or "")
+    pred = _safe(r.get("ranker_pred_ret"))
+    if pred is None and preds:
+        _p = preds.get(t)
+        pred = (_safe(_p.get("pred_rel_ret"))
+                if isinstance(_p, dict) else _safe(_p))
+    dep = _safe(r.get("dep_used"))
+    if dep is None:
+        dep = _safe(r.get("dep"))
+    if dep is None:
+        dep = _safe(r.get("llm_event_dependence"))
+    if not _dep_event_of(r):
+        _raw_de = r.get("dep_event")
+        if isinstance(_raw_de, str) and _raw_de.strip():
+            _de_override = _dep_event_of({"llm_dep_event": _raw_de})
+        else:
+            _de_override = ""
+    else:
+        _de_override = _dep_event_of(r)
+    return {"kind": str(r.get("kind", "")),
+            "est_next_1y": _safe(r.get("est_next_1y")),
+            "ranker_pred_ret": pred,
+            "dep": dep,
+            "dep_event": _de_override,
+            "maxdd": _safe(r.get("maxdd")),
+            "vol60": _safe(r.get("vol60")),
+            "dd_freq": _safe(r.get("dd_freq")),
+            "implied_upside": _safe(r.get("implied_upside")),
+            "final_score": _safe(r.get("final_score"))}
+
+
+def _hm_enrich_reason(text, row, ctx):
+    """Rewrite one reader reason to Dan's expanded standard using
+    the row + slate ctx. Unrecognized or already-exact text passes
+    through unchanged; never raises."""
+    try:
+        s = str(text or "").strip()
+        if not s or not isinstance(row, dict) or not isinstance(ctx, dict):
+            return s
+        kind = row.get("kind", "")
+        # --- sector / theme cap: name the picks holding the slots ---
+        m = re.match(r"The list already holds 2 picks in its group "
+                     r"\((.+)\), which is the limit\.$", s)
+        if m:
+            holders = (ctx.get("cap_holders") or {}).get(
+                (kind, m.group(1))) or []
+            if holders:
+                _names = " and ".join(
+                    f"{t} ({fig})" if fig else t for t, fig in holders)
+                return (f"The list already holds 2 picks in its group "
+                        f"({m.group(1)}) \u2014 {_names} \u2014 which "
+                        f"is the limit.")
+            return s
+        # --- outranked stocks: rank + own figure + cutoff pick ---
+        m = re.match(r"(Passed every quality and risk check, but the "
+                     r"pick slots go to the highest expected returns, "
+                     r"and this one ranked \d+ of \d+ on that "
+                     r"measure\.)$", s)
+        if m:
+            own, cut = row.get("est_next_1y"), ctx.get("stock_cutoff")
+            if own is not None and cut:
+                return (f"{m.group(1)} Its expected return is "
+                        f"{own:+.2%}; the lowest pick, {cut[0]}, came "
+                        f"in at {cut[1]:+.2%}.")
+            return s
+        # --- outranked funds: rank + own index + cutoff pick ---
+        m = re.match(r"(Passed every quality and risk check, but the "
+                     r"pick slots go to the funds ranked highest on "
+                     r"expected return and blowup risk, and this one "
+                     r"ranked \d+ of \d+ on that ranking\.)$", s)
+        if m:
+            pred, cut = row.get("ranker_pred_ret"), ctx.get("fund_cutoff")
+            if pred is not None and cut:
+                return (f"{m.group(1)} Its ranked-return index is "
+                        f"{100.0 * (1.0 + float(pred)):.1f}; the "
+                        f"lowest pick, {cut[0]}, came in at "
+                        f"{cut[1]:.1f}.")
+            return s
+        # --- risk flags (fund gate + stock gate wrappers) ---
+        m = re.match(r"(Barred by|Kept out by) (\d+) risk flags "
+                     r"\((.*)\)\. (.+)$", s)
+        if m:
+            dep, ev = row.get("dep"), row.get("dep_event")
+            mdd, ddf = row.get("maxdd"), row.get("dd_freq")
+            iu = row.get("implied_upside")
+            bits = []
+            for bit in m.group(3).split("; "):
+                if bit.startswith("its outlook leans heavily on"):
+                    if dep is not None and ev:
+                        bit = (f"its outlook leans heavily on {ev} "
+                               f"(dependence {dep:.2f}, above the "
+                               f"0.30 line)")
+                    elif dep is not None:
+                        bit = (f"{bit} (dependence {dep:.2f}, above "
+                               f"the 0.30 line)")
+                elif bit.startswith("a past slide of") and mdd is not None:
+                    bit = f"a past slide of {abs(float(mdd)):.2%}"
+                elif bit.startswith("deep slides happen often") \
+                        and ddf is not None:
+                    bit = (f"deep slides happen often (frequency "
+                           f"{float(ddf):.2f}, above the 0.05 line)")
+                elif bit.startswith("analyst price targets sit below") \
+                        and iu is not None:
+                    bit = f"{bit} ({float(iu):+.1%})"
+                bits.append(bit)
+            return (f"{m.group(1)} {m.group(2)} risk flags "
+                    f"({'; '.join(bits)}). {m.group(4)}")
+        # --- stock eligibility gate dep bit ---
+        if "too much of its outlook rides on a single event" in s:
+            dep, ev = row.get("dep"), row.get("dep_event")
+            if ev:
+                s = s.replace(
+                    "too much of its outlook rides on a single event",
+                    f"too much of its outlook rides on {ev}"
+                    + (f" (dependence {dep:.2f})" if dep is not None
+                       else ""))
+            elif dep is not None:
+                s = s.replace(
+                    "too much of its outlook rides on a single event",
+                    f"too much of its outlook rides on a single event "
+                    f"(dependence {dep:.2f})")
+            return s
+        # --- stability bar: grade + the numbers driving it ---
+        m = re.match(r"Its record is too uneven for a pick \(stability "
+                     r"grade (\w+)\)\. Picks need a steadier record, "
+                     r"grade B or better\.$", s)
+        if m:
+            vol, mdd = row.get("vol60"), row.get("maxdd")
+            if vol is not None and mdd is not None:
+                return (f"Its record is too uneven for a pick "
+                        f"(stability grade {m.group(1)}: volatility "
+                        f"{float(vol):.1%}, worst past slide "
+                        f"{abs(float(mdd)):.1%}). Picks need a "
+                        f"steadier record, grade B or better.")
+            return s
+        # --- quality floor: the name's score vs the minimum ---
+        if s.startswith("It cleared the return bar, but a pick also "
+                        "needs a minimum combined quality score"):
+            fs = row.get("final_score")
+            if fs is not None:
+                _min = ctx.get("score_floor_min")
+                _tail = (f", below the pick minimum of {_min:+.2f}."
+                         if _min is not None else
+                         ", below the pick minimum.")
+                return ("It cleared the return bar, but a pick also "
+                        "needs a minimum combined quality score, and "
+                        f"this one scored {fs:+.2f}{_tail}")
+            return s
+        return s
+    except Exception:
+        return str(text or "")
+
+
 def honorable_mentions(ranked, final, args, top_k=10):
     """Near-miss table: researched names that cleared the EV floor but didn't
     make the chart — alternatives worth a look, each with the reason it
@@ -6972,13 +7187,21 @@ def honorable_mentions(ranked, final, args, top_k=10):
                 _stab = stability_grade(r, _dep_used_of(r))
             except Exception:
                 _stab = None
+        if "_hm_ctx" not in dir():
+            _preds = ((_ETF_RANKER_RUN or {}).get("predictions") or {})
+            _hm_ctx = _hm_ctx_from_picks(
+                [r for _, r in final.iterrows()], _preds)
+            _hm_ctx["score_floor_min"] = _safe(
+                getattr(args, "min_score", None))
         _hm_rec = {"ticker": t, "kind": kind,
                    "name": str(r.get("name", "")),
                    "sector": sec, "ret_1y": r.get("ret_1y"),
                    "est_next_1y": float(r["est_next_1y"]),
                    "confidence": conf,
                    "stability": (None if _stab is None else str(_stab)),
-                   "reason": _reader_reason(reason, kind)}
+                   "reason": _hm_enrich_reason(
+                       _reader_reason(reason, kind),
+                       _hm_row_ctx(r, _preds), _hm_ctx)}
         # PREDICTION ON THE MENTION (2026-12-06, Dan's directive —
         # display only): a fund mention also carries the ranker's
         # predicted relative return when this run's ranker produced
@@ -11215,6 +11438,77 @@ def run_rerender(frame_path):
     for _h in chart.get("honorable") or []:
         if not _h.get("stability") and _stab.get(str(_h.get("ticker"))):
             _h["stability"] = _stab[str(_h.get("ticker"))]
+    # HM REASON ENRICHMENT (2026-12-09): rebuild the expanded-standard
+    # ctx from the frame (pick rows + rows) and rewrite each mention
+    # reason with its numbers. A frame row that carries no dep_event
+    # falls back to the research store's current record for that
+    # ticker (the Dec 9 frame predates the store dep_event carry fix;
+    # the store phrase is the researcher's own documented driver).
+    try:
+        _rows_by_t = {str(r.get("ticker")): r
+                      for r in (frame.get("rows") or [])
+                      if r.get("ticker")}
+        _store_dep = {}
+        try:
+            import json as _sj
+            with open("research_store.json") as _sf:
+                _store = _sj.load(_sf)
+            for _t, _e in ((_store.get("tickers") or {}).items()):
+                _de = ((_e or {}).get("assessment") or {}).get("dep_event")
+                if isinstance(_de, str) and _de.strip():
+                    _store_dep[str(_t)] = _de
+        except Exception:
+            _store_dep = {}
+        _pick_rows = [r for r in (frame.get("rows") or [])
+                      if r.get("outcome") == "picked"]
+        _ctx = {"cap_holders": {}, "stock_cutoff": None,
+                "fund_cutoff": None, "score_floor_min": None}
+        for _r in _pick_rows:
+            _k = str(_r.get("kind", ""))
+            _g = (str(_r.get("etf_theme") or _r.get("category") or "")
+                  if _k == "etf" else str(_r.get("category") or ""))
+            _est = _safe(_r.get("est_next_1y"))
+            _fig = (f"ETF Score {_est:.1f}" if _k == "etf"
+                    and _est is not None else
+                    f"{_est:+.2%}" if _est is not None else "")
+            _ctx["cap_holders"].setdefault((_k, _g), []).append(
+                (str(_r.get("ticker")), _fig))
+            if _k != "etf" and _est is not None and (
+                    _ctx["stock_cutoff"] is None
+                    or _est < _ctx["stock_cutoff"][1]):
+                _ctx["stock_cutoff"] = (str(_r.get("ticker")), _est)
+        _pred_by_t = {}
+        for _sec in ("etfs",):
+            for _c in chart.get(_sec) or []:
+                _pv = _safe(_c.get("ranker_pred_ret"))
+                if _pv is not None:
+                    _pred_by_t[str(_c.get("ticker"))] = _pv
+        for _h in chart.get("honorable") or []:
+            _pv = _safe(_h.get("ranker_pred_ret"))
+            if _pv is not None:
+                _pred_by_t[str(_h.get("ticker"))] = _pv
+        for _t, _pv in _pred_by_t.items():
+            _r = _rows_by_t.get(_t) or {}
+            if str(_r.get("outcome")) == "picked":
+                _idx = 100.0 * (1.0 + float(_pv))
+                if _ctx["fund_cutoff"] is None or _idx < _ctx["fund_cutoff"][1]:
+                    _ctx["fund_cutoff"] = (_t, _idx)
+        for _h in chart.get("honorable") or []:
+            _r = dict(_rows_by_t.get(str(_h.get("ticker"))) or {})
+            if not _r.get("dep_event") and _store_dep.get(
+                    str(_h.get("ticker"))):
+                _r["dep_event"] = _store_dep[str(_h.get("ticker"))]
+            _r["kind"] = _h.get("kind")
+            _r["est_next_1y"] = _h.get("est_next_1y")
+            if _safe(_h.get("ranker_pred_ret")) is not None:
+                _r["ranker_pred_ret"] = _h.get("ranker_pred_ret")
+            _h["reason"] = _hm_enrich_reason(
+                _reader_reason(str(_h.get("reason", "")),
+                               str(_h.get("kind", ""))),
+                _hm_row_ctx(_r), _ctx)
+    except Exception as _e:
+        log(f"rerender HM reason enrichment failed ({_e}) — "
+            f"reasons bake as recorded")
     mc = _load_chat_json("market_chat.json")
     chart_path = (f"chart_{datetime.now().strftime('%Y%m%d_%H%M%S')}_"
                   f"{chart.get('benchmark') or 'VGT'}_llm.html")

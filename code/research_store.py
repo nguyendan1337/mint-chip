@@ -421,6 +421,27 @@ def put_assessment(store, ticker, assessment, by, enforce_fact_guard=True):
     # own stamp always wins; a stamp is never invented.
     if not new.get("news_sweep") and old.get("news_sweep"):
         new["news_sweep"] = old["news_sweep"]
+    # DEP-EVENT CARRY (2026-12-09, defect fix): the same class as
+    # the sweep-stamp carry above. dep_event is an additive
+    # recording/display phrase, and a fresh assessment that omits
+    # it (the 2026-12-09 daily batches carried no dep_event key at
+    # all) silently erased the phrase the 2026-12-08 backfill had
+    # recorded -- XLE/VDE lost "oil prices" this way and their
+    # why-not-picked reasons fell back to "a single event". When
+    # the incoming record has no phrase, the stored one does, and
+    # the event_dependence score itself is unchanged (so the
+    # phrase still describes the same coded dependence), the
+    # stored phrase carries into the new record. A changed dep
+    # score never inherits a stale driver, and a new record
+    # carrying its own phrase always wins.
+    if not new.get("dep_event") and old.get("dep_event"):
+        try:
+            _same_dep = (float(new.get("event_dependence"))
+                         == float(old.get("event_dependence")))
+        except (TypeError, ValueError):
+            _same_dep = False
+        if _same_dep:
+            new["dep_event"] = old["dep_event"]
     if _assessments_equal(old, new):
         return "noop-identical"
     old_date = str(old.get("assessed_date") or "")

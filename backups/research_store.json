@@ -3350,7 +3350,7 @@
     "fact_retractions": null,
     "deal_details": null,
     "verified_event": null,
-    "dep_event": null,
+    "dep_event": "oil prices",
     "assessed_by": "mint-chip-daily"
    },
    "blurb": {
@@ -8105,7 +8105,7 @@
     "fact_retractions": null,
     "deal_details": null,
     "verified_event": null,
-    "dep_event": null,
+    "dep_event": "oil prices",
     "assessed_by": "mint-chip-daily"
    }
   },
@@ -11182,17 +11182,18 @@
   },
   "NVDA": {
    "assessment": {
-    "event_dependence": 0.55,
-    "continuation": 0.55,
-    "confidence": 0.65,
+    "event_dependence": 0.7,
+    "continuation": 0.42,
+    "confidence": 0.6,
     "risks": [
-     "Huang's Dec 1 House interview is done but his public Senate Banking testimony on Dec 3 can still produce a fresh headline",
-     "The board investigation into whether Huang was targeted by a foreign intelligence effort continues, and the reported SEC probe into Nvidia's accounting and disclosures is still open",
-     "Lawmakers on both sides are pressing for a damage assessment on whether advanced chips reached China despite export controls",
-     "The stock's recovery since reinstatement rests partly on a broad AI rebound, not Nvidia alone"
+     "The delayed 10-Q is due today (Dec 9) under the extension; missing it leaves Nvidia formally delinquent with the SEC",
+     "Material weaknesses in financial controls disclosed Dec 4, with prior ICFR conclusions and PwC's audit report no longer to be relied on",
+     "The board investigation into Huang and the export-control review continue, and a DOJ chip-diversion indictment widened this week",
+     "Senators are considering subpoenaing Nvidia's board and recalling Huang; securities class actions over the period through Nov 12 are pending",
+     "Debt is up sharply over the last year of filings, and the delayed filing may constrain the buyback program (Barron's, Dec 8)"
     ],
-    "rationale": "Fresh research (2026-12-01): Jensen Huang gave his closed-door House interview on Dec 1, telling the Foreign Affairs and China Select committees he made serious personal mistakes, did not believe his affair partner was a Chinese spy, never received a defensive intelligence briefing about her, and did not provide her sensitive information; he also said Nvidia complied with export controls and that Megaspeed did not divert chips to China to his knowledge. No new adverse finding was reported from the session, and transcripts are expected to be made public later. That clears the first of the two dated proceedings flagged on Nov 23, but the second, public Senate Banking testimony on Dec 3, is still ahead, and the board investigation and reported SEC probe remain open. Event dependence stays 0.55 and continuation stays 0.55: the fundamentals and leadership are settled, the compliance binary is not.",
-    "assessed_date": "2026-12-01",
+    "rationale": "Fresh research (2026-12-09): the Dec 3 Senate Banking hearing was combative, with bipartisan senators portraying Huang as evasive on chip smuggling and the Alice Huang relationship, and the committee floating subpoenas for Nvidia's board. On Dec 4 Nvidia filed a Form NT 10-Q disclosing material weaknesses in internal control over financial reporting: senior management failed to set an appropriate tone at the top, relationships required by the Code of Conduct went unreported, hotline reports were not escalated, and the audit committee determined on Dec 3 that management's prior ICFR assessment and PwC's audit report should no longer be relied upon. The company says no prior financial statements were misstated, but the delayed 10-Q for the quarter ended Oct 25 is due today, Dec 9, under the five-day extension and had not been filed as of this afternoon; a DOJ indictment over diverted Nvidia-powered servers widened this week and securities class actions are pending. Fundamentals and demand are not the problem; governance, controls, and the export-control investigation now drive the story, so event dependence rises to 0.70 and continuation falls to 0.42.",
+    "assessed_date": "2026-12-09",
     "news_checked_through": null,
     "earnings_note": null,
     "exclude": null,
@@ -11230,12 +11231,20 @@
       {
        "title": "NVIDIA quarterly dividend raised from $0.01 to $0.25 per share (declared per share rose $0.04 to $0.28 trailing 12m per filings)",
        "date": "2026-05-18"
+      },
+      {
+       "title": "MECH CHECK: mech=1 coded=1 \u2014 filings show declared dividends per share rose $0.04 to $0.28 over the trailing 12 months, agreeing with the coded raise",
+       "date": "2026-12-09"
       }
      ],
      "regulatory_overhang": [
       {
        "title": "Nvidia CEO Jensen Huang admits 'serious mistakes' during House interview, 'did not believe' affair partner was Chinese spy (NY Post, Dec 1, 2026)",
        "date": "2026-12-01"
+      },
+      {
+       "title": "Nvidia files Form NT 10-Q disclosing material weaknesses in internal control over financial reporting (SEC filing, Dec 4, 2026)",
+       "date": "2026-12-04"
       }
      ],
      "management_upheaval": [
@@ -11248,9 +11257,24 @@
     "news_sweep": null,
     "coder": "mint-chip-watchlist-daily",
     "mech_prefill": {
+     "ticker": "NVDA",
+     "cik": "0001045810",
+     "as_of": "2026-12-09",
      "dividend_up_mech": 1,
-     "big_acq_5pct": 0
+     "div_ttm": 0.28,
+     "div_ttm_prior": 0.04,
+     "div_source": "declared_q",
+     "big_acq_5pct": 0,
+     "acq_assets_ratio": 0.0082137274406707,
+     "acq_ttm": 1156000000.0,
+     "acq_source": "ytd",
+     "mech_filed": "2026-08-26",
+     "mech_period_end": "2026-07-26"
     },
+    "fact_retractions": null,
+    "deal_details": null,
+    "verified_event": null,
+    "dep_event": null,
     "assessed_by": "mint-chip-watchlist-daily"
    },
    "blurb": {
@@ -11370,17 +11394,18 @@
   "AAPL": {
    "assessment": {
     "event_dependence": 0.3,
-    "continuation": 0.58,
+    "continuation": 0.56,
     "confidence": 0.75,
     "risks": [
-     "December-quarter gross margin guided down to 45%-46% from 47.9% on surging memory costs, and memory costs are expected to keep rising into next year",
+     "December-quarter gross margin guided down to 45%-46% from 47.9% on surging memory costs, with memory prices expected to keep rising into 2027",
+     "Standard iPhone 18 and 18e mass production reportedly pushed to around January 2027 on memory costs and supply constraints (Dec 4-5 reports)",
      "Services growth guided to slow to 8%-9%",
-     "Global smartphone market in a record slump (IDC: Q3 2026 shipments -22% YoY) on the AI memory crisis",
-     "Premium valuation (about 38x forward earnings, the richest setup among the Magnificent Seven on recent screens) leaves little room for a holiday-quarter disappointment",
-     "First CEO transition since 2011 (Cook to Ternus, Sep 1, 2026) coincides with Apple playing catch-up in AI, with its autonomous agent not expected before late 2027"
+     "Global smartphone market in a record slump on the AI memory crisis; Goldman cut 2026-27 shipment forecasts on Dec 9",
+     "Premium valuation leaves little room for a holiday-quarter disappointment",
+     "First CEO transition since 2011 (Cook to Ternus, Sep 1, 2026) coincides with Apple playing catch-up in AI"
     ],
-    "rationale": "Fresh research (2026-12-01): nothing since the Nov 23 assessment breaks the picture, and the week mostly confirmed it. Apple was November's best Magnificent Seven stock, up about 3.3% in a month when the group and the AI spenders fell, closing Nov 25 within 0.2% of its record as its low AI spending made it a shelter from the AI selloff. The iPhone Duo response stayed positive, with UBS noting wait times improving to about 32 days and over 200,000 apps optimized for it. The known pressure points are unchanged: December-quarter margin guided to 45%-46% on memory costs, Services growth guided to 8%-9%, and a rich valuation. Scores unchanged: event dependence 0.30, continuation 0.58.",
-    "assessed_date": "2026-12-01",
+    "rationale": "Fresh research (2026-12-09): the memory-cost squeeze that dominated the Dec 1 assessment intensified rather than broke. Reports on Dec 4-5 say mass production of the standard iPhone 18 and 18e has slipped to around January 2027 as DRAM costs keep rising, Apple is reportedly near a rare multiyear Samsung deal to lock in DRAM supply from 2027, and Goldman Sachs cut its 2026-27 global smartphone shipment forecasts on Dec 9 on the same memory surge. Against that, iPhone demand and pricing power remain the offset: September-quarter iPhone sales rose 17%, December-quarter revenue is guided up 7% to 10%, and buyers have not balked at this year's price increases. No thesis break; continuation trimmed to 0.56 on the deepening margin and schedule pressure, event dependence unchanged at 0.30.",
+    "assessed_date": "2026-12-09",
     "news_checked_through": null,
     "earnings_note": null,
     "exclude": null,
@@ -11422,6 +11447,10 @@
       {
        "date": "2026-04-30",
        "title": "Apple board raised quarterly dividend 4% to $0.27 per share alongside Q2 FY2026 results"
+      },
+      {
+       "title": "MECH CHECK: mech=1 coded=1 \u2014 filings show declared dividends per share rose $1.02 to $1.06 over the trailing 12 months, agreeing with the coded raise",
+       "date": "2026-12-09"
       }
      ],
      "guidance_raised": [
@@ -11452,9 +11481,24 @@
     "news_sweep": "found",
     "coder": "mint-chip-watchlist-daily",
     "mech_prefill": {
+     "ticker": "AAPL",
+     "cik": "0000320193",
+     "as_of": "2026-12-09",
      "dividend_up_mech": 1,
-     "big_acq_5pct": null
+     "div_ttm": 1.06,
+     "div_ttm_prior": 1.02,
+     "div_source": "declared_fy",
+     "big_acq_5pct": null,
+     "acq_assets_ratio": null,
+     "acq_ttm": null,
+     "acq_source": null,
+     "mech_filed": "2026-11-03",
+     "mech_period_end": "2026-09-26"
     },
+    "fact_retractions": null,
+    "deal_details": null,
+    "verified_event": null,
+    "dep_event": null,
     "assessed_by": "mint-chip-watchlist-daily"
    },
    "blurb": {
@@ -46770,35 +46814,44 @@
    "world": {
     "drivers": [
      {
-      "title": "Fed decision and CPI dominate the week",
-      "summary": "The FOMC meets Dec 8-9 with markets pricing about an 89% chance of a 25bp hike to 4.00-4.25%, and November CPI follows Dec 10. The 10-year Treasury yield sits at 5.0% and VIX at 21.83, so safe bonds compete hard with stocks and rate guidance will set the tone into year end.",
+      "title": "Fed hikes to 4.00-4.25% and signals more in 2027",
+      "summary": "The FOMC raised rates 25bp unanimously on Dec 9, the second hike of 2026, and its new projections put the median end-2027 rate at 4.6%, up from 4.1% in September, implying about two more hikes next year. Stocks swung hard after the announcement and closed near flat (Nasdaq up about 0.2%), while the 10-year Treasury yield sits near 4.94% and the VIX at 20.73, so safe bonds keep competing hard with stocks.",
       "affected_sectors": [
        "Financial Services",
-       "Technology",
-       "Real Estate"
+       "Real Estate",
+       "Technology"
       ],
       "direction": "negative"
      },
      {
-      "title": "AI and mega-cap tech stabilizes after a sharp selloff",
-      "summary": "After Monday falls of about 1% in the S&P 500 and 1.5% in the Nasdaq, hyperscalers Microsoft and Meta led a modest Tuesday recovery while Nvidia steadied after falling more than 16% in four sessions on its delayed quarterly report. Tesla kept falling after its SpaceX merger talks collapsed.",
+      "title": "November CPI lands Thursday, expected softer on falling gasoline",
+      "summary": "Economists expect November CPI, out Dec 10, to fall about 0.1% on the month as gasoline prices dropped, with core up about 0.2% and the annual headline rate near 3.7%, still well above the Fed 2% target. A hot core print would validate the hawkish 2027 path; a soft one is the main near-term relief valve for stocks.",
+      "affected_sectors": [],
+      "direction": "mixed"
+     },
+     {
+      "title": "Oil eases despite Hormuz attacks as surplus forecasts win",
+      "summary": "Brent trades near $91 and WTI near $83, down from an October average near $124 for Brent, because IEA surplus forecasts for late 2026 and 2027 outweigh near-daily tanker attacks in the Strait of Hormuz. Gold rose about 1.5% on the day as investors hedged the rate and war risks.",
       "affected_sectors": [
-       "Technology",
-       "Communication Services"
+       "Energy",
+       "Basic Materials"
       ],
       "direction": "mixed"
      },
      {
-      "title": "Weak November jobs give the Fed a conflicting signal",
-      "summary": "November payrolls fell 6,000 against expectations of a 90,000 gain, with prior months revised down 78,000, while unemployment dipped to 4.0%. Soft hiring argues against tightening even as inflation remains near 3.7%, leaving policy risk two-sided.",
-      "affected_sectors": [],
+      "title": "Tech steadies into Broadcom and Adobe earnings",
+      "summary": "Mega-cap tech was mostly lower on the day but the Nasdaq closed slightly higher, with Broadcom and Adobe reporting after the bell and Nvidia facing its delayed 10-Q filing deadline today amid reported material weaknesses in its financial controls and open questions about its China business. Jensen Huang testifies in a closed House hearing Thursday.",
+      "affected_sectors": [
+       "Technology",
+       "Communication Services"
+      ],
       "direction": "mixed"
      }
     ],
     "risk_events": [
      {
       "title": "US-Iran war and Strait of Hormuz disruption",
-      "summary": "Tankers continue to hit mines and projectiles in the Strait of Hormuz and US blockade keeps Iranian crude off the market, with Hormuz flows near half pre-war levels. The mechanism: impaired Gulf shipping keeps an oil risk premium and diesel shortage alive, which feeds inflation, which keeps rate pressure on stock valuations, even though rising US output and surplus forecasts have pulled Brent below $90 this week.",
+      "summary": "Iranian attacks on tankers in the Strait of Hormuz continue near-daily, including mined tankers and an LNG carrier struck near Oman, while US sanctions and a naval blockade keep Iranian crude off the market (Treasury sanctioned another Iranian oil network on Dec 8). The mechanism: Hormuz normally carries about 20 million barrels a day, roughly a quarter of seaborne oil trade, so a successful blockade or a strike on Saudi infrastructure would spike oil prices, feed inflation, force still more Fed tightening, and compress stock valuations. Surplus forecasts currently cap that premium, which makes the repricing risk sudden rather than gradual.",
       "affected_sectors": [
        "Energy",
        "Industrials",
@@ -46807,8 +46860,8 @@
       "severity": 2
      },
      {
-      "title": "Fed hike into a weakening jobs market",
-      "summary": "A 25bp hike on Dec 9 followed by a hot CPI print on Dec 10 would push yields above 5% and pull money out of stocks into safe bonds, hitting rate-sensitive sectors and high-multiple growth names hardest.",
+      "title": "Higher-for-longer Fed path into 2027",
+      "summary": "With two more hikes projected for 2027 and possible another as soon as January, borrowing costs stay high and the 10-year yield near 5% pulls money out of stocks into safe bonds. Rate-sensitive sectors (housing, real estate, small caps) and high-multiple growth names carry the most exposure if Thursday CPI prints hot.",
       "affected_sectors": [
        "Real Estate",
        "Technology",
@@ -46817,8 +46870,8 @@
       "severity": 2
      },
      {
-      "title": "AI valuation air pocket",
-      "summary": "Renewed doubts about AI spending returns have driven steep falls in Nvidia, memory and data-center names in recent sessions. Further disappointment, including Nvidia delayed filing resolution, would pressure the tech-heavy benchmarks the picks are measured against.",
+      "title": "Nvidia filing and AI-capex sentiment",
+      "summary": "Nvidia delayed quarterly report, its internal-controls findings, and the open investigation and congressional scrutiny around its China business keep a headline overhang on the AI trade. A weak filing or disappointing Broadcom and Adobe results tonight would pressure the tech-heavy benchmarks the picks are measured against.",
       "affected_sectors": [
        "Technology"
       ],
@@ -46826,7 +46879,7 @@
      }
     ]
    },
-   "written_date": "2026-12-08"
+   "written_date": "2026-12-09"
   }
  },
  "themes": {
