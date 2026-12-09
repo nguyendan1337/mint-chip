@@ -6752,6 +6752,29 @@ def _reader_reason(raw, kind=""):
         if m:
             return (f"The list already holds 2 picks in its group "
                     f"({m.group(1)}), which is the limit.")
+        m = re.match(r"etf score floor \(score ([\d.]+) below the "
+                     r"50 pick minimum\)$", s)
+        if m:
+            return (f"Its ETF Score is {m.group(1)}, below the 50 "
+                    f"a fund needs to be picked.")
+        m = re.match(r"quality floor \(final score ([+-][\d.]+) "
+                     r"below the pick minimum\)$", s)
+        if m:
+            return ("It cleared the return bar, but a pick also "
+                    "needs a minimum combined quality score, and "
+                    "this one scored below that line.")
+        m = re.match(r"fund rank (\d+) of (\d+) eligible", s)
+        if m:
+            if _ranker_active_now():
+                return (f"Passed every quality and risk check, but "
+                        f"the pick slots go to the funds ranked "
+                        f"highest on expected return and blowup "
+                        f"risk, and this one ranked {m.group(1)} of "
+                        f"{m.group(2)} on that ranking.")
+            return (f"Passed every quality and risk check, but the "
+                    f"pick slots go to the highest ETF Scores, and "
+                    f"this one ranked {m.group(1)} of {m.group(2)} "
+                    f"on score.")
         if s == "lower expected value than picks":
             if str(kind) == "etf":
                 if _ranker_active_now():
@@ -6874,8 +6897,16 @@ def honorable_mentions(ranked, final, args, top_k=10):
                       f"B-or-better pick bar")
         elif t in _ETF_GATED:
             reason = _ETF_GATED[t]
+        elif t in _ETF_FLOOR_GATED:
+            reason = (f"etf score floor (score "
+                      f"{_ETF_FLOOR_GATED[t]:.1f} below the 50 "
+                      f"pick minimum)")
         elif t in _STOCK_GATED:
             reason = _STOCK_GATED[t]
+        elif t in _SCORE_FLOOR_GATED:
+            reason = (f"quality floor (final score "
+                      f"{_SCORE_FLOOR_GATED[t]:+.2f} below the "
+                      f"pick minimum)")
         elif t in _OFFENSE_BUDGET:
             reason = _OFFENSE_BUDGET[t]
         elif t in _ETF_TIER2_CAPPED:
@@ -6886,6 +6917,10 @@ def honorable_mentions(ranked, final, args, top_k=10):
                       f"{'higher-ranked' if _ETF_OVERLAP_KEYED else 'higher-EV'} fund")
         elif sec_counts.get((kind, ckey), 0) >= caps.get(kind, 2):
             reason = f"{ckey} cap full"
+        elif t in _FUND_RANKED:
+            _rk, _n = _FUND_RANKED[t]
+            reason = (f"fund rank {_rk} of {_n} eligible — "
+                      f"below the pick line (selection order)")
         elif t in _EV_RANKED:
             _rk, _n = _EV_RANKED[t]
             reason = (f"expected-return rank {_rk} of {_n} eligible — "
@@ -8029,6 +8064,11 @@ def write_frame_snapshot_daily(ranked, pre_gate, final, hm, bundle_path,
         elif t in _STOCK_GATED:
             outcome = "honorable" if contender else "rejected"
             reason = _STOCK_GATED[t]
+        elif t in _SCORE_FLOOR_GATED:
+            outcome = "rejected"
+            reason = (f"quality floor (final score "
+                      f"{_SCORE_FLOOR_GATED[t]:+.2f} below the "
+                      f"pick minimum)")
         elif t in _ETF_TIER2_CAPPED:
             outcome = "honorable" if contender else "rejected"
             reason = _ETF_TIER2_CAPPED[t]
@@ -8076,6 +8116,11 @@ def write_frame_snapshot_daily(ranked, pre_gate, final, hm, bundle_path,
                 outcome = "rejected"
                 reason = (f"expected-return rank {_rk} of {_n} eligible "
                           f"— below the pick line (EV-ranked selection)")
+            elif t in _FUND_RANKED:
+                _rk, _n = _FUND_RANKED[t]
+                outcome = "rejected"
+                reason = (f"fund rank {_rk} of {_n} eligible "
+                          f"— below the pick line (selection order)")
             else:
                 outcome = "rejected"
                 reason = "lower expected value than picks"
@@ -9807,6 +9852,14 @@ def pick_final(adj, args, llm_path):
     # reset per-run ETF eligibility-gate record (ticker -> reason)
     global _ETF_GATED
     _ETF_GATED = {}
+    # reset per-run ETF score-floor and fund-rank records (exact
+    # why-not-picked reasons, 2026-12-08)
+    global _ETF_FLOOR_GATED
+    _ETF_FLOOR_GATED = {}
+    global _FUND_RANKED
+    _FUND_RANKED = {}
+    global _SCORE_FLOOR_GATED
+    _SCORE_FLOOR_GATED = {}
     global _ETF_TIER2
     _ETF_TIER2 = {}
     global _ETF_TIER2_CAPPED
@@ -10168,6 +10221,17 @@ def pick_final(adj, args, llm_path):
                           else f"{_floor:+.1%}")
             log(f"est floor ({_floor_lbl}): {len(cut)} {label} excluded: "
                 f"{cut['ticker'].tolist()}")
+        if label == "ETFs" and _EV_MODE == "live" and len(cut):
+            # EXACT WHY-NOT-PICKED (2026-12-08, Dan's directive):
+            # record every fund the score floor bars, with its
+            # score, so its honorable-mention reason names the
+            # floor instead of the generic outranked sentence.
+            for _ft, _fs in zip(cut["ticker"].astype(str),
+                                cut["est_next_1y"]):
+                try:
+                    _ETF_FLOOR_GATED[str(_ft)] = float(_fs)
+                except Exception:
+                    pass
         est_ok = ranked[ranked["est_next_1y"] >= _floor]
         # EV shortlist: final_score's job is the quality floor (min_score);
         # among floor-passers, expected value ranks and selects. The number
@@ -10269,6 +10333,24 @@ def pick_final(adj, args, llm_path):
             def _rk_key(r):
                 _p = _safe(r.get("ranker_order"))
                 return -float(_p) if _p is not None else float("-inf")
+        if len(_est_walk):
+            # EXACT WHY-NOT-PICKED (2026-12-08, Dan's directive):
+            # the seating function silently skips any row whose
+            # final_score is under min_score (the quality floor);
+            # record those names here so their reason names the
+            # floor instead of an outranked sentence.
+            for _, _sr in _est_walk.iterrows():
+                _sf = _safe(_sr.get("final_score"))
+                if _sf is not None and _sf < args.min_score:
+                    _SCORE_FLOOR_GATED[str(_sr["ticker"])] = float(_sf)
+        if label == "ETFs" and len(_est_walk):
+            # EXACT WHY-NOT-PICKED (2026-12-08, Dan's directive):
+            # record each eligible fund's position in the walk's
+            # own selection order, so a fund that simply ranked
+            # below the pick line states its exact rank instead of
+            # the generic sentence.
+            for _i, _t in enumerate(_est_walk["ticker"].astype(str), 1):
+                _FUND_RANKED[str(_t)] = (_i, len(_est_walk))
         first = pick_top_with_sector_cap(_est_walk, n=n, max_per_sector=cap,
                                          min_score=args.min_score, veto_dep=veto,
                                          tiebreak_key=_rk_key)
@@ -10509,7 +10591,9 @@ def pick_final(adj, args, llm_path):
             "fund walk in the log section that follows is the shadow")
         try:
             _sh_names = ("_STABILITY_GATED", "_RISK_GATED",
-                         "_ETF_GATED", "_ETF_TIER2",
+                         "_ETF_GATED", "_ETF_FLOOR_GATED",
+                         "_FUND_RANKED", "_SCORE_FLOOR_GATED",
+                         "_ETF_TIER2",
                          "_ETF_TIER2_CAPPED", "_LAST_OVERLAP_DROPS",
                          "_ETF_RETENTION", "_ETF_RETENTION_RUN",
                          "_ETF_OVERLAP_KEYED", "_ETF_RANKER_MAP",
@@ -11246,6 +11330,9 @@ _LAST_OVERLAP_DROPS = {}  # loser -> (winner, overlap); set by apply_etf_overlap
 _STABILITY_GATED = {}  # ticker -> grade; C/D names barred from pick slots (2026-10-16)
 _RISK_GATED = {}  # ticker -> {count, strikes}; >=2-strike names barred from pick slots (2026-10-30)
 _ETF_GATED = {}  # ticker -> reason; ETFs barred by the extension/dep eligibility gate (2026-11-06)
+_ETF_FLOOR_GATED = {}  # ticker -> ETF Score; funds barred from picks by the 50 score floor (2026-12-08, exact why-not-picked reasons, Dan's directive)
+_FUND_RANKED = {}  # ticker -> (rank, n_eligible); the fund walk's selection-order ranking of eligible funds (2026-12-08, exact why-not-picked reasons)
+_SCORE_FLOOR_GATED = {}  # ticker -> final_score; names barred from picks by the min_score quality floor inside the seating function (2026-12-08, exact why-not-picked reasons)
 _STOCK_GATED = {}  # ticker -> reason; stocks barred by the iu/dep eligibility gate (2026-11-06)
 _ETF_TIER2 = {}  # ticker -> True; ETFs eligible only via the tier-2 proven-strength lane (2026-11-06)
 _ETF_TIER2_CAPPED = {}  # ticker -> reason; tier-2 ETFs that lost the tier-2 slot cap (2026-11-06)
