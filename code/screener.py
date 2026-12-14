@@ -5313,6 +5313,31 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                 'periods tested. It is a choice about how much to '
                 'hold, not a change to which funds are listed.'
                 '</p></div>\n')
+    # YOUR PORTFOLIO (2026-12-14, Dan's directive): watchlist page
+    # only. portfolio_alloc.py reads holdings.json, tests other
+    # spreads of the same money across the same names on past
+    # formations, and recommends exact-dollar moves. Display only:
+    # it feeds no pick, rating, or gate, and it fails soft to ""
+    # (missing holdings file, stale prices) so it can never break
+    # a run. The daily page never enters this branch.
+    if meta.get("mode") == "watchlist":
+        try:
+            import portfolio_alloc as _pf
+            _pf_rows = []
+            for _df in (stocks_df, etfs_df):
+                if _df is not None and hasattr(_df, "to_dict"):
+                    _pf_rows.extend(_df.to_dict("records"))
+            _pf_html = _pf.render_portfolio_section(
+                os.path.dirname(os.path.abspath(__file__)), _pf_rows)
+        except Exception:
+            _pf_html = ""
+        if _pf_html:
+            _pf_anchor = '<div class="note"><p><b>Closing funds.</b>'
+            if _pf_anchor in rows_html:
+                rows_html = rows_html.replace(
+                    _pf_anchor, _pf_html + _pf_anchor, 1)
+            else:
+                rows_html += _pf_html
     now = meta.get("asof", "")
     bench = meta.get("benchmark", "")
     etf_bench = meta.get("etf_benchmark", bench)
