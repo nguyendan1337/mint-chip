@@ -4873,6 +4873,23 @@ def _overlay_note_active():
                           f"{float(_ma.iloc[-1]):.2f}; {_n_below} "
                           f"consecutive closes below — note "
                           f"{'SHOWN' if active else 'hidden'}")
+                # Staleness alarm (2026-12-16): a dead run's leftover
+                # price-store lock froze this series at Dec 10 for
+                # four trading days and the streak silently read 5
+                # while the true count reached 9. If the newest bar
+                # is more than one business day old at render time,
+                # say so loudly in the log line the run report reads.
+                try:
+                    import numpy as _np
+                    _age = int(_np.busday_count(
+                        s.index[-1].date(),
+                        pd.Timestamp.now().normalize().date()))
+                    if _age > 1 and not _asof:
+                        detail += (f" — WARNING: VOO data is {_age} "
+                                   f"business days stale, streak may "
+                                   f"be wrong")
+                except Exception:
+                    pass
     except Exception as _e:
         detail = f"state computation failed ({_e}) — note hidden"
     _OVERLAY_NOTE_STATE = (active, detail)

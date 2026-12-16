@@ -131,6 +131,38 @@ def _ticker_path(ticker):
     safe = "".join(c if (c.isalnum() or c in "-_.") else "_" for c in str(ticker))
     return os.path.join(_cache_dir(), safe + ".pkl")
 
+def _lock_is_stale(lock_path):
+    """(stale, why): a lock whose owner process is dead, or an
+    unreadable lock older than an hour, can never be released by its
+    owner. Added 2026-12-16 after a run that died on Dec 10 left its
+    lock behind and froze the store for four trading days (every run
+    timed out, fell back to fresh downloads, and could not save new
+    benchmark prices, so the overlay note read Dec 10 data through
+    Dec 16). A live owner's lock is never stolen, however old."""
+    try:
+        st = os.stat(lock_path)
+    except OSError:
+        return False, ""
+    try:
+        with open(lock_path) as f:
+            pid = int(f.read().strip())
+    except Exception:
+        pid = None
+    if pid is not None and pid != os.getpid():
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return True, f"owner pid {pid} is dead"
+        except PermissionError:
+            return False, ""  # alive, owned by someone else
+        except OSError:
+            return False, ""
+        return False, ""  # owner alive
+    if pid is None and time.time() - st.st_mtime > 3600:
+        return True, "unreadable lock older than 1h"
+    return False, ""
+
+
 @contextmanager
 def _lock(timeout=30.0):
     lock_path = os.path.join(_cache_dir(), ".lock")
@@ -140,6 +172,20 @@ def _lock(timeout=30.0):
             fd = os.open(lock_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
             os.write(fd, str(os.getpid()).encode())
         except FileExistsError:
+            stale, why = _lock_is_stale(lock_path)
+            if stale:
+                # Re-check identity right before unlinking so a lock
+                # recreated by a racing stealer is never removed.
+                try:
+                    before = os.stat(lock_path)
+                    stale2, _ = _lock_is_stale(lock_path)
+                    after = os.stat(lock_path)
+                    if stale2 and (before.st_ino, before.st_mtime) == \
+                            (after.st_ino, after.st_mtime):
+                        os.unlink(lock_path)
+                        continue
+                except OSError:
+                    continue
             if waited >= timeout:
                 raise TimeoutError(f"price_cache lock timeout: {lock_path}")
             time.sleep(0.1); waited += 0.1
@@ -346,9 +392,18 @@ def get_closes(tickers, period="1y", min_rows=50, log=None, batch_size=80):
         meta = _load_meta()
         cached = {}
         need = []
+        if len(tickers) > 32:
+            # Parallel pickle loads (read-only; the store lock is already
+            # held): 2,500 loads take ~8 s serially, ~3 s at 8 threads.
+            from concurrent.futures import ThreadPoolExecutor
+            with ThreadPoolExecutor(max_workers=8) as _ex:
+                _loaded = list(_ex.map(_load, tickers))
+            cached = dict(zip(tickers, _loaded))
+        else:
+            for t in tickers:
+                cached[t] = _load(t)
         for t in tickers:
-            s = _load(t)
-            cached[t] = s
+            s = cached[t]
             if s is None:
                 _COUNTERS["cache_misses"] += 1; need.append(t); continue
             _COUNTERS["cache_hits"] += 1
@@ -414,7 +469,7 @@ def get_closes(tickers, period="1y", min_rows=50, log=None, batch_size=80):
                     meta[t] = m
                 _save_meta(meta)
                 log(f"price_store: fetch round batch {i}-{i+len(batch)} got {len(got)}/{len(batch)} (yf calls={_COUNTERS['yf_download_calls']}, tickers requested={_COUNTERS['yf_tickers_requested']}, stooq={_COUNTERS['stooq_calls']})")
-                time.sleep(1)
+                time.sleep(0.25)
 
             # ONE per-ticker retry round (the original code's last resort,
             # preserved inside the store flow) for still-missing/short.
@@ -468,3 +523,37 @@ def get_closes(tickers, period="1y", min_rows=50, log=None, batch_size=80):
                 out[t] = sliced
         log(f"price_store: returning {len(out)}/{len(tickers)} for {period} (yf calls={_COUNTERS['yf_download_calls']}, tickers requested={_COUNTERS['yf_tickers_requested']}, stooq={_COUNTERS['stooq_calls']})")
         return out
+
+def ingest_series(ticker, series, log=None):
+    """Merge an externally fetched adjusted-close series into the store.
+
+    Exists for the Phase A benchmark series: benchmarks are served by
+    the date-partitioned StepCache on most runs, so they never flow
+    through get_closes and would never persist here (VOO was absent
+    from the store entirely until 2026-12-02 for exactly this reason).
+    Phase A ingests the series it actually used, on a cache hit or
+    miss alike, so the store always carries the benchmarks. Uses the
+    same overlap-rescale merge and meta bookkeeping as get_closes;
+    returns the stored series, or None for an empty input.
+    """
+    log = log or (lambda m: None)
+    if series is None or len(series) == 0:
+        return None
+    fresh = _clean(series)
+    if len(fresh) == 0:
+        return None
+    with _lock():
+        merged, _ = _merge(_load(ticker), fresh, log)
+        _save(ticker, merged)
+        meta = _load_meta()
+        m = dict(meta.get(ticker) or {})
+        prev = pd.Timestamp(m["deepest_start"]) if m.get("deepest_start") else None
+        first = merged.index[0]
+        m["deepest_start"] = str((min(prev, first) if prev is not None else first).date())
+        m["last_fetch_on"] = str(pd.Timestamp(datetime.now().date()).date())
+        m["last_bar"] = str(merged.index[-1].date())
+        meta[ticker] = m
+        _save_meta(meta)
+        log(f"price_store: ingested {ticker}: {len(merged)} bars "
+            f"{merged.index[0].date()}..{merged.index[-1].date()}")
+        return merged
