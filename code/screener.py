@@ -4827,78 +4827,6 @@ def build_etf_scores(closes, infos):
     return df.sort_values("base_score", ascending=False)
 
 
-_OVERLAY_NOTE_STATE = None  # per-process memo: (active, detail)
-
-def _overlay_note_active():
-    """E2-B trend-overlay state for the reader note (2026-12-02, Dan's
-    directive: the note shows only while the condition holds).
-
-    Active iff VOO's most recent close sits below its trailing
-    200-day average for the 10th consecutive trading day (two straight
-    weeks), computed at render time from the price store's VOO series
-    — read-only, no fetch. Fail-soft: any problem (no series, fewer
-    than 210 closes) means inactive, so the note stays hidden. The
-    decision is logged once per process. Test hook: env
-    OVERLAY_NOTE_ASOF=YYYY-MM-DD evaluates the state as of that date
-    (replica verification of historical states)."""
-    global _OVERLAY_NOTE_STATE
-    if _OVERLAY_NOTE_STATE is not None:
-        return _OVERLAY_NOTE_STATE[0]
-    active, detail = False, "not computed"
-    try:
-        import price_store as _ps
-        s = _ps._load("VOO")
-        if s is None or len(s) < 210:
-            detail = (f"VOO series unavailable or short "
-                      f"({0 if s is None else len(s)} closes < 210)"
-                      f" — note hidden")
-        else:
-            _asof = os.environ.get("OVERLAY_NOTE_ASOF")
-            if _asof:
-                s = s[s.index <= pd.Timestamp(_asof)]
-            if len(s) < 210:
-                detail = (f"VOO series short as of {_asof} "
-                          f"({len(s)} closes < 210) — note hidden")
-            else:
-                _ma = s.rolling(200).mean()
-                _n_below = 0
-                for _v in (s < _ma).iloc[::-1]:
-                    if _v:
-                        _n_below += 1
-                    else:
-                        break
-                active = _n_below >= 10
-                detail = (f"VOO {s.index[-1].date()} close "
-                          f"{float(s.iloc[-1]):.2f} vs 200d avg "
-                          f"{float(_ma.iloc[-1]):.2f}; {_n_below} "
-                          f"consecutive closes below — note "
-                          f"{'SHOWN' if active else 'hidden'}")
-                # Staleness alarm (2026-12-16): a dead run's leftover
-                # price-store lock froze this series at Dec 10 for
-                # four trading days and the streak silently read 5
-                # while the true count reached 9. If the newest bar
-                # is more than one business day old at render time,
-                # say so loudly in the log line the run report reads.
-                try:
-                    import numpy as _np
-                    _age = int(_np.busday_count(
-                        s.index[-1].date(),
-                        pd.Timestamp.now().normalize().date()))
-                    if _age > 1 and not _asof:
-                        detail += (f" — WARNING: VOO data is {_age} "
-                                   f"business days stale, streak may "
-                                   f"be wrong")
-                except Exception:
-                    pass
-    except Exception as _e:
-        detail = f"state computation failed ({_e}) — note hidden"
-    _OVERLAY_NOTE_STATE = (active, detail)
-    try:
-        log(f"  overlay note state: {detail}")
-    except Exception:
-        pass
-    return active
-
 
 def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                   honorable=None, market_chat=None, watchlist_chat=None):
@@ -5305,31 +5233,6 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                 'back to holders within about a month, and holders '
                 'usually do at least as well waiting for that payout '
                 'as selling right away.</p></div>\n')
-        if si == 1 and _overlay_note_active():
-            # TREND-OVERLAY RECOMMENDATION (2026-12-02, Dan's
-            # directives): reader-facing copy only, rendered with the
-            # fund list on both pages (daily and watchlist share this
-            # renderer). It describes a tested holding rule a reader
-            # may choose to follow; it changes no picks, scores, or
-            # ratings. DYNAMIC since the same evening (Dan: "when the
-            # sp500 is under then this message appears"): the block
-            # renders only while _overlay_note_active() holds — VOO
-            # below its trailing 200-day average for 10 consecutive
-            # trading days, read from the price store at render time.
-            # Evidence: the verified E2-B study (worst falls about a
-            # third shallower on the tested path, little cost in calm
-            # periods). Copy follows COPY_PHILOSOPHY.md.
-            rows_html += (
-                '<div class="note"><p><b>A steadier way to hold '
-                'these funds.</b> When the S&amp;P 500 has spent two '
-                'straight weeks below its average price over the '
-                'last 200 days, holding about half of the money in '
-                'these funds as cash until the market climbs back '
-                'above that average cut the worst falls by about a '
-                'third in past testing, and cost little in the calm '
-                'periods tested. It is a choice about how much to '
-                'hold, not a change to which funds are listed.'
-                '</p></div>\n')
     # YOUR PORTFOLIO (2026-12-14, Dan's directive): watchlist page
     # only. portfolio_alloc.py reads holdings.json, tests other
     # spreads of the same money across the same names on past
@@ -12983,8 +12886,7 @@ def main():
     # through price_store.get_closes and never persist in the price
     # store (VOO was missing from it entirely). Ingest the series this
     # run actually used, hit or miss, so the store always carries the
-    # benchmarks — the chart's trend-overlay note reads VOO's state
-    # from the store at render time.
+    # benchmarks with fresh tails for any later reader.
     try:
         import price_store as _price_store
         for _bt, _bs in (bench_closes or {}).items():
