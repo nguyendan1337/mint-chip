@@ -260,273 +260,120 @@ a.navbtn:hover { background:
   .cf::before { font-weight: 400; }
   .cf, .stab { text-align: left; font-size: 16px; }
 }
+.mint-table th, .mint-table td { text-align: right !important; }
+.mint-table th { cursor: pointer; }
+.mint-table tr.pick { cursor: pointer; }
+.mint-table tr.pick:hover td { background: rgba(255,213,79,0.05); }
+.mint-table .c-rank { color: #ffd54f; font-weight: 600; }
+.mint-table.stock .c-tick { color: #7dd3fc; font-weight: 700; letter-spacing: 0.03em; }
+.mint-table.etf .c-tick { color: #c4b5fd; font-weight: 700; letter-spacing: 0.03em; }
+.mint-table .c-sec { color: #a8b3a8; }
+.mint-table .c-ev { color: #ffd54f; font-weight: 700; }
+.mint-table tr.detail td { text-align: left !important; white-space: normal;
+  line-height: 1.55; color: #cfd6cf; }
+.mint-table .detail-name { color: #ffd54f; }
+.mint-hint { margin: 10px 0 0; }
 </style></head>
 <body>
 <h1>Mint <span class="chip">(Chip)</span></h1>
 <div class="tagline">Straight from the Mint.</div>
-<div class="subhead">Top picks vs VGT (stocks) / VOO (ETFs), 2026-12-17 10:26pm PT</div>
+<div class="subhead">Top picks vs VGT (stocks) / VOO (ETFs), 2026-12-18 8:57am PT</div>
 <div class="navwrap"><a class="navbtn" href="watchlist.html">Dan&apos;s watchlist &rarr;</a></div>
-<h2>Top 10 stocks (most confident)</h2>
-<div class="sortctl" data-pl="pl0"><span>Sort by:</span> <button class="sbtn" data-k="r1y">1-year return</button><button class="sbtn on" data-k="ev">Expected return</button></div>
-
-<div class="row head">
-  <div># / Ticker / Name</div><div>Sector / Category</div>
-  <div>1-year return</div><div>Expected return</div>
-  <div>Confidence</div><div>Stability</div>
-</div>
-<div class="picklist" id="pl0">
-
-<div class="row k-stock has-blurb" data-ev="0.149904" data-r1y="0.07530605331772566">
-  <div class="id"><span class="rank">1</span>
-    <span class="tick">AMH</span>
-    <span class="nm">American Homes 4 Rent</span><span class="chev" title="Tap to expand">▸</span></div>
-  <div class="sec">Real Estate</div>
-  <div class="cell" data-cap="1-year return"><div class="lbl r1y">+7.5%</div><div class="track"><div class="bar pos" style="width:5.0%"></div></div></div>
-  <div class="cell" data-cap="Expected return"><div class="lbl est">+15.0%</div><div class="track"><div class="bar est" style="width:65.8%"></div></div></div>
-  <div class="cf" data-cap="Confidence">64%</div>
-  <div class="stab" data-cap="Stability">A</div>
-  <div class="blurb"><div class="mc-what">American Homes 4 Rent owns, develops, renovates, leases and manages single-family rental homes across the Southeast, Midwest, Southwest and Mountain West. It owned more than 61,000 homes as of September 30, 2026.</div><div class="mc-why">High mortgage rates after the Federal Reserve raised rates on December 9 keep many families renting longer, which supports demand for well located houses even while inflation stays at 3.7%. The company raised its full-year forecast for a second straight quarter, with the midpoint up about 5.3%, and kept 96% of its established homes occupied. The risk is new housing rules taking effect in January 2027, which could limit how it grows its portfolio.</div></div>
-</div>
-
-<div class="row k-stock has-blurb" data-ev="0.149904" data-r1y="0.10179751389085268">
-  <div class="id"><span class="rank">2</span>
-    <span class="tick">SUNB</span>
-    <span class="nm">Sunbelt Rentals Holdings, Inc.</span><span class="chev" title="Tap to expand">▸</span></div>
-  <div class="sec">Industrials</div>
-  <div class="cell" data-cap="1-year return"><div class="lbl r1y">+10.2%</div><div class="track"><div class="bar pos" style="width:6.8%"></div></div></div>
-  <div class="cell" data-cap="Expected return"><div class="lbl est">+15.0%</div><div class="track"><div class="bar est" style="width:65.8%"></div></div></div>
-  <div class="cf" data-cap="Confidence">64%</div>
-  <div class="stab" data-cap="Stability">B</div>
-  <div class="blurb"><div class="mc-what">Sunbelt Rentals rents construction, industrial and general equipment, from excavators and forklifts to power, climate control and temporary structures. It operates mainly in North America, with a smaller business in the United Kingdom.</div><div class="mc-why">Large building and industrial projects still need rented machines, and renting lets customers avoid buying costly equipment while borrowing stays expensive. Its latest quarter was a record, with revenue up 12.8% and specialty rentals up 25.7%, and it raised its full-year forecast for a second straight quarter. A slowdown in construction would hurt, because Sunbelt must keep spending to maintain and expand its fleet.</div></div>
-</div>
-
-<div class="row k-stock has-blurb" data-ev="0.13325800000000002" data-r1y="0.15013005832935478">
-  <div class="id"><span class="rank">3</span>
-    <span class="tick">MA</span>
-    <span class="nm">Mastercard Incorporated</span><span class="chev" title="Tap to expand">▸</span></div>
-  <div class="sec">Financial Services</div>
-  <div class="cell" data-cap="1-year return"><div class="lbl r1y">+15.0%</div><div class="track"><div class="bar pos" style="width:10.0%"></div></div></div>
-  <div class="cell" data-cap="Expected return"><div class="lbl est">+13.3%</div><div class="track"><div class="bar est" style="width:58.5%"></div></div></div>
-  <div class="cf" data-cap="Confidence">78%</div>
-  <div class="stab" data-cap="Stability">A</div>
-  <div class="blurb"><div class="mc-what">Mastercard runs payment technology that lets people, merchants, banks, businesses and governments move money by card and other digital methods. Its services cover credit, debit and prepaid payments, bill payment and related tools for issuers and merchants.</div><div class="mc-why">People keep shifting everyday spending from cash to cards and phones, and that habit holds up better than big purchases when rates rise and inflation squeezes budgets. Revenue rose 14% in the latest quarter, and the company raised its full-year forecast to low double digit revenue growth. The main risk is regulation of card fees and other payment rules, which could trim what it earns on each transaction.</div></div>
-</div>
-
-<div class="row k-stock has-blurb" data-ev="0.129814" data-r1y="0.2403881747188108">
-  <div class="id"><span class="rank">4</span>
-    <span class="tick">V</span>
-    <span class="nm">Visa Inc.</span><span class="chev" title="Tap to expand">▸</span></div>
-  <div class="sec">Financial Services</div>
-  <div class="cell" data-cap="1-year return"><div class="lbl r1y">+24.0%</div><div class="track"><div class="bar pos" style="width:16.0%"></div></div></div>
-  <div class="cell" data-cap="Expected return"><div class="lbl est">+13.0%</div><div class="track"><div class="bar est" style="width:56.9%"></div></div></div>
-  <div class="cf" data-cap="Confidence">74%</div>
-  <div class="stab" data-cap="Stability">A</div>
-  <div class="blurb"><div class="mc-what">Visa operates a payment network that authorizes, clears and settles card transactions around the world. It also offers tap to pay, online checkout, money movement and services for banks and merchants.</div><div class="mc-why">Holiday spending and the steady move away from cash give Visa a small cut of a huge number of everyday purchases, a steadier place to be when markets swing. Card volume linked to digital dollars rose more than 150% from a year earlier, showing new payment habits are adding to its core business. A court decision on card swipe fees is the clear risk, since a rejection could send the issue to trial in 2027.</div></div>
-</div>
-
-<div class="row k-stock has-blurb" data-ev="0.129814" data-r1y="0.280269036358173">
-  <div class="id"><span class="rank">5</span>
-    <span class="tick">LLY</span>
-    <span class="nm">Eli Lilly and Company</span><span class="chev" title="Tap to expand">▸</span></div>
-  <div class="sec">Healthcare</div>
-  <div class="cell" data-cap="1-year return"><div class="lbl r1y">+28.0%</div><div class="track"><div class="bar pos" style="width:18.7%"></div></div></div>
-  <div class="cell" data-cap="Expected return"><div class="lbl est">+13.0%</div><div class="track"><div class="bar est" style="width:56.9%"></div></div></div>
-  <div class="cf" data-cap="Confidence">74%</div>
-  <div class="stab" data-cap="Stability">B</div>
-  <div class="blurb"><div class="mc-what">Eli Lilly discovers, makes and sells medicines for diabetes, obesity, cancer and other conditions. Its best known products include Mounjaro and Trulicity for type 2 diabetes and Zepbound for obesity.</div><div class="mc-why">Demand for diabetes and obesity treatment keeps growing as doctors and patients look for medicines that help control weight and blood sugar. A new diabetes medicine won approval on December 11, adding to very strong volume growth and repeated forecast raises. The risk is concentration, because about two thirds of revenue rests on a small group of products while realized prices are falling.</div></div>
-</div>
-
-<div class="row k-stock has-blurb" data-ev="0.128092" data-r1y="0.21349048883777888">
-  <div class="id"><span class="rank">6</span>
-    <span class="tick">AAPL</span>
-    <span class="nm">Apple Inc.</span><span class="chev" title="Tap to expand">▸</span></div>
-  <div class="sec">Technology</div>
-  <div class="cell" data-cap="1-year return"><div class="lbl r1y">+21.3%</div><div class="track"><div class="bar pos" style="width:14.2%"></div></div></div>
-  <div class="cell" data-cap="Expected return"><div class="lbl est">+12.8%</div><div class="track"><div class="bar est" style="width:56.2%"></div></div></div>
-  <div class="cf" data-cap="Confidence">72%</div>
-  <div class="stab" data-cap="Stability">A</div>
-  <div class="blurb"><div class="mc-what">Apple designs and sells iPhones, Mac computers, iPads, watches, earbuds and accessories worldwide. It also runs services such as the App Store, cloud storage, support plans and advertising.</div><div class="mc-why">The December 17 rebound in technology shares helps, but Apple also has a steadier base because owners keep buying services and eventually replace phones they use every day. iPhone sales rose 17% in the September quarter, and December quarter revenue is guided up 7% to 10%. Rising memory chip costs could squeeze profits into 2027 and delay some phone production.</div></div>
-</div>
-
-<div class="row k-stock has-blurb" data-ev="0.128092" data-r1y="0.34460444872495555">
-  <div class="id"><span class="rank">7</span>
-    <span class="tick">CAH</span>
-    <span class="nm">Cardinal Health, Inc.</span><span class="chev" title="Tap to expand">▸</span></div>
-  <div class="sec">Healthcare</div>
-  <div class="cell" data-cap="1-year return"><div class="lbl r1y">+34.5%</div><div class="track"><div class="bar pos" style="width:23.0%"></div></div></div>
-  <div class="cell" data-cap="Expected return"><div class="lbl est">+12.8%</div><div class="track"><div class="bar est" style="width:56.2%"></div></div></div>
-  <div class="cf" data-cap="Confidence">72%</div>
-  <div class="stab" data-cap="Stability">B</div>
-  <div class="blurb"><div class="mc-what">Cardinal Health distributes medicines and medical products to hospitals, pharmacies, surgery centers, laboratories and patients at home. It also provides services that help drug makers and health care providers manage specialty medicines and pharmacy operations.</div><div class="mc-why">People need prescriptions and medical supplies in good markets and bad, so distribution tends to hold up when inflation and higher rates unsettle other businesses. Its profit measure rose 28% in the latest quarter, it raised its forecast, and a major distribution deal with CVS was extended through 2032. Thin margins leave little room if labor, transport or drug costs rise faster than it can pass them on.</div></div>
-</div>
-
-<div class="row k-stock has-blurb" data-ev="0.12637" data-r1y="0.08816073136039648">
-  <div class="id"><span class="rank">8</span>
-    <span class="tick">WM</span>
-    <span class="nm">Waste Management, Inc.</span><span class="chev" title="Tap to expand">▸</span></div>
-  <div class="sec">Industrials</div>
-  <div class="cell" data-cap="1-year return"><div class="lbl r1y">+8.8%</div><div class="track"><div class="bar pos" style="width:5.9%"></div></div></div>
-  <div class="cell" data-cap="Expected return"><div class="lbl est">+12.6%</div><div class="track"><div class="bar est" style="width:55.4%"></div></div></div>
-  <div class="cf" data-cap="Confidence">70%</div>
-  <div class="stab" data-cap="Stability">A</div>
-  <div class="blurb"><div class="mc-what">Waste Management collects trash and recyclable materials for homes, businesses, factories and cities. It also runs transfer stations, recycling plants, landfills and facilities that turn landfill gas into electricity and renewable natural gas.</div><div class="mc-why">Trash pickup is a weekly necessity, which gives the business unusual steadiness while the Federal Reserve fights 3.7% inflation with higher rates. Core prices rose 5.8%, well above its cost increases, and savings from a recent acquisition are arriving about six months early. Recycling prices and fuel costs can swing, and local contracts limit how fast it can raise prices in some places.</div></div>
-</div>
-
-<div class="row k-stock has-blurb" data-ev="0.12637" data-r1y="0.16015436581521358">
-  <div class="id"><span class="rank">9</span>
-    <span class="tick">DIS</span>
-    <span class="nm">The Walt Disney Company</span><span class="chev" title="Tap to expand">▸</span></div>
-  <div class="sec">Communication Services</div>
-  <div class="cell" data-cap="1-year return"><div class="lbl r1y">+16.0%</div><div class="track"><div class="bar pos" style="width:10.7%"></div></div></div>
-  <div class="cell" data-cap="Expected return"><div class="lbl est">+12.6%</div><div class="track"><div class="bar est" style="width:55.4%"></div></div></div>
-  <div class="cf" data-cap="Confidence">70%</div>
-  <div class="stab" data-cap="Stability">B</div>
-  <div class="blurb"><div class="mc-what">Disney makes and distributes films and television through brands including ABC, Pixar, Marvel, Lucasfilm and National Geographic, and runs streaming services. It also operates sports networks and theme park and travel experiences.</div><div class="mc-why">Families still pay for familiar stories, live sports and park trips, giving Disney several ways to earn when one part of entertainment cools. Revenue rose 16% in the latest quarter, streaming profit nearly doubled, and its parks business set a record. A new chief executive and changing viewing habits are the risks, especially if households cut streaming or park spending.</div></div>
-</div>
-
-<div class="row k-stock has-blurb" data-ev="0.124648" data-r1y="0.6206368695718034">
-  <div class="id"><span class="rank">10</span>
-    <span class="tick">LNG</span>
-    <span class="nm">Cheniere Energy, Inc.</span><span class="chev" title="Tap to expand">▸</span></div>
-  <div class="sec">Energy</div>
-  <div class="cell" data-cap="1-year return"><div class="lbl r1y">+62.1%</div><div class="track"><div class="bar pos" style="width:41.4%"></div></div></div>
-  <div class="cell" data-cap="Expected return"><div class="lbl est">+12.5%</div><div class="track"><div class="bar est" style="width:54.7%"></div></div></div>
-  <div class="cf" data-cap="Confidence">68%</div>
-  <div class="stab" data-cap="Stability">B</div>
-  <div class="blurb"><div class="mc-what">Cheniere Energy owns liquefied natural gas terminals in Louisiana and Texas, where natural gas is cooled for shipment overseas. It also owns pipelines that connect those terminals to major gas supply networks.</div><div class="mc-why">The war around the Strait of Hormuz has made secure gas supplies more valuable, and buyers want long term contracts from United States terminals. Cheniere raised its 2026 profit forecast for a third time, and about 95% of its capacity is contracted into the 2030s. New global supply could soften gas prices, which is why one major bank turned more cautious this week.</div></div>
-</div>
-</div>
+<style>
+.pf-wrap { margin-top: 6px; }
+.pf-card { position: relative; overflow: hidden; margin-bottom: 12px;
+  border: 1px solid rgba(255,255,255,0.14); border-radius: 16px;
+  background: rgba(255,255,255,0.028);
+  box-shadow: 0 8px 28px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.18);
+  padding: 16px 18px; }
+.pf-lead { font-size: 16px; color: #cfd6cf; line-height: 1.6; margin: 0 0 6px; }
+.pf-lead b { color: var(--gold); }
+.pf-sub { font-size: 14px; color: #93a093; line-height: 1.55; margin: 0 0 12px; }
+.pf-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.pf-table { width: 100%; border-collapse: collapse; font-size: 15px;
+  color: #cfd6cf; min-width: 560px; }
+.pf-table th { font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; color: #93a093; text-align: right;
+  padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,0.14);
+  white-space: nowrap; }
+.pf-table th:first-child { text-align: left; }
+.pf-table td { text-align: right; padding: 7px 8px; white-space: nowrap;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  font-variant-numeric: tabular-nums; }
+.pf-table td:first-child { text-align: left; font-weight: 600; }
+.pf-table tr.pf-rec td { background: rgba(255,213,79,0.07); }
+.pf-table tr.pf-rec td:first-child { color: var(--gold); }
+.pf-pos { color: #4ade80; }
+.pf-neg { color: #f87171; }
+.pf-moves { list-style: none; margin: 0; padding: 0; }
+.pf-moves li { display: flex; flex-wrap: wrap; gap: 4px 10px;
+  align-items: baseline; padding: 8px 2px; font-size: 16px;
+  color: #cfd6cf; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.pf-moves li:last-child { border-bottom: none; }
+.pf-act { font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+  border-radius: 8px; padding: 2px 8px; white-space: nowrap; }
+.pf-act.sell { color: #f87171; background: rgba(248,113,113,0.10);
+  border: 1px solid rgba(248,113,113,0.35); }
+.pf-act.buy { color: #4ade80; background: rgba(74,222,128,0.10);
+  border: 1px solid rgba(74,222,128,0.35); }
+.pf-tick { font-weight: 700; letter-spacing: 0.03em; }
+.pf-amt { font-weight: 700; font-variant-numeric: tabular-nums; }
+.pf-to { color: #93a093; font-size: 14px; }
+.pf-tag { color: #93a093; font-size: 13px; font-style: italic; }
+.pf-hold { min-width: 430px; }
+@media (max-width: 700px) {
+  .pf-card { padding: 14px 12px; }
+  .pf-table, .pf-hold { min-width: 0; font-size: 12px; }
+  .pf-table th, .pf-table td { padding: 6px 3px; white-space: normal; }
+  .pf-table th { font-size: 9px; letter-spacing: 0.04em; }
+}
+</style><h2>Top 10 stocks (most confident)</h2>
+<div class="pf-wrap"><div class="pf-card"><div class="pf-scroll"><table class="pf-table mint-table stock" id="pl0"><tr><th data-best="asc">Rank</th><th data-best="asc">Ticker</th><th data-best="asc">Sector</th><th data-best="desc">Past year</th><th data-best="desc">Expected return</th><th data-best="desc">Confidence</th><th data-best="asc">Stability</th></tr>
+<tr class="pick"><td class="c-rank">1</td><td class="c-tick">AMH</td><td class="c-sec">Real Estate</td><td class="pf-pos">+7.5%</td><td class="c-ev">+15.0%</td><td>64%</td><td>A</td></tr>
+<tr class="detail" style="display:none"><td colspan="7"><b class="detail-name">American Homes 4 Rent</b><br>American Homes 4 Rent owns, develops, renovates, leases and manages single-family rental homes across the Southeast, Midwest, Southwest and Mountain West. It owned more than 61,000 homes as of September 30, 2026.<br>High mortgage rates after the Federal Reserve raised rates on December 9 keep many families renting longer, which supports demand for well located houses even while inflation stays at 3.7%. The company raised its full-year forecast for a second straight quarter, with the midpoint up about 5.3%, and kept 96% of its established homes occupied. The risk is new housing rules taking effect in January 2027, which could limit how it grows its portfolio.</td></tr>
+<tr class="pick"><td class="c-rank">2</td><td class="c-tick">SUNB</td><td class="c-sec">Industrials</td><td class="pf-pos">+10.2%</td><td class="c-ev">+15.0%</td><td>64%</td><td>B</td></tr>
+<tr class="detail" style="display:none"><td colspan="7"><b class="detail-name">Sunbelt Rentals Holdings, Inc.</b><br>Sunbelt Rentals rents construction, industrial and general equipment, from excavators and forklifts to power, climate control and temporary structures. It operates mainly in North America, with a smaller business in the United Kingdom.<br>Large building and industrial projects still need rented machines, and renting lets customers avoid buying costly equipment while borrowing stays expensive. Its latest quarter was a record, with revenue up 12.8% and specialty rentals up 25.7%, and it raised its full-year forecast for a second straight quarter. A slowdown in construction would hurt, because Sunbelt must keep spending to maintain and expand its fleet.</td></tr>
+<tr class="pick"><td class="c-rank">3</td><td class="c-tick">MA</td><td class="c-sec">Financial Services</td><td class="pf-pos">+15.0%</td><td class="c-ev">+13.3%</td><td>78%</td><td>A</td></tr>
+<tr class="detail" style="display:none"><td colspan="7"><b class="detail-name">Mastercard Incorporated</b><br>Mastercard runs payment technology that lets people, merchants, banks, businesses and governments move money by card and other digital methods. Its services cover credit, debit and prepaid payments, bill payment and related tools for issuers and merchants.<br>People keep shifting everyday spending from cash to cards and phones, and that habit holds up better than big purchases when rates rise and inflation squeezes budgets. Revenue rose 14% in the latest quarter, and the company raised its full-year forecast to low double digit revenue growth. The main risk is regulation of card fees and other payment rules, which could trim what it earns on each transaction.</td></tr>
+<tr class="pick"><td class="c-rank">4</td><td class="c-tick">V</td><td class="c-sec">Financial Services</td><td class="pf-pos">+24.0%</td><td class="c-ev">+13.0%</td><td>74%</td><td>A</td></tr>
+<tr class="detail" style="display:none"><td colspan="7"><b class="detail-name">Visa Inc.</b><br>Visa operates a payment network that authorizes, clears and settles card transactions around the world. It also offers tap to pay, online checkout, money movement and services for banks and merchants.<br>Holiday spending and the steady move away from cash give Visa a small cut of a huge number of everyday purchases, a steadier place to be when markets swing. Card volume linked to digital dollars rose more than 150% from a year earlier, showing new payment habits are adding to its core business. A court decision on card swipe fees is the clear risk, since a rejection could send the issue to trial in 2027.</td></tr>
+<tr class="pick"><td class="c-rank">5</td><td class="c-tick">LLY</td><td class="c-sec">Healthcare</td><td class="pf-pos">+28.0%</td><td class="c-ev">+13.0%</td><td>74%</td><td>B</td></tr>
+<tr class="detail" style="display:none"><td colspan="7"><b class="detail-name">Eli Lilly and Company</b><br>Eli Lilly discovers, makes and sells medicines for diabetes, obesity, cancer and other conditions. Its best known products include Mounjaro and Trulicity for type 2 diabetes and Zepbound for obesity.<br>Demand for diabetes and obesity treatment keeps growing as doctors and patients look for medicines that help control weight and blood sugar. A new diabetes medicine won approval on December 11, adding to very strong volume growth and repeated forecast raises. The risk is concentration, because about two thirds of revenue rests on a small group of products while realized prices are falling.</td></tr>
+<tr class="pick"><td class="c-rank">6</td><td class="c-tick">AAPL</td><td class="c-sec">Technology</td><td class="pf-pos">+21.3%</td><td class="c-ev">+12.8%</td><td>72%</td><td>A</td></tr>
+<tr class="detail" style="display:none"><td colspan="7"><b class="detail-name">Apple Inc.</b><br>Apple designs and sells iPhones, Mac computers, iPads, watches, earbuds and accessories worldwide. It also runs services such as the App Store, cloud storage, support plans and advertising.<br>The December 17 rebound in technology shares helps, but Apple also has a steadier base because owners keep buying services and eventually replace phones they use every day. iPhone sales rose 17% in the September quarter, and December quarter revenue is guided up 7% to 10%. Rising memory chip costs could squeeze profits into 2027 and delay some phone production.</td></tr>
+<tr class="pick"><td class="c-rank">7</td><td class="c-tick">CAH</td><td class="c-sec">Healthcare</td><td class="pf-pos">+34.5%</td><td class="c-ev">+12.8%</td><td>72%</td><td>B</td></tr>
+<tr class="detail" style="display:none"><td colspan="7"><b class="detail-name">Cardinal Health, Inc.</b><br>Cardinal Health distributes medicines and medical products to hospitals, pharmacies, surgery centers, laboratories and patients at home. It also provides services that help drug makers and health care providers manage specialty medicines and pharmacy operations.<br>People need prescriptions and medical supplies in good markets and bad, so distribution tends to hold up when inflation and higher rates unsettle other businesses. Its profit measure rose 28% in the latest quarter, it raised its forecast, and a major distribution deal with CVS was extended through 2032. Thin margins leave little room if labor, transport or drug costs rise faster than it can pass them on.</td></tr>
+<tr class="pick"><td class="c-rank">8</td><td class="c-tick">WM</td><td class="c-sec">Industrials</td><td class="pf-pos">+8.8%</td><td class="c-ev">+12.6%</td><td>70%</td><td>A</td></tr>
+<tr class="detail" style="display:none"><td colspan="7"><b class="detail-name">Waste Management, Inc.</b><br>Waste Management collects trash and recyclable materials for homes, businesses, factories and cities. It also runs transfer stations, recycling plants, landfills and facilities that turn landfill gas into electricity and renewable natural gas.<br>Trash pickup is a weekly necessity, which gives the business unusual steadiness while the Federal Reserve fights 3.7% inflation with higher rates. Core prices rose 5.8%, well above its cost increases, and savings from a recent acquisition are arriving about six months early. Recycling prices and fuel costs can swing, and local contracts limit how fast it can raise prices in some places.</td></tr>
+<tr class="pick"><td class="c-rank">9</td><td class="c-tick">DIS</td><td class="c-sec">Communication Services</td><td class="pf-pos">+16.0%</td><td class="c-ev">+12.6%</td><td>70%</td><td>B</td></tr>
+<tr class="detail" style="display:none"><td colspan="7"><b class="detail-name">The Walt Disney Company</b><br>Disney makes and distributes films and television through brands including ABC, Pixar, Marvel, Lucasfilm and National Geographic, and runs streaming services. It also operates sports networks and theme park and travel experiences.<br>Families still pay for familiar stories, live sports and park trips, giving Disney several ways to earn when one part of entertainment cools. Revenue rose 16% in the latest quarter, streaming profit nearly doubled, and its parks business set a record. A new chief executive and changing viewing habits are the risks, especially if households cut streaming or park spending.</td></tr>
+<tr class="pick"><td class="c-rank">10</td><td class="c-tick">LNG</td><td class="c-sec">Energy</td><td class="pf-pos">+62.1%</td><td class="c-ev">+12.5%</td><td>68%</td><td>B</td></tr>
+<tr class="detail" style="display:none"><td colspan="7"><b class="detail-name">Cheniere Energy, Inc.</b><br>Cheniere Energy owns liquefied natural gas terminals in Louisiana and Texas, where natural gas is cooled for shipment overseas. It also owns pipelines that connect those terminals to major gas supply networks.<br>The war around the Strait of Hormuz has made secure gas supplies more valuable, and buyers want long term contracts from United States terminals. Cheniere raised its 2026 profit forecast for a third time, and about 95% of its capacity is contracted into the 2030s. New global supply could soften gas prices, which is why one major bank turned more cautious this week.</td></tr>
+</table></div><p class="pf-sub mint-hint">Tap a row to expand its thesis. Click a column name to sort.</p></div></div>
 <h2>Top 10 ETFs (most confident)</h2>
 <p class="framing">These funds are ranked by expected return over the next year, shown on each row as the Expected Ranked Return. The ETF Score is a quality grade: a fund needs 50 or more to be eligible, but the score does not set the order.</p>
-<div class="sortctl" data-pl="pl1"><span>Sort by:</span> <button class="sbtn" data-k="r1y">1-year return</button><button class="sbtn on" data-k="exp">Expected ranked return</button><button class="sbtn" data-k="ev">ETF score</button></div>
-
-<div class="row head">
-  <div># / Ticker / Name</div><div>Sector / Category</div>
-  <div>1-year return</div><div>Expected Ranked Return</div>
-  <div>ETF score</div><div>Stability</div>
-</div>
-<div class="picklist" id="pl1">
-
-<div class="row k-etf nocf err has-blurb" data-ev="60.48013524936602" data-r1y="0.1314173653798918" data-exp="0.0021609569476986955">
-  <div class="id"><span class="frank">1</span>
-    <span class="tick">VFVA</span>
-    <span class="nm">Vanguard U.S. Value Factor ETF Shares</span><span class="chev" title="Tap to expand">▸</span></div>
-  <div class="sec">Mid-Cap Value</div>
-  <div class="cell" data-cap="1-year return"><div class="lbl r1y">+13.1%</div><div class="track"><div class="bar pos" style="width:8.8%"></div></div></div>
-  <div class="cell" data-cap="Expected Ranked Return"><div class="lbl est">100.2</div><div class="track"><div class="bar est" style="width:25.1%"></div></div></div>
-  <div class="cf" data-cap="ETF score">60.5</div>
-  <div class="stab" data-cap="Stability">A</div>
-  <div class="blurb"><div class="mc-what">VFVA picks United States stocks that look inexpensive compared with measures of their underlying business value. It normally keeps at least 80% of its money in those value stocks.</div><div class="mc-why">With the Federal Reserve raising rates and inflation at 3.7%, cheaper stocks with steadier earnings can hold up better than expensive growth names. Money has been rotating toward value shares in December, even as technology rebounded on December 17. Value stocks can stay cheap for a long time if their businesses keep disappointing.</div></div>
-</div>
-
-<div class="row k-etf nocf err has-blurb" data-ev="80.27895181741336" data-r1y="0.0840090965679181" data-exp="0.0008131784027556208">
-  <div class="id"><span class="frank">2</span>
-    <span class="tick">SPMD</span>
-    <span class="nm">State Street SPDR Portfolio S&amp;P 400 Mi</span><span class="chev" title="Tap to expand">▸</span></div>
-  <div class="sec">Mid-Cap Blend</div>
-  <div class="cell" data-cap="1-year return"><div class="lbl r1y">+8.4%</div><div class="track"><div class="bar pos" style="width:5.6%"></div></div></div>
-  <div class="cell" data-cap="Expected Ranked Return"><div class="lbl est">100.1</div><div class="track"><div class="bar est" style="width:25.0%"></div></div></div>
-  <div class="cf" data-cap="ETF score">80.3</div>
-  <div class="stab" data-cap="Stability">A</div>
-  <div class="blurb"><div class="mc-what">SPMD tracks an index of medium sized United States companies. It normally invests at least 80% of its money in the stocks in that index.</div><div class="mc-why">Medium sized companies offer a middle path between giant technology firms and fragile small businesses, which can help when markets are unsettled. Money has flowed in steadily, with about $767 million added over three months to December 11. Higher borrowing costs still weigh on mid sized firms, so earnings could disappoint if the economy slows.</div></div>
-</div>
-
-<div class="row k-etf nocf err has-blurb" data-ev="67.50633981403213" data-r1y="0.09196509147935816" data-exp="-0.0004882081664860295">
-  <div class="id"><span class="frank">3</span>
-    <span class="tick">XLB</span>
-    <span class="nm">State Street Materials Select Sector S</span><span class="chev" title="Tap to expand">▸</span></div>
-  <div class="sec">Natural Resources</div>
-  <div class="cell" data-cap="1-year return"><div class="lbl r1y">+9.2%</div><div class="track"><div class="bar pos" style="width:6.1%"></div></div></div>
-  <div class="cell" data-cap="Expected Ranked Return"><div class="lbl est">100.0</div><div class="track"><div class="bar est" style="width:25.0%"></div></div></div>
-  <div class="cf" data-cap="ETF score">67.5</div>
-  <div class="stab" data-cap="Stability">A</div>
-  <div class="blurb"><div class="mc-what">XLB holds companies that make chemicals, metals, packaging, paper and construction materials. It normally invests at least 95% of its money in the stocks in its materials index.</div><div class="mc-why">Materials companies can benefit when energy and commodity prices rise during the Hormuz conflict, and they sell basic inputs other industries cannot skip. The fund is up about 9% over the past year despite heavy outflows in late November and early December. Higher rates hurt cyclical businesses, and money leaving the fund shows investors remain nervous about that risk.</div></div>
-</div>
-
-<div class="row k-etf nocf err has-blurb" data-ev="80.02535925612848" data-r1y="0.10104884243959011" data-exp="-0.0018403668395502754">
-  <div class="id"><span class="frank">4</span>
-    <span class="tick">VB</span>
-    <span class="nm">Vanguard Morningstar Small-Cap ETF</span><span class="chev" title="Tap to expand">▸</span></div>
-  <div class="sec">Small Blend</div>
-  <div class="cell" data-cap="1-year return"><div class="lbl r1y">+10.1%</div><div class="track"><div class="bar pos" style="width:6.7%"></div></div></div>
-  <div class="cell" data-cap="Expected Ranked Return"><div class="lbl est">99.8</div><div class="track"><div class="bar est" style="width:25.0%"></div></div></div>
-  <div class="cf" data-cap="ETF score">80.0</div>
-  <div class="stab" data-cap="Stability">A</div>
-  <div class="blurb"><div class="mc-what">VB owns a broad basket of small United States companies in roughly the same proportions as its index. The basket spreads money across many small firms rather than betting on a few.</div><div class="mc-why">Small companies can rebound quickly when investors regain confidence, as they did in the December 17 market bounce, and broad ownership softens single company failures. Small company funds as a group took in about $9.6 billion over a month. Small firms often carry more debt, so rates at 4% to 4.25% and long term yields near 5% remain a real burden.</div></div>
-</div>
-
-<div class="row k-etf nocf err has-blurb" data-ev="58.51225697379544" data-r1y="0.39708580388501424" data-exp="-0.0018707173221459655">
-  <div class="id"><span class="frank">5</span>
-    <span class="tick">VLUE</span>
-    <span class="nm">iShares MSCI USA Value Factor ETF</span><span class="chev" title="Tap to expand">▸</span></div>
-  <div class="sec">Large Value</div>
-  <div class="cell" data-cap="1-year return"><div class="lbl r1y">+39.7%</div><div class="track"><div class="bar pos" style="width:26.5%"></div></div></div>
-  <div class="cell" data-cap="Expected Ranked Return"><div class="lbl est">99.8</div><div class="track"><div class="bar est" style="width:25.0%"></div></div></div>
-  <div class="cf" data-cap="ETF score">58.5</div>
-  <div class="stab" data-cap="Stability">A</div>
-  <div class="blurb"><div class="mc-what">VLUE is a portfolio of large and medium sized United States stocks chosen for value traits from a broad market index. It normally invests at least 80% of its money in those index stocks.</div><div class="mc-why">A value tilt fits a market worried about inflation and higher rates, because it favors companies priced more modestly than the priciest growth stocks. The fund gained about 40% over the past year, far ahead of many broad funds. One holding makes up nearly a fifth of the fund, so a setback there would hit harder than in a more even basket.</div></div>
-</div>
-
-<div class="row k-etf nocf err has-blurb" data-ev="68.50887573964498" data-r1y="0.10935902976111267" data-exp="-0.0024104670806278853">
-  <div class="id"><span class="frank">6</span>
-    <span class="tick">FREL</span>
-    <span class="nm">Fidelity MSCI Real Estate Index ETF</span><span class="chev" title="Tap to expand">▸</span></div>
-  <div class="sec">Real Estate</div>
-  <div class="cell" data-cap="1-year return"><div class="lbl r1y">+10.9%</div><div class="track"><div class="bar pos" style="width:7.3%"></div></div></div>
-  <div class="cell" data-cap="Expected Ranked Return"><div class="lbl est">99.8</div><div class="track"><div class="bar est" style="width:24.9%"></div></div></div>
-  <div class="cf" data-cap="ETF score">68.5</div>
-  <div class="stab" data-cap="Stability">A</div>
-  <div class="blurb"><div class="mc-what">FREL uses rules to buy United States real estate stocks in a broad property index. It invests at least 80% of its money in securities from that index.</div><div class="mc-why">Rent from apartments, warehouses, stores and other properties can provide steadier income when stock markets swing. The fund is up about 11% over the past year, helped by real estate strength in November. Property values and borrowing costs are sensitive to long term interest rates, so further rate rises would be a headwind.</div></div>
-</div>
-
-<div class="row k-etf nocf err has-blurb" data-ev="74.98732037193575" data-r1y="0.10365296133571356" data-exp="-0.004334650177116453">
-  <div class="id"><span class="frank">7</span>
-    <span class="tick">VBR</span>
-    <span class="nm">Vanguard Morningstar Small-Cap Value E</span><span class="chev" title="Tap to expand">▸</span></div>
-  <div class="sec">Small Value</div>
-  <div class="cell" data-cap="1-year return"><div class="lbl r1y">+10.4%</div><div class="track"><div class="bar pos" style="width:6.9%"></div></div></div>
-  <div class="cell" data-cap="Expected Ranked Return"><div class="lbl est">99.6</div><div class="track"><div class="bar est" style="width:24.9%"></div></div></div>
-  <div class="cf" data-cap="ETF score">75.0</div>
-  <div class="stab" data-cap="Stability">A</div>
-  <div class="blurb"><div class="mc-what">Vanguard&#x27;s small value fund gathers about 820 small United States companies that look inexpensive. It holds those stocks in roughly the same proportions as its index.</div><div class="mc-why">Unloved small value stocks can do well when investors rotate away from crowded technology names and look for cheaper earnings. The fund is up about 10% over the past year and spreads risk across hundreds of companies. Smaller borrowers feel high interest rates first, and the fund fell about 6% in the month to December 11.</div></div>
-</div>
-
-<div class="row k-etf nocf err has-blurb" data-ev="69.26965342349958" data-r1y="0.17799967320360643" data-exp="-0.0055376053644165145">
-  <div class="id"><span class="frank">8</span>
-    <span class="tick">FHLC</span>
-    <span class="nm">Fidelity MSCI Health Care Index ETF</span><span class="chev" title="Tap to expand">▸</span></div>
-  <div class="sec">Health</div>
-  <div class="cell" data-cap="1-year return"><div class="lbl r1y">+17.8%</div><div class="track"><div class="bar pos" style="width:11.9%"></div></div></div>
-  <div class="cell" data-cap="Expected Ranked Return"><div class="lbl est">99.4</div><div class="track"><div class="bar est" style="width:24.9%"></div></div></div>
-  <div class="cf" data-cap="ETF score">69.3</div>
-  <div class="stab" data-cap="Stability">A</div>
-  <div class="blurb"><div class="mc-what">FHLC follows an index of United States health care companies, from drug makers to medical suppliers. It invests at least 80% of its money in securities from that index.</div><div class="mc-why">Health care demand does not depend much on consumer mood, which can cushion a portfolio while inflation and rate worries unsettle markets. The fund is up about 18% over the past year. Large drug companies dominate the basket, so drug pricing politics or a failed medicine can still move the whole fund.</div></div>
-</div>
-
-<div class="row k-etf nocf err has-blurb" data-ev="78.87573964497041" data-r1y="0.2920366644388863" data-exp="-0.006150730076888816">
-  <div class="id"><span class="frank">9</span>
-    <span class="tick">DIVB</span>
-    <span class="nm">iShares Core Dividend ETF</span><span class="chev" title="Tap to expand">▸</span></div>
-  <div class="sec">Large Value</div>
-  <div class="cell" data-cap="1-year return"><div class="lbl r1y">+29.2%</div><div class="track"><div class="bar pos" style="width:19.5%"></div></div></div>
-  <div class="cell" data-cap="Expected Ranked Return"><div class="lbl est">99.4</div><div class="track"><div class="bar est" style="width:24.8%"></div></div></div>
-  <div class="cf" data-cap="ETF score">78.9</div>
-  <div class="stab" data-cap="Stability">A</div>
-  <div class="blurb"><div class="mc-what">DIVB selects United States companies that return cash to shareholders through dividend payments or share buybacks. It weights companies by total payout dollars and caps each company at 4.9% of the fund.</div><div class="mc-why">Companies that regularly return cash tend to be established earners, a useful trait when the Federal Reserve is raising rates and investors want proof over promises. The fund took in money for 10 straight days to December 14, about $310 million in that stretch, after gaining about 29% over the past year. That popularity also means new buyers may be chasing a strong run that could cool.</div></div>
-</div>
-
-<div class="row k-etf nocf err has-blurb" data-ev="72.05917159763314" data-r1y="0.1342781063652898" data-exp="-0.009566968943702046">
-  <div class="id"><span class="frank">10</span>
-    <span class="tick">FSTA</span>
-    <span class="nm">Fidelity MSCI Consumer Staples Index E</span><span class="chev" title="Tap to expand">▸</span></div>
-  <div class="sec">Consumer Defensive</div>
-  <div class="cell" data-cap="1-year return"><div class="lbl r1y">+13.4%</div><div class="track"><div class="bar pos" style="width:9.0%"></div></div></div>
-  <div class="cell" data-cap="Expected Ranked Return"><div class="lbl est">99.0</div><div class="track"><div class="bar est" style="width:24.8%"></div></div></div>
-  <div class="cf" data-cap="ETF score">72.1</div>
-  <div class="stab" data-cap="Stability">A</div>
-  <div class="blurb"><div class="mc-what">FSTA mirrors an index of United States makers of food, drinks, household goods and personal products. It invests at least 80% of its money in securities from that index.</div><div class="mc-why">People keep buying groceries, soap and toothpaste even when budgets tighten, so staples can steady a portfolio during market turbulence. The fund is up about 13% over the past year and has hovered near its high for the year as investors rotate toward defensive areas. If technology keeps rebounding and confidence returns, defensive staples may lag faster growing areas.</div></div>
-</div>
-</div>
+<div class="pf-wrap"><div class="pf-card"><div class="pf-scroll"><table class="pf-table mint-table etf" id="pl1"><tr><th data-best="asc">Rank</th><th data-best="asc">Ticker</th><th data-best="asc">Sector</th><th data-best="desc">Past year</th><th data-best="desc">Expected ranked return</th><th data-best="desc">ETF score</th><th data-best="asc">Stability</th></tr>
+<tr class="pick"><td class="c-rank">1</td><td class="c-tick">VFVA</td><td class="c-sec">Mid-Cap Value</td><td class="pf-pos">+13.1%</td><td class="c-ev">100.2</td><td>60.5</td><td>A</td></tr>
+<tr class="detail" style="display:none"><td colspan="7"><b class="detail-name">Vanguard U.S. Value Factor ETF Shares</b><br>VFVA picks United States stocks that look inexpensive compared with measures of their underlying business value. It normally keeps at least 80% of its money in those value stocks.<br>With the Federal Reserve raising rates and inflation at 3.7%, cheaper stocks with steadier earnings can hold up better than expensive growth names. Money has been rotating toward value shares in December, even as technology rebounded on December 17. Value stocks can stay cheap for a long time if their businesses keep disappointing.</td></tr>
+<tr class="pick"><td class="c-rank">2</td><td class="c-tick">SPMD</td><td class="c-sec">Mid-Cap Blend</td><td class="pf-pos">+8.4%</td><td class="c-ev">100.1</td><td>80.3</td><td>A</td></tr>
+<tr class="detail" style="display:none"><td colspan="7"><b class="detail-name">State Street SPDR Portfolio S&amp;P 400 Mid Cap ETF</b><br>SPMD tracks an index of medium sized United States companies. It normally invests at least 80% of its money in the stocks in that index.<br>Medium sized companies offer a middle path between giant technology firms and fragile small businesses, which can help when markets are unsettled. Money has flowed in steadily, with about $767 million added over three months to December 11. Higher borrowing costs still weigh on mid sized firms, so earnings could disappoint if the economy slows.</td></tr>
+<tr class="pick"><td class="c-rank">3</td><td class="c-tick">XLB</td><td class="c-sec">Natural Resources</td><td class="pf-pos">+9.2%</td><td class="c-ev">100.0</td><td>67.5</td><td>A</td></tr>
+<tr class="detail" style="display:none"><td colspan="7"><b class="detail-name">State Street Materials Select Sector SPDR ETF</b><br>XLB holds companies that make chemicals, metals, packaging, paper and construction materials. It normally invests at least 95% of its money in the stocks in its materials index.<br>Materials companies can benefit when energy and commodity prices rise during the Hormuz conflict, and they sell basic inputs other industries cannot skip. The fund is up about 9% over the past year despite heavy outflows in late November and early December. Higher rates hurt cyclical businesses, and money leaving the fund shows investors remain nervous about that risk.</td></tr>
+<tr class="pick"><td class="c-rank">4</td><td class="c-tick">VB</td><td class="c-sec">Small Blend</td><td class="pf-pos">+10.1%</td><td class="c-ev">99.8</td><td>80.0</td><td>A</td></tr>
+<tr class="detail" style="display:none"><td colspan="7"><b class="detail-name">Vanguard Morningstar Small-Cap ETF</b><br>VB owns a broad basket of small United States companies in roughly the same proportions as its index. The basket spreads money across many small firms rather than betting on a few.<br>Small companies can rebound quickly when investors regain confidence, as they did in the December 17 market bounce, and broad ownership softens single company failures. Small company funds as a group took in about $9.6 billion over a month. Small firms often carry more debt, so rates at 4% to 4.25% and long term yields near 5% remain a real burden.</td></tr>
+<tr class="pick"><td class="c-rank">5</td><td class="c-tick">VLUE</td><td class="c-sec">Large Value</td><td class="pf-pos">+39.7%</td><td class="c-ev">99.8</td><td>58.5</td><td>A</td></tr>
+<tr class="detail" style="display:none"><td colspan="7"><b class="detail-name">iShares MSCI USA Value Factor ETF</b><br>VLUE is a portfolio of large and medium sized United States stocks chosen for value traits from a broad market index. It normally invests at least 80% of its money in those index stocks.<br>A value tilt fits a market worried about inflation and higher rates, because it favors companies priced more modestly than the priciest growth stocks. The fund gained about 40% over the past year, far ahead of many broad funds. One holding makes up nearly a fifth of the fund, so a setback there would hit harder than in a more even basket.</td></tr>
+<tr class="pick"><td class="c-rank">6</td><td class="c-tick">FREL</td><td class="c-sec">Real Estate</td><td class="pf-pos">+10.9%</td><td class="c-ev">99.8</td><td>68.5</td><td>A</td></tr>
+<tr class="detail" style="display:none"><td colspan="7"><b class="detail-name">Fidelity MSCI Real Estate Index ETF</b><br>FREL uses rules to buy United States real estate stocks in a broad property index. It invests at least 80% of its money in securities from that index.<br>Rent from apartments, warehouses, stores and other properties can provide steadier income when stock markets swing. The fund is up about 11% over the past year, helped by real estate strength in November. Property values and borrowing costs are sensitive to long term interest rates, so further rate rises would be a headwind.</td></tr>
+<tr class="pick"><td class="c-rank">7</td><td class="c-tick">VBR</td><td class="c-sec">Small Value</td><td class="pf-pos">+10.4%</td><td class="c-ev">99.6</td><td>75.0</td><td>A</td></tr>
+<tr class="detail" style="display:none"><td colspan="7"><b class="detail-name">Vanguard Morningstar Small-Cap Value ETF</b><br>Vanguard&#x27;s small value fund gathers about 820 small United States companies that look inexpensive. It holds those stocks in roughly the same proportions as its index.<br>Unloved small value stocks can do well when investors rotate away from crowded technology names and look for cheaper earnings. The fund is up about 10% over the past year and spreads risk across hundreds of companies. Smaller borrowers feel high interest rates first, and the fund fell about 6% in the month to December 11.</td></tr>
+<tr class="pick"><td class="c-rank">8</td><td class="c-tick">FHLC</td><td class="c-sec">Health</td><td class="pf-pos">+17.8%</td><td class="c-ev">99.4</td><td>69.3</td><td>A</td></tr>
+<tr class="detail" style="display:none"><td colspan="7"><b class="detail-name">Fidelity MSCI Health Care Index ETF</b><br>FHLC follows an index of United States health care companies, from drug makers to medical suppliers. It invests at least 80% of its money in securities from that index.<br>Health care demand does not depend much on consumer mood, which can cushion a portfolio while inflation and rate worries unsettle markets. The fund is up about 18% over the past year. Large drug companies dominate the basket, so drug pricing politics or a failed medicine can still move the whole fund.</td></tr>
+<tr class="pick"><td class="c-rank">9</td><td class="c-tick">DIVB</td><td class="c-sec">Large Value</td><td class="pf-pos">+29.2%</td><td class="c-ev">99.4</td><td>78.9</td><td>A</td></tr>
+<tr class="detail" style="display:none"><td colspan="7"><b class="detail-name">iShares Core Dividend ETF</b><br>DIVB selects United States companies that return cash to shareholders through dividend payments or share buybacks. It weights companies by total payout dollars and caps each company at 4.9% of the fund.<br>Companies that regularly return cash tend to be established earners, a useful trait when the Federal Reserve is raising rates and investors want proof over promises. The fund took in money for 10 straight days to December 14, about $310 million in that stretch, after gaining about 29% over the past year. That popularity also means new buyers may be chasing a strong run that could cool.</td></tr>
+<tr class="pick"><td class="c-rank">10</td><td class="c-tick">FSTA</td><td class="c-sec">Consumer Defensive</td><td class="pf-pos">+13.4%</td><td class="c-ev">99.0</td><td>72.1</td><td>A</td></tr>
+<tr class="detail" style="display:none"><td colspan="7"><b class="detail-name">Fidelity MSCI Consumer Staples Index ETF</b><br>FSTA mirrors an index of United States makers of food, drinks, household goods and personal products. It invests at least 80% of its money in securities from that index.<br>People keep buying groceries, soap and toothpaste even when budgets tighten, so staples can steady a portfolio during market turbulence. The fund is up about 13% over the past year and has hovered near its high for the year as investors rotate toward defensive areas. If technology keeps rebounding and confidence returns, defensive staples may lag faster growing areas.</td></tr>
+</table></div><p class="pf-sub mint-hint">Tap a row to expand its thesis. Click a column name to sort.</p></div></div>
 <h2>Light the Fuse</h2><style>
 .pf-wrap { margin-top: 6px; }
 .pf-card { position: relative; overflow: hidden; margin-bottom: 12px;
@@ -933,5 +780,51 @@ document.querySelectorAll('.picklist').forEach(function(pl){
     row.classList.toggle('open');
   });
 });
+// Picks tables (2026-12-18): tap row expands thesis; header click
+// sorts best-first, second click flips; detail rows travel.
+document.querySelectorAll('table.mint-table').forEach(function(tbl){
+  tbl.addEventListener('click', function(e){
+    var row = e.target.closest ? e.target.closest('tr.pick') : null;
+    if(!row || !tbl.contains(row)) return;
+    var d = row.nextElementSibling;
+    if(d && d.classList.contains('detail')){
+      d.style.display = d.style.display === 'table-row' ? 'none' : 'table-row';
+    }
+  });
+  var ths = tbl.querySelectorAll('tr:first-child th');
+  ths.forEach(function(th, ci){
+    th.addEventListener('click', function(){
+      var bestAsc = th.getAttribute('data-best') === 'asc';
+      var asc = th.dataset.asc === undefined ? bestAsc : th.dataset.asc === '0';
+      ths.forEach(function(o){ delete o.dataset.asc;
+        o.textContent = o.textContent.replace(/ [▲▼]$/, ''); });
+      th.dataset.asc = asc ? '1' : '0';
+      th.textContent += asc ? ' ▲' : ' ▼';
+      var pairs = [];
+      tbl.querySelectorAll('tr.pick').forEach(function(r){
+        var d = r.nextElementSibling;
+        pairs.push([r, d && d.classList.contains('detail') ? d : null]);
+      });
+      function val(r){
+        var t = r.children[ci].textContent.trim();
+        var rates = {BUY: 3, HOLD: 2, SELL: 1, TERMINATING: 0};
+        if(t in rates) return rates[t];
+        var n = parseFloat(t.replace(/[%$,+]/g, ''));
+        return isNaN(n) ? t.toLowerCase() : n;
+      }
+      pairs.sort(function(a, b){
+        var x = val(a[0]), y = val(b[0]);
+        var c = (typeof x === 'number' && typeof y === 'number')
+          ? x - y : String(x).localeCompare(String(y));
+        return asc ? c : -c;
+      });
+      pairs.forEach(function(p){
+        tbl.appendChild(p[0]);
+        if(p[1]) tbl.appendChild(p[1]);
+      });
+    });
+  });
+});
+
 </script>
 </body></html>
