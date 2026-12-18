@@ -5319,42 +5319,115 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                     "fuse_flags.json")))
             except Exception:
                 _flags = {}
+            # TEN PICKS, FIVE SHOWN (2026-12-18, Dan directive):
+            # shortlist carries ten names; rows 6-10 sit behind a
+            # show-more control, and every row taps open into its
+            # thesis. Display only; shadow top-2 unchanged.
+            _short = (_fuse.get("shortlist")
+                      or _fuse.get("picks", []))[:10]
             _rows = []
-            for _i, _p in enumerate(
-                    _fuse.get("shortlist") or _fuse.get("picks", []), 1):
+            for _i, _p in enumerate(_short, 1):
                 _flag = _flags.get(str(_p["ticker"]), "")
                 _flag_html = (
                     f'<br><span style="color:#f59e0b;font-size:12px">'
                     f'\u2691 {_html.escape(str(_flag))}</span>'
                     if _flag else "")
+                _thesis = str(_p.get("thesis") or "").strip()
+                if not _thesis:
+                    try:
+                        from fuse_shadow import thesis_text as _tt
+                        _thesis = _tt(
+                            str(_p["ticker"]),
+                            float(_p["growth"]),
+                            float(_p["ret1y"]),
+                            float(_p.get("ret6m", 0)),
+                            str(_p.get("sector", "?")))
+                    except Exception:
+                        _thesis = ""
+                if _flag and _flag not in _thesis:
+                    _thesis = (_thesis + " Note: " + str(_flag)
+                               + ".").strip()
+                _extra = " fuse-extra" if _i > 5 else ""
                 _rows.append(
-                    f'<tr><td>{_i}. {_html.escape(str(_p["ticker"]))}'
+                    f'<tr class="fuse-pick{_extra}"'
+                    + (' style="display:none"' if _i > 5 else '')
+                    + f'><td>{_i}. {_html.escape(str(_p["ticker"]))}'
                     f'{_flag_html}</td>'
                     f'<td>${float(_p["price"]):,.2f}</td>'
                     f'<td class="pf-pos">{float(_p["growth"]) * 100:+.0f}%</td>'
                     f'<td class="pf-pos">{float(_p["ret1y"]) * 100:+.0f}%</td>'
                     f'<td class="{"pf-pos" if float(_p.get("ret6m", 0)) >= 0 else "pf-neg"}">'
                     f'{float(_p.get("ret6m", 0)) * 100:+.0f}%</td></tr>')
+                if _thesis:
+                    _rows.append(
+                        f'<tr class="fuse-detail{_extra}" '
+                        f'style="display:none">'
+                        f'<td colspan="5" style="text-align:left;'
+                        f'white-space:normal;line-height:1.55">'
+                        f'<b style="color:#ffd54f">'
+                        f'{_html.escape(str(_p["ticker"]))}</b><br>'
+                        f'{_html.escape(_thesis)}</td></tr>')
             if _rows:
                 import portfolio_alloc as _pfmod
+                _n = len(_short)
+                _toggle = ""
+                if _n > 5:
+                    _toggle = (
+                        '<button class="fuse-toggle" type="button" '
+                        'style="margin-top:10px;background:none;'
+                        'border:1px solid rgba(255,255,255,0.25);'
+                        'border-radius:8px;color:#ffd54f;'
+                        'padding:6px 14px;font-size:13px;'
+                        'cursor:pointer">'
+                        f'Show all {_n} \u2193</button>')
                 rows_html += (
                     '<h2>Light the Fuse</h2>'
-                    f'<style>{_pfmod._CSS}</style>'
+                    f'<style>{_pfmod._CSS}'
+                    '.fuse-pick{cursor:pointer}'
+                    '.fuse-pick:hover td{'
+                    'background:rgba(255,213,79,0.05)}</style>'
                     '<div class="pf-wrap"><div class="pf-card">'
                     '<p class="pf-sub">An experiment separate from Mint, '
                     'chasing explosive returns: earnings more than '
                     'doubled, three straight quarters of earnings '
-                    'gains, strongest price run. A shortlist of five '
+                    'gains, strongest price run. A shortlist of ten '
                     'to choose from; the top two are the shadow '
                     'record, held a year on paper. Far riskier than '
                     'Mint picks; shadow record started Dec 17, 2026, '
-                    'not a recommendation.</p>'
-                    '<div class="pf-scroll"><table class="pf-table">'
+                    'not a recommendation. Tap a row to expand its '
+                    'thesis.</p>'
+                    '<div class="pf-scroll"><table class="pf-table fuse-table">'
                     '<tr><th>Ticker</th><th>Price</th>'
                     '<th>Earnings growth</th><th>Past year</th>'
                     '<th>Past 6 months</th></tr>'
                     + "".join(_rows)
-                    + '</table></div></div></div>\n')
+                    + '</table></div>'
+                    + _toggle
+                    + '</div></div>\n'
+                    '<script>(function(){'
+                    'var tbl=document.querySelector(".fuse-table");'
+                    'if(!tbl)return;'
+                    'tbl.addEventListener("click",function(e){'
+                    'var row=e.target.closest?e.target.closest('
+                    '"tr.fuse-pick"):null;'
+                    'if(!row||!tbl.contains(row))return;'
+                    'var d=row.nextElementSibling;'
+                    'if(d&&d.classList.contains("fuse-detail")){'
+                    'd.style.display=d.style.display==="table-row"'
+                    '?"none":"table-row";}});'
+                    'var btn=document.querySelector(".fuse-toggle");'
+                    'if(btn){btn.addEventListener("click",function(){'
+                    'var open=tbl.classList.toggle("showall");'
+                    'tbl.querySelectorAll("tr.fuse-extra.fuse-pick")'
+                    '.forEach(function(r){'
+                    'r.style.display=open?"table-row":"none";});'
+                    'if(!open){tbl.querySelectorAll('
+                    '"tr.fuse-extra.fuse-detail").forEach('
+                    'function(r){r.style.display="none";});}'
+                    'btn.textContent=open?"Show fewer \u2191"'
+                    f':"Show all {_n} \u2193";'
+                    '});}'
+                    '})();</script>\n')
         except Exception:
             pass
     now = meta.get("asof", "")
