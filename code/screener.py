@@ -5029,6 +5029,11 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
 </div>
 """
     rows_html = ""
+    try:
+        import portfolio_alloc as _pfcss
+        rows_html += f"<style>{_pfcss._CSS}</style>"
+    except Exception:
+        pass
     _is_wl = str(meta.get("mode", "")).lower() == "watchlist"
     for si, (title, df) in enumerate(sections):
         ev_label = "ETF score" if si == 1 else "Expected return"
@@ -5077,20 +5082,40 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                 'Score is a quality grade: a fund needs 50 or '
                 'more to be eligible, but the score does not set '
                 'the order.</p>\n')
+        # PICKS TABLE (2026-12-18, Dan approved mockup): Fuse-style
+        # card table replaces pick cards. Display only.
+        _ev_head = ("Expected ranked return" if _fund_pred else ev_label)
+        _conf_head = ("ETF score" if _fund_pred else
+                      "Confidence" if si == 0 else None)
+        _cols = ["Rank", "Ticker"]
+        if _is_wl:
+            _cols.append("Rating")
+        _cols += ["Sector", "Past year", _ev_head]
+        if _conf_head:
+            _cols.append(_conf_head)
+        _cols.append("Stability")
+        _kind_cls = "stock" if si == 0 else "etf"
         rows_html += (
-            f'<div class="sortctl" data-pl="pl{si}"><span>Sort by:</span> '
-            f'<button class="sbtn" data-k="r1y">1-year return</button>'
-            f'{_exp_btn}'
-            f'<button class="sbtn{_ev_on}" data-k="ev">{ev_label}</button>'
-            f'{_rate_btn}</div>\n')
-        _hdr_label = ("Expected Ranked Return" if _fund_pred
-                      else ev_label)
-        rows_html += _header(
-            _hdr_label, show_conf=(si == 0 or _fund_pred),
-            conf_label=("ETF score" if _fund_pred
-                        else "Confidence")) + \
-            f'<div class="picklist" id="pl{si}">\n'
-        for i, (_, r) in enumerate(df.iterrows(), 1):
+            '<div class="pf-wrap"><div class="pf-card">'
+            '<div class="pf-scroll">'
+            f'<table class="pf-table mint-table {_kind_cls}" id="pl{si}">'
+            '<tr>' + "".join(
+                f'<th data-best="{"asc" if c in ("Rank", "Ticker", "Sector", "Stability") else "desc"}">{c}</th>'
+                for c in _cols) + '</tr>\n')
+        _iter_rows = list(df.iterrows())
+        if _is_wl:
+            def _wl_key(item):
+                _r = item[1]
+                _b = _bmap.get(str(_r["ticker"]).upper())
+                _rate = ({"BUY": 3, "HOLD": 2, "SELL": 1}.get(_b[2], 0)
+                         if _b and _b[0] == "wl" else 0)
+                try:
+                    _ev = float(_r.get("est_next_1y"))
+                except Exception:
+                    _ev = float("-inf")
+                return (-_rate, -_ev)
+            _iter_rows = sorted(_iter_rows, key=_wl_key)
+        for i, (_, r) in enumerate(_iter_rows, 1):
             est = r.get("est_next_1y")
             ctry = str(r.get("country") or "")
             nonus = (f' <span class="nonus" title="Domiciled in {_html.escape(ctry)}">'
@@ -5189,35 +5214,52 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                 f'  <div class="cf" data-cap="ETF score">'
                 f'{ev_fmt(est, True)}</div>\n' if _swap else "")
             _nocf = " nocf" if _kk == "etf" else ""
-            rows_html += f"""
-<div class="row k-{_kk}{_nocf}{_row_swap}{_hasb}" data-ev="{_evf}" data-r1y="{_r1yf}"{_exp_attr}{_rate_attr}>
-  <div class="id"><span class="{_rank_cls}">{i}</span>
-    <span class="tick">{_html.escape(str(r['ticker']))}</span>
-    <span class="nm">{_html.escape(str(r['name'])[:38])}{nonus}</span>{_wchip}{_chev}</div>
-  <div class="sec">{_html.escape(str(disp_sector(r['sector'], r['ticker'], _kk))[:26])}</div>
-  <div class="cell" data-cap="1-year return"><div class="{lbl(r['ret_1y'], 'r1y')}">{pct(r['ret_1y'])}</div>{bar(r['ret_1y'])}</div>
-  {_ev_cell}
-{_cf_cell}{_score_cell}  <div class="stab" data-cap="Stability">{_html.escape(str(r.get('stability', '?')))}</div>
-  {_blurb_html}
-</div>
-"""
-        rows_html += '</div>\n'  # close .picklist
-        if _fund_pred:
-            # EXPECTED RANKED RETURN (2026-12-06, Dan's naming):
-            # one short note under the fund picks defining the
-            # index the fund rows now headline. Prediction bakes
-            # only; the mentions below get no note (this one
-            # covers the page). Copy follows COPY_PHILOSOPHY.md.
+            _past = pct(r["ret_1y"])
+            _past_cls = "pf-neg" if str(_past).startswith("-") else "pf-pos"
+            if _swap:
+                _ev_disp = f"{100.0 * (1.0 + _pred):.1f}"
+                _conf_disp = ev_fmt(est, True)
+            elif _kk == "etf":
+                _ev_disp = ev_fmt(est, True)
+                _conf_disp = None
+            else:
+                _ev_disp = ev_fmt(est, False)
+                _conf_disp = conf_pct(r.get("llm_confidence"))
+            _rating_cell = f"<td>{_wchip.strip()}</td>" if _is_wl else ""
+            _conf_cell = (f"<td>{_conf_disp}</td>"
+                          if _conf_disp is not None else "")
+            _detail = ""
+            if _b:
+                if _b[0] in ("mc", "hm"):
+                    _detail_body = (f'{_html.escape(_b[1])}<br>'
+                                    f'{_html.escape(_b[2])}')
+                else:
+                    _detail_body = _html.escape(_b[1]) + (
+                        f'<br>{_b[2].title()}: {_html.escape(_b[3])}'
+                        if _b[3] else '')
+                _detail = (
+                    f'<tr class="detail" style="display:none">'
+                    f'<td colspan="{len(_cols)}">'
+                    f'<b class="detail-name">'
+                    f'{_html.escape(str(r["name"]))}</b><br>'
+                    f'{_detail_body}</td></tr>\n')
             rows_html += (
-                '<div class="note"><p><b>Expected Ranked '
-                'Return.</b> The headline figure for each fund '
-                'is an index, and 100 is the average fund in '
-                'its group. Above 100, a fund is expected to '
-                'do better than that average over the next '
-                'year by about that many points; below 100, '
-                'worse. It compares the funds with each other, '
-                'and it is not a predicted gain or '
-                'loss.</p></div>\n')
+                f'<tr class="pick">'
+                f'<td class="c-rank">{i}</td>'
+                f'<td class="c-tick">{_html.escape(str(r["ticker"]))}{nonus}</td>'
+                f'{_rating_cell}'
+                f'<td class="c-sec">{_html.escape(str(disp_sector(r["sector"], r["ticker"], _kk))[:26])}</td>'
+                f'<td class="{_past_cls}">{_past}</td>'
+                f'<td class="c-ev">{_ev_disp}</td>'
+                f'{_conf_cell}'
+                f'<td>{_html.escape(str(r.get("stability", "?")))}</td>'
+                f'</tr>\n' + _detail)
+        rows_html += ('</table></div>'
+                      '<p class="pf-sub mint-hint">Tap a row to expand its thesis. Click a column name to sort.</p>'
+                      '</div></div>\n')
+        # Expected Ranked Return explainer note removed
+        # 2026-12-17 (Dan's directive); the framing line above
+        # the fund picks still names the figure.
         if _is_wl and si == 1:
             # TERMINATING FUNDS (2026-12-04, Dan's directive): the
             # fund lifecycle rating, explained where the ratings
@@ -5258,6 +5300,63 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                     _pf_anchor, _pf_html + _pf_anchor, 1)
             else:
                 rows_html += _pf_html
+    # FUSE (2026-12-17, Dan's directive): daily page only. Separate
+    # explosive-return experiment, record-only shadow picks from
+    # fuse_shadow.jsonl (written by fuse_shadow.py). Display only:
+    # feeds no pick, rating, or gate; fails soft to "".
+    if meta.get("mode") != "watchlist":
+        try:
+            import json as _json
+            _fuse_path = os.path.join(
+                os.path.dirname(os.path.abspath(__file__)),
+                "fuse_shadow.jsonl")
+            _fuse_lines = [ln for ln in open(_fuse_path) if ln.strip()]
+            _fuse = _json.loads(_fuse_lines[-1])
+            _flags = {}
+            try:
+                _flags = _json.load(open(os.path.join(
+                    os.path.dirname(os.path.abspath(__file__)),
+                    "fuse_flags.json")))
+            except Exception:
+                _flags = {}
+            _rows = []
+            for _i, _p in enumerate(
+                    _fuse.get("shortlist") or _fuse.get("picks", []), 1):
+                _flag = _flags.get(str(_p["ticker"]), "")
+                _flag_html = (
+                    f'<br><span style="color:#f59e0b;font-size:12px">'
+                    f'\u2691 {_html.escape(str(_flag))}</span>'
+                    if _flag else "")
+                _rows.append(
+                    f'<tr><td>{_i}. {_html.escape(str(_p["ticker"]))}'
+                    f'{_flag_html}</td>'
+                    f'<td>${float(_p["price"]):,.2f}</td>'
+                    f'<td class="pf-pos">{float(_p["growth"]) * 100:+.0f}%</td>'
+                    f'<td class="pf-pos">{float(_p["ret1y"]) * 100:+.0f}%</td>'
+                    f'<td class="{"pf-pos" if float(_p.get("ret6m", 0)) >= 0 else "pf-neg"}">'
+                    f'{float(_p.get("ret6m", 0)) * 100:+.0f}%</td></tr>')
+            if _rows:
+                import portfolio_alloc as _pfmod
+                rows_html += (
+                    '<h2>Light the Fuse</h2>'
+                    f'<style>{_pfmod._CSS}</style>'
+                    '<div class="pf-wrap"><div class="pf-card">'
+                    '<p class="pf-sub">An experiment separate from Mint, '
+                    'chasing explosive returns: earnings more than '
+                    'doubled, three straight quarters of earnings '
+                    'gains, strongest price run. A shortlist of five '
+                    'to choose from; the top two are the shadow '
+                    'record, held a year on paper. Far riskier than '
+                    'Mint picks; shadow record started Dec 17, 2026, '
+                    'not a recommendation.</p>'
+                    '<div class="pf-scroll"><table class="pf-table">'
+                    '<tr><th>Ticker</th><th>Price</th>'
+                    '<th>Earnings growth</th><th>Past year</th>'
+                    '<th>Past 6 months</th></tr>'
+                    + "".join(_rows)
+                    + '</table></div></div></div>\n')
+        except Exception:
+            pass
     now = meta.get("asof", "")
     bench = meta.get("benchmark", "")
     etf_bench = meta.get("etf_benchmark", bench)
@@ -5609,7 +5708,7 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
     # stay unchanged.
     _wl_sort_js = ((
         "// Watchlist default sort: Rating, via the manual-tap path.\n"
-        "document.querySelectorAll('.sortctl').forEach(function(ctl){\n"
+        "document.querySelectorAll('.sortctl-none').forEach(function(ctl){\n"
         "  var b = ctl.querySelector('[data-k=\"rate\"]');\n"
         "  if(b) b.click();\n"
         "});\n")
@@ -5882,6 +5981,19 @@ a.navbtn:hover {{ background:
   .cf::before {{ font-weight: 400; }}
   .cf, .stab {{ text-align: left; font-size: 16px; }}
 }}
+.mint-table th, .mint-table td {{ text-align: right !important; }}
+.mint-table th {{ cursor: pointer; }}
+.mint-table tr.pick {{ cursor: pointer; }}
+.mint-table tr.pick:hover td {{ background: rgba(255,213,79,0.05); }}
+.mint-table .c-rank {{ color: #ffd54f; font-weight: 600; }}
+.mint-table.stock .c-tick {{ color: #7dd3fc; font-weight: 700; letter-spacing: 0.03em; }}
+.mint-table.etf .c-tick {{ color: #c4b5fd; font-weight: 700; letter-spacing: 0.03em; }}
+.mint-table .c-sec {{ color: #a8b3a8; }}
+.mint-table .c-ev {{ color: #ffd54f; font-weight: 700; }}
+.mint-table tr.detail td {{ text-align: left !important; white-space: normal;
+  line-height: 1.55; color: #cfd6cf; }}
+.mint-table .detail-name {{ color: #ffd54f; }}
+.mint-hint {{ margin: 10px 0 0; }}
 </style></head>
 <body>
 <h1>Mint <span class="chip">(Chip)</span>{_h1_suffix}</h1>
@@ -5950,6 +6062,52 @@ document.querySelectorAll('.picklist').forEach(function(pl){{
     row.classList.toggle('open');
   }});
 }});
+// Picks tables (2026-12-18): tap row expands thesis; header click
+// sorts best-first, second click flips; detail rows travel.
+document.querySelectorAll('table.mint-table').forEach(function(tbl){{
+  tbl.addEventListener('click', function(e){{
+    var row = e.target.closest ? e.target.closest('tr.pick') : null;
+    if(!row || !tbl.contains(row)) return;
+    var d = row.nextElementSibling;
+    if(d && d.classList.contains('detail')){{
+      d.style.display = d.style.display === 'table-row' ? 'none' : 'table-row';
+    }}
+  }});
+  var ths = tbl.querySelectorAll('tr:first-child th');
+  ths.forEach(function(th, ci){{
+    th.addEventListener('click', function(){{
+      var bestAsc = th.getAttribute('data-best') === 'asc';
+      var asc = th.dataset.asc === undefined ? bestAsc : th.dataset.asc === '0';
+      ths.forEach(function(o){{ delete o.dataset.asc;
+        o.textContent = o.textContent.replace(/ [\u25b2\u25bc]$/, ''); }});
+      th.dataset.asc = asc ? '1' : '0';
+      th.textContent += asc ? ' \u25b2' : ' \u25bc';
+      var pairs = [];
+      tbl.querySelectorAll('tr.pick').forEach(function(r){{
+        var d = r.nextElementSibling;
+        pairs.push([r, d && d.classList.contains('detail') ? d : null]);
+      }});
+      function val(r){{
+        var t = r.children[ci].textContent.trim();
+        var rates = {{BUY: 3, HOLD: 2, SELL: 1, TERMINATING: 0}};
+        if(t in rates) return rates[t];
+        var n = parseFloat(t.replace(/[%$,+]/g, ''));
+        return isNaN(n) ? t.toLowerCase() : n;
+      }}
+      pairs.sort(function(a, b){{
+        var x = val(a[0]), y = val(b[0]);
+        var c = (typeof x === 'number' && typeof y === 'number')
+          ? x - y : String(x).localeCompare(String(y));
+        return asc ? c : -c;
+      }});
+      pairs.forEach(function(p){{
+        tbl.appendChild(p[0]);
+        if(p[1]) tbl.appendChild(p[1]);
+      }});
+    }});
+  }});
+}});
+
 </script>
 </body></html>
 """
