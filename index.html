@@ -264,7 +264,7 @@ a.navbtn:hover { background:
 <body>
 <h1>Mint <span class="chip">(Chip)</span></h1>
 <div class="tagline">Straight from the Mint.</div>
-<div class="subhead">Top picks vs VGT (stocks) / VOO (ETFs), 2026-12-17 10:21pm PT</div>
+<div class="subhead">Top picks vs VGT (stocks) / VOO (ETFs), 2026-12-17 10:26pm PT</div>
 <div class="navwrap"><a class="navbtn" href="watchlist.html">Dan&apos;s watchlist &rarr;</a></div>
 <h2>Top 10 stocks (most confident)</h2>
 <div class="sortctl" data-pl="pl0"><span>Sort by:</span> <button class="sbtn" data-k="r1y">1-year return</button><button class="sbtn on" data-k="ev">Expected return</button></div>
@@ -527,7 +527,55 @@ a.navbtn:hover { background:
   <div class="blurb"><div class="mc-what">FSTA mirrors an index of United States makers of food, drinks, household goods and personal products. It invests at least 80% of its money in securities from that index.</div><div class="mc-why">People keep buying groceries, soap and toothpaste even when budgets tighten, so staples can steady a portfolio during market turbulence. The fund is up about 13% over the past year and has hovered near its high for the year as investors rotate toward defensive areas. If technology keeps rebounding and confidence returns, defensive staples may lag faster growing areas.</div></div>
 </div>
 </div>
-<h2>Light the Fuse</h2><div class="note"><p>1. <b>CDNA</b> $87.45, earnings growth +585%, past year +339% &nbsp;·&nbsp; 2. <b>LIND</b> $40.36, earnings growth +421%, past year +183% &nbsp;·&nbsp; 3. <b>MU</b> $859.81, earnings growth +974%, past year +270% &nbsp;·&nbsp; 4. <b>KNSA</b> $104.13, earnings growth +1065%, past year +151% &nbsp;·&nbsp; 5. <b>RNG</b> $68.39, earnings growth +3428%, past year +136%</p><p>An experiment separate from Mint, chasing explosive returns: earnings more than doubled, three straight quarters of earnings gains, strongest price run. A shortlist of five to choose from; the top two are the shadow record, held a year on paper. Far riskier than Mint picks; shadow record started Dec 17, 2026, not a recommendation.</p></div>
+<h2>Light the Fuse</h2><style>
+.pf-wrap { margin-top: 6px; }
+.pf-card { position: relative; overflow: hidden; margin-bottom: 12px;
+  border: 1px solid rgba(255,255,255,0.14); border-radius: 16px;
+  background: rgba(255,255,255,0.028);
+  box-shadow: 0 8px 28px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.18);
+  padding: 16px 18px; }
+.pf-lead { font-size: 16px; color: #cfd6cf; line-height: 1.6; margin: 0 0 6px; }
+.pf-lead b { color: var(--gold); }
+.pf-sub { font-size: 14px; color: #93a093; line-height: 1.55; margin: 0 0 12px; }
+.pf-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.pf-table { width: 100%; border-collapse: collapse; font-size: 15px;
+  color: #cfd6cf; min-width: 560px; }
+.pf-table th { font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; color: #93a093; text-align: right;
+  padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,0.14);
+  white-space: nowrap; }
+.pf-table th:first-child { text-align: left; }
+.pf-table td { text-align: right; padding: 7px 8px; white-space: nowrap;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  font-variant-numeric: tabular-nums; }
+.pf-table td:first-child { text-align: left; font-weight: 600; }
+.pf-table tr.pf-rec td { background: rgba(255,213,79,0.07); }
+.pf-table tr.pf-rec td:first-child { color: var(--gold); }
+.pf-pos { color: #4ade80; }
+.pf-neg { color: #f87171; }
+.pf-moves { list-style: none; margin: 0; padding: 0; }
+.pf-moves li { display: flex; flex-wrap: wrap; gap: 4px 10px;
+  align-items: baseline; padding: 8px 2px; font-size: 16px;
+  color: #cfd6cf; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.pf-moves li:last-child { border-bottom: none; }
+.pf-act { font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+  border-radius: 8px; padding: 2px 8px; white-space: nowrap; }
+.pf-act.sell { color: #f87171; background: rgba(248,113,113,0.10);
+  border: 1px solid rgba(248,113,113,0.35); }
+.pf-act.buy { color: #4ade80; background: rgba(74,222,128,0.10);
+  border: 1px solid rgba(74,222,128,0.35); }
+.pf-tick { font-weight: 700; letter-spacing: 0.03em; }
+.pf-amt { font-weight: 700; font-variant-numeric: tabular-nums; }
+.pf-to { color: #93a093; font-size: 14px; }
+.pf-tag { color: #93a093; font-size: 13px; font-style: italic; }
+.pf-hold { min-width: 430px; }
+@media (max-width: 700px) {
+  .pf-card { padding: 14px 12px; }
+  .pf-table, .pf-hold { min-width: 0; font-size: 12px; }
+  .pf-table th, .pf-table td { padding: 6px 3px; white-space: normal; }
+  .pf-table th { font-size: 9px; letter-spacing: 0.04em; }
+}
+</style><div class="pf-wrap"><div class="pf-card"><p class="pf-sub">An experiment separate from Mint, chasing explosive returns: earnings more than doubled, three straight quarters of earnings gains, strongest price run. A shortlist of five to choose from; the top two are the shadow record, held a year on paper. Far riskier than Mint picks; shadow record started Dec 17, 2026, not a recommendation.</p><div class="pf-scroll"><table class="pf-table"><tr><th>Ticker</th><th>Price</th><th>Earnings growth</th><th>Past year</th><th>Past 6 months</th></tr><tr><td>1. CDNA</td><td>$87.45</td><td class="pf-pos">+585%</td><td class="pf-pos">+339%</td><td class="pf-pos">+272%</td></tr><tr><td>2. LIND</td><td>$40.36</td><td class="pf-pos">+421%</td><td class="pf-pos">+183%</td><td class="pf-pos">+68%</td></tr><tr><td>3. MU</td><td>$859.81</td><td class="pf-pos">+974%</td><td class="pf-pos">+270%</td><td class="pf-neg">-24%</td></tr><tr><td>4. KNSA</td><td>$104.13</td><td class="pf-pos">+1065%</td><td class="pf-pos">+151%</td><td class="pf-pos">+92%</td></tr><tr><td>5. RNG</td><td>$68.39</td><td class="pf-pos">+3428%</td><td class="pf-pos">+136%</td><td class="pf-pos">+93%</td></tr></table></div></div></div>
 
 
 <h2>Market today</h2>
