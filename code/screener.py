@@ -5246,7 +5246,13 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
             rows_html += (
                 f'<tr class="pick">'
                 f'<td class="c-rank">{i}</td>'
-                f'<td class="c-tick">{_html.escape(str(r["ticker"]))}{nonus}</td>'
+                f'<td class="c-tick">{_html.escape(str(r["ticker"]))}{nonus}'
+                + (f'<br><span style="color:#9ca3af;font-size:12px;font-weight:400">'
+                   f'{_html.escape(str(r["name"]))}</span>'
+                   if str(r.get("name") or "").strip()
+                   and str(r["name"]).strip() != str(r["ticker"]).strip()
+                   else '')
+                + '</td>'
                 f'{_rating_cell}'
                 f'<td class="c-sec">{_html.escape(str(disp_sector(r["sector"], r["ticker"], _kk))[:26])}</td>'
                 f'<td class="{_past_cls}">{_past}</td>'
@@ -5370,7 +5376,7 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                 _rows.append(
                     f'<tr class="fuse-pick{_extra}"'
                     + (f' style="{_row_style}"' if _row_style else '')
-                    + f'><td>{_i}. {_html.escape(str(_p["ticker"]))}'
+                    + f'><td>{_html.escape(str(_p["ticker"]))}'
                     f'{_badge}{_name_html}{_flag_html}</td>'
                     f'<td>${float(_p["price"]):,.2f}</td>'
                     f'<td class="pf-pos">{float(_p["growth"]) * 100:+.0f}%</td>'
