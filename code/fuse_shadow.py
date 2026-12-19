@@ -25,6 +25,98 @@ OUT = os.path.join(BASE, "fuse_shadow.jsonl")
 SECTORS = os.path.join(BASE, "fuse_sectors.json")
 
 
+def _condense(summary, limit=340):
+    """First one/two sentences of a business summary, plain copy:
+    no em dashes, no stray control characters, complete sentence."""
+    s = " ".join(str(summary or "").split())
+    s = "".join(ch if ord(ch) >= 32 else " " for ch in s)
+    s = s.replace("\u2014", ", ").replace("\u2013", ", ")
+    s = s.replace("\x96", ", ").replace("\x97", ", ")
+    if not s:
+        return ""
+    import re as _re
+    s = _re.sub(r"\b(Inc|Corp|Ltd|Co)\. (?=[a-z])", r"\1@@ ", s)
+    parts, out = s.split(". "), ""
+    for p in parts:
+        p = p.replace("@@", ".")
+        cand = (out + ". " + p).strip() if out else p.strip()
+        if len(cand) > limit and out:
+            break
+        out = cand
+        if len(out) >= 140:
+            break
+    out = out.strip().rstrip(",")
+    if out and not out.endswith("."):
+        out += "."
+    return out
+
+
+def business_info(tickers):
+    """Company name + what the business does (2026-12-18, Dan
+    directive), per ticker: business_summaries.json cache first,
+    else yfinance longName/longBusinessSummary, cached back with
+    the same locked merge screener.py uses. Never invented:
+    a name with no source summary gets an empty business line.
+    Fail-soft per ticker."""
+    cache_path = os.path.join(BASE, "business_summaries.json")
+    cache = {}
+    try:
+        cache = json.load(open(cache_path))
+    except Exception:
+        cache = {}
+    out, fetched = {}, {}
+    for t in tickers:
+        e = cache.get(t) or {}
+        if e.get("summary"):
+            out[t] = dict(name=e.get("name") or t,
+                          business=_condense(e["summary"]))
+    missing = [t for t in tickers if t not in out]
+    if missing:
+        try:
+            import yfinance as yf
+        except Exception:
+            yf = None
+        for t in missing:
+            name, summary = t, ""
+            if yf is not None:
+                try:
+                    info = yf.Ticker(str(t)).info or {}
+                    name = (info.get("longName")
+                            or info.get("shortName") or t)
+                    summary = info.get("longBusinessSummary") or ""
+                except Exception:
+                    pass
+            out[t] = dict(name=name, business=_condense(summary))
+            if summary:
+                fetched[t] = {"name": name, "summary": summary[:700]}
+    if fetched:
+        try:
+            import fcntl
+            with open(cache_path + ".lock", "w") as lf:
+                fcntl.flock(lf, fcntl.LOCK_EX)
+                try:
+                    current = json.load(open(cache_path))
+                except Exception:
+                    current = {}
+                current.update(fetched)
+                tmp = cache_path + f".tmp.{os.getpid()}"
+                with open(tmp, "w") as fh:
+                    json.dump(current, fh, indent=1)
+                os.replace(tmp, cache_path)
+        except Exception:
+            pass
+    return out
+
+
+def enrich_shortlist(rec):
+    info = business_info([p["ticker"] for p in rec["shortlist"]])
+    for p in rec["shortlist"]:
+        e = info.get(p["ticker"]) or {}
+        p["name"] = e.get("name") or p["ticker"]
+        p["business"] = e.get("business") or ""
+    return rec
+
+
 def thesis_text(ticker, growth, ret1y, ret6m, sector="?"):
     """Plain reader thesis from the pick's own stats (2026-12-18,
     Dan directive: each Fuse pick expands into its thesis).
@@ -137,6 +229,7 @@ def main(update_shortlist=False):
                                    float(r.ret1y), float(r.ret6m),
                                    r.sector))
                           for r in c.head(10).itertuples()])
+    enrich_shortlist(rec)
     # Visibility flags (2026-12-18, display only): recent spinoff /
     # new listing with limited standalone history, foreign domicile.
     # Never affects picks; fails soft.
@@ -201,5 +294,24 @@ def main(update_shortlist=False):
     return 0
 
 
+def enrich_today():
+    """Display-only: add name/business to today's existing record.
+    Picks, prices, order untouched."""
+    lines = [ln for ln in open(OUT) if ln.strip()]
+    last = json.loads(lines[-1])
+    before = [(p["ticker"], p["price"]) for p in last["picks"]]
+    enrich_shortlist(last)
+    assert [(p["ticker"], p["price"]) for p in last["picks"]] == before
+    lines[-1] = json.dumps(last) + "\n"
+    with open(OUT, "w") as f:
+        f.writelines(lines)
+    for p in last["shortlist"]:
+        print(p["ticker"], "|", p.get("name"), "|",
+              (p.get("business") or "")[:110])
+    return 0
+
+
 if __name__ == "__main__":
+    if "--enrich-shortlist" in sys.argv:
+        sys.exit(enrich_today())
     sys.exit(main(update_shortlist="--update-shortlist" in sys.argv))

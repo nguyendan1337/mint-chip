@@ -5348,24 +5348,37 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                     _thesis = (_thesis + " Note: " + str(_flag)
                                + ".").strip()
                 _extra = " fuse-extra" if _i > 5 else ""
+                _name = str(_p.get("name") or "").strip()
+                _biz = str(_p.get("business") or "").strip()
+                _name_html = (
+                    f'<br><span style="color:#9ca3af;font-size:12px">'
+                    f'{_html.escape(_name)}</span>'
+                    if _name and _name != str(_p["ticker"]) else "")
                 _rows.append(
                     f'<tr class="fuse-pick{_extra}"'
                     + (' style="display:none"' if _i > 5 else '')
                     + f'><td>{_i}. {_html.escape(str(_p["ticker"]))}'
-                    f'{_flag_html}</td>'
+                    f'{_name_html}{_flag_html}</td>'
                     f'<td>${float(_p["price"]):,.2f}</td>'
                     f'<td class="pf-pos">{float(_p["growth"]) * 100:+.0f}%</td>'
                     f'<td class="pf-pos">{float(_p["ret1y"]) * 100:+.0f}%</td>'
                     f'<td class="{"pf-pos" if float(_p.get("ret6m", 0)) >= 0 else "pf-neg"}">'
                     f'{float(_p.get("ret6m", 0)) * 100:+.0f}%</td></tr>')
-                if _thesis:
+                if _thesis or _biz:
+                    _head = str(_p["ticker"]) + (
+                        f' · {_name}' if _name
+                        and _name != str(_p["ticker"]) else "")
+                    _biz_html = (
+                        f'{_html.escape(_biz)}<br><br>' if _biz
+                        else "")
                     _rows.append(
                         f'<tr class="fuse-detail{_extra}" '
                         f'style="display:none">'
                         f'<td colspan="5" style="text-align:left;'
                         f'white-space:normal;line-height:1.55">'
                         f'<b style="color:#ffd54f">'
-                        f'{_html.escape(str(_p["ticker"]))}</b><br>'
+                        f'{_html.escape(_head)}</b><br>'
+                        f'{_biz_html}'
                         f'{_html.escape(_thesis)}</td></tr>')
             if _rows:
                 import portfolio_alloc as _pfmod
