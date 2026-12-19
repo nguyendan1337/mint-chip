@@ -5087,7 +5087,10 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
         _ev_head = ("Expected ranked return" if _fund_pred else ev_label)
         _conf_head = ("ETF score" if _fund_pred else
                       "Confidence" if si == 0 else None)
-        _cols = ["Rank", "Ticker"]
+        # NAME COLUMN (2026-12-19, Dan directive): company/fund
+        # name gets its own column right of Ticker, replacing the
+        # under-ticker name. Display only.
+        _cols = ["Rank", "Ticker", "Name"]
         if _is_wl:
             _cols.append("Rating")
         _cols += ["Sector", "Past year", _ev_head]
@@ -5100,7 +5103,7 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
             '<div class="pf-scroll">'
             f'<table class="pf-table mint-table {_kind_cls}" id="pl{si}">'
             '<tr>' + "".join(
-                f'<th data-best="{"asc" if c in ("Rank", "Ticker", "Sector", "Stability") else "desc"}">{c}</th>'
+                f'<th data-best="{"asc" if c in ("Rank", "Ticker", "Name", "Sector", "Stability") else "desc"}">{c}</th>'
                 for c in _cols) + '</tr>\n')
         _iter_rows = list(df.iterrows())
         if _is_wl:
@@ -5246,9 +5249,9 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
             rows_html += (
                 f'<tr class="pick">'
                 f'<td class="c-rank">{i}</td>'
-                f'<td class="c-tick">{_html.escape(str(r["ticker"]))}{nonus}'
-                + (f'<br><span style="color:#9ca3af;font-size:12px;font-weight:400">'
-                   f'{_html.escape(str(r["name"]))}</span>'
+                f'<td class="c-tick">{_html.escape(str(r["ticker"]))}{nonus}</td>'
+                f'<td class="c-name">'
+                + (_html.escape(str(r["name"]))
                    if str(r.get("name") or "").strip()
                    and str(r["name"]).strip() != str(r["ticker"]).strip()
                    else '')
@@ -5356,10 +5359,6 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                 _extra = " fuse-extra" if _i > 5 else ""
                 _name = str(_p.get("name") or "").strip()
                 _biz = str(_p.get("business") or "").strip()
-                _name_html = (
-                    f'<br><span style="color:#9ca3af;font-size:12px">'
-                    f'{_html.escape(_name)}</span>'
-                    if _name and _name != str(_p["ticker"]) else "")
                 _gate = _p.get("mint_gate") or {}
                 _gate_pass = _gate.get("pass")
                 # Dan 2026-12-18: green badge/box on names
@@ -5387,7 +5386,11 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                     f'<tr class="fuse-pick{_extra}"'
                     + (f' style="{_row_style}"' if _row_style else '')
                     + f'><td>{_html.escape(str(_p["ticker"]))}'
-                    f'{_badge}{_name_html}{_flag_html}</td>'
+                    f'{_badge}{_flag_html}</td>'
+                    f'<td class="c-name">'
+                    + (_html.escape(_name)
+                       if _name and _name != str(_p["ticker"]) else "")
+                    + '</td>'
                     f'<td>${float(_p["price"]):,.2f}</td>'
                     f'<td class="pf-pos">{float(_p["growth"]) * 100:+.0f}%</td>'
                     f'<td class="pf-pos">{float(_p["ret1y"]) * 100:+.0f}%</td>'
@@ -5410,7 +5413,7 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                     _rows.append(
                         f'<tr class="fuse-detail{_extra}" '
                         f'style="display:none">'
-                        f'<td colspan="5" style="text-align:left;'
+                        f'<td colspan="6" style="text-align:left;'
                         f'white-space:normal;line-height:1.55">'
                         f'<b style="color:#ffd54f">'
                         f'{_html.escape(_head)}</b><br>'
@@ -5448,7 +5451,7 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                     'gates today. Tap a row to expand its '
                     'thesis.</p>'
                     '<div class="pf-scroll"><table class="pf-table fuse-table">'
-                    '<tr><th>Ticker</th><th>Price</th>'
+                    '<tr><th>Ticker</th><th>Name</th><th>Price</th>'
                     '<th>Earnings growth</th><th>Past year</th>'
                     '<th>Past 6 months</th></tr>'
                     + "".join(_rows)
@@ -5671,7 +5674,7 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
             _ev_head = "Expected ranked return" if _g_pred else ev_word
             _conf_head = "ETF score" if _g_pred else (
                 None if _g_etf else "Confidence")
-            _cols = ["Rank", "Ticker", "Sector", "Past year", _ev_head]
+            _cols = ["Rank", "Ticker", "Name", "Sector", "Past year", _ev_head]
             if _conf_head:
                 _cols.append(_conf_head)
             _cols.append("Stability")
@@ -5682,7 +5685,7 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                 '<div class="pf-scroll">'
                 f'<table class="pf-table mint-table {_kind_cls}" id="{plid}">'
                 '<tr>' + "".join(
-                    f'<th data-best="{"asc" if c in ("Rank", "Ticker", "Sector", "Stability") else "desc"}">{c}</th>'
+                    f'<th data-best="{"asc" if c in ("Rank", "Ticker", "Name", "Sector", "Stability") else "desc"}">{c}</th>'
                     for c in _cols) + '</tr>')
             for i, h in enumerate(rows, 1):
                 _hk = "etf" if _g_etf else "stock"
@@ -5722,6 +5725,12 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                     f'<tr class="pick{_extra}">'
                     f'<td class="c-rank">{i}</td>'
                     f'<td class="c-tick">{_html.escape(str(h.get("ticker", "")))}</td>'
+                    f'<td class="c-name">'
+                    + (_html.escape(str(h.get("name", "")))
+                       if str(h.get("name") or "").strip()
+                       and str(h.get("name")).strip()
+                       != str(h.get("ticker", "")).strip() else '')
+                    + '</td>'
                     f'<td class="c-sec">{_html.escape(str(disp_sector(h.get("sector", ""), h.get("ticker", ""), _hk))[:26])}</td>'
                     f'<td class="{_past_cls}">{_past}</td>'
                     f'<td class="c-ev">{_ev_disp}</td>'
@@ -6046,6 +6055,11 @@ a.navbtn:hover {{ background:
 .mint-table.stock .c-tick {{ color: #7dd3fc; font-weight: 700; letter-spacing: 0.03em; }}
 .mint-table.etf .c-tick {{ color: #c4b5fd; font-weight: 700; letter-spacing: 0.03em; }}
 .mint-table .c-sec {{ color: #a8b3a8; }}
+.mint-table td.c-name, .fuse-table td.c-name {{ color: #9ca3af; font-size: 13px;
+  font-weight: 400; text-align: left !important; white-space: normal;
+  min-width: 110px; max-width: 240px; }}
+.mint-table th:nth-child(3), .fuse-table th:nth-child(2) {{
+  text-align: left !important; }}
 .mint-table .c-ev {{ color: #ffd54f; font-weight: 700; }}
 .mint-table tr.detail td {{ text-align: left !important; white-space: normal;
   line-height: 1.55; color: #cfd6cf; }}
