@@ -1,0 +1,849 @@
+{
+ "date": "2026-12-19",
+ "flow": "watchlist",
+ "bundle": "watchlist_bundle_20261219_130451.json",
+ "screener_sha256": "df9d3c83d53fca1da476f4cc0b791a80ba9b85fd168e769248a296065f22546f",
+ "self_check": "5/5",
+ "counts": {
+  "candidates": 22,
+  "picks": 4,
+  "gate_bars": 0,
+  "stability_bars": 0,
+  "dep_binds": 0,
+  "vetoes": 0
+ },
+ "etf_selection": {
+  "gate_design": "strikes",
+  "strike_max_run": 0.35,
+  "strike_max_dep": 0.3,
+  "strike_min_maxdd": -0.12,
+  "strike_max_ddfreq": 0.05,
+  "strike_bar": 2,
+  "gate_max_run": 0.15,
+  "gate_max_dep": 0.2,
+  "tier2_max_run": 0.35,
+  "tier2_max_dep": 0.3,
+  "tier2_min_maxdd": -0.12,
+  "tier2_max_ddfreq": 0.05,
+  "tier2_max_picks": null,
+  "ev_upside_const": 0.08
+ },
+ "stock_selection": {
+  "gate_max_dep": 0.3,
+  "dep_haircut": 0.02,
+  "dep_blind_value": 0.37,
+  "dep_blind": "every flow reads every stock's dep as the blind constant for pick decisions since 2026-12-03 (dep-blind ship) and for the expected-return formula since 2026-12-04 (ER unification); coded dep still drives the stability grade and the watchlist ratings' dep legs",
+  "dep_gate_role": "expected-return haircut trigger since 2026-12-02 (K1 ship); no longer an exclusion from picks",
+  "gate_implied_upside_min": 0.0,
+  "gate_ey_band_lo": -0.026496711528710953,
+  "gate_ey_band_hi": -0.0008823712366114762,
+  "gate_ey_band": "exclude from picks when the mechanical EY (ey_feed) is determined and in band; fail-soft (2026-11-21)",
+  "gate_cash_share_max": 0.3519357079857501,
+  "gate_cash_pocket": "exclude from picks when cash & equivalents are >= the bound as a share of total assets (ey_feed, accruals construction); fail-soft (2026-11-21)",
+  "gate_leverage_min": 0.0407764726456614,
+  "gate_low_debt_pocket": "exclude from picks when total debt is strictly below the bound as a share of total assets (ey_feed, balance-sheet construction); no leverage on file never bars; fail-soft (2026-11-21)",
+  "gate_ni_ev_band_lo": -0.039048959167093514,
+  "gate_ni_ev_band_hi": 0.003104453524704764,
+  "gate_ni_ev_band": "exclude from picks when the mechanical net income / enterprise value (ey_feed) is determined and in the near-zero band; fail-soft (2026-11-22)",
+  "ranking": "est_next_1y (EV ordering; Dan directive 2026-11-16, supersedes Variant A offense ordering of 2026-11-07)",
+  "offense_z_weights": {
+   "z_6m": 0.08,
+   "z_3m": 0.06
+  },
+  "shadow_offense_picks": [],
+  "vol_budget_eligible_pct": null,
+  "up_t1": 0.15,
+  "up_factor": 0.3333333333333333,
+  "up_cap": 0.3
+ },
+ "pool_tail": null,
+ "git_commit_of_pages_at_publish": null,
+ "ratings_shadow": {
+  "recording_only": true,
+  "purpose": "live record for the two ratings distinctions deferred by the 2026-12-04 accuracy program (continuation band, exactly one fact); judged at the February 2027 audit",
+  "continuation_band": {
+   "lower_exclusive": 0.65,
+   "upper_inclusive": 0.7
+  },
+  "fact_count_er_keys": [
+   "dividend_up",
+   "buyback",
+   "big_acquisition",
+   "insider_buying"
+  ],
+  "rows": [
+   {
+    "ticker": "MA",
+    "rating": "BUY",
+    "continuation": 0.68,
+    "fact_count": 5,
+    "fact_count_er": 2,
+    "in_cont_band": true,
+    "exactly_one_fact": false
+   },
+   {
+    "ticker": "V",
+    "rating": "BUY",
+    "continuation": 0.63,
+    "fact_count": 4,
+    "fact_count_er": 2,
+    "in_cont_band": false,
+    "exactly_one_fact": false
+   },
+   {
+    "ticker": "AAPL",
+    "rating": "HOLD",
+    "continuation": 0.48,
+    "fact_count": 6,
+    "fact_count_er": 2,
+    "in_cont_band": false,
+    "exactly_one_fact": false
+   },
+   {
+    "ticker": "CON",
+    "rating": "BUY",
+    "continuation": 0.56,
+    "fact_count": 3,
+    "fact_count_er": 2,
+    "in_cont_band": false,
+    "exactly_one_fact": false
+   },
+   {
+    "ticker": "NVDA",
+    "rating": "HOLD",
+    "continuation": 0.48,
+    "fact_count": 5,
+    "fact_count_er": 2,
+    "in_cont_band": false,
+    "exactly_one_fact": false
+   },
+   {
+    "ticker": "CDNA",
+    "rating": "HOLD",
+    "continuation": 0.62,
+    "fact_count": 4,
+    "fact_count_er": 1,
+    "in_cont_band": false,
+    "exactly_one_fact": true
+   },
+   {
+    "ticker": "WDC",
+    "rating": "HOLD",
+    "continuation": 0.62,
+    "fact_count": 6,
+    "fact_count_er": 2,
+    "in_cont_band": false,
+    "exactly_one_fact": false
+   },
+   {
+    "ticker": "MU",
+    "rating": "HOLD",
+    "continuation": 0.68,
+    "fact_count": 6,
+    "fact_count_er": 2,
+    "in_cont_band": true,
+    "exactly_one_fact": false
+   },
+   {
+    "ticker": "PK",
+    "rating": "HOLD",
+    "continuation": 0.55,
+    "fact_count": 2,
+    "fact_count_er": 0,
+    "in_cont_band": false,
+    "exactly_one_fact": false
+   },
+   {
+    "ticker": "TTWO",
+    "rating": "HOLD",
+    "continuation": 0.68,
+    "fact_count": 2,
+    "fact_count_er": 0,
+    "in_cont_band": true,
+    "exactly_one_fact": false
+   },
+   {
+    "ticker": "HNGE",
+    "rating": "HOLD",
+    "continuation": 0.7,
+    "fact_count": 5,
+    "fact_count_er": 1,
+    "in_cont_band": true,
+    "exactly_one_fact": true
+   },
+   {
+    "ticker": "TSLA",
+    "rating": "HOLD",
+    "continuation": 0.38,
+    "fact_count": 1,
+    "fact_count_er": 0,
+    "in_cont_band": false,
+    "exactly_one_fact": false
+   },
+   {
+    "ticker": "APLE",
+    "rating": "HOLD",
+    "continuation": 0.5,
+    "fact_count": 2,
+    "fact_count_er": 0,
+    "in_cont_band": false,
+    "exactly_one_fact": false
+   },
+   {
+    "ticker": "STX",
+    "rating": "HOLD",
+    "continuation": 0.55,
+    "fact_count": 5,
+    "fact_count_er": 1,
+    "in_cont_band": false,
+    "exactly_one_fact": true
+   },
+   {
+    "ticker": "SPCX",
+    "rating": "HOLD",
+    "continuation": 0.4,
+    "fact_count": 7,
+    "fact_count_er": 1,
+    "in_cont_band": false,
+    "exactly_one_fact": true
+   }
+  ]
+ },
+ "ratings_v4_shadow": {
+  "recording_only": true,
+  "purpose": "shadow ratings of the frozen v4 candidate of record (ratings_v4_wave3_2026-12-04) beside every live rating, per the revised parked plan 2026-12-05 section 6; decision horizon: four non-overlapping annual vintages, one extension to five if inconclusive; failing the safety clause again retires v4",
+  "rules": "BUY: mom12_1_rel top within-run tercile AND coded ER >= +5% AND grade in {A,B,C} AND dd_depth not in deepest within-run tercile. SELL: continuation < 0.40 OR (bottom-tercile momentum AND deepest-tercile drawdown). SELL checked first; terciles over the run's rated stocks; a missing value never satisfies a condition that reads it",
+  "rows": [
+   {
+    "ticker": "VTV",
+    "kind": "etf",
+    "production_rating": "HOLD",
+    "v4_rating": null,
+    "status": "not_applicable",
+    "agree": null,
+    "inputs": null,
+    "missing_inputs": [
+     "coded continuation and expected return (v4 is a stock rule; funds carry neither)"
+    ]
+   },
+   {
+    "ticker": "DIVB",
+    "kind": "etf",
+    "production_rating": "HOLD",
+    "v4_rating": null,
+    "status": "not_applicable",
+    "agree": null,
+    "inputs": null,
+    "missing_inputs": [
+     "coded continuation and expected return (v4 is a stock rule; funds carry neither)"
+    ]
+   },
+   {
+    "ticker": "VGT",
+    "kind": "etf",
+    "production_rating": "HOLD",
+    "v4_rating": null,
+    "status": "not_applicable",
+    "agree": null,
+    "inputs": null,
+    "missing_inputs": [
+     "coded continuation and expected return (v4 is a stock rule; funds carry neither)"
+    ]
+   },
+   {
+    "ticker": "SPMO",
+    "kind": "etf",
+    "production_rating": "HOLD",
+    "v4_rating": null,
+    "status": "not_applicable",
+    "agree": null,
+    "inputs": null,
+    "missing_inputs": [
+     "coded continuation and expected return (v4 is a stock rule; funds carry neither)"
+    ]
+   },
+   {
+    "ticker": "IBBQ",
+    "kind": "etf",
+    "production_rating": "BUY",
+    "v4_rating": null,
+    "status": "not_applicable",
+    "agree": null,
+    "inputs": null,
+    "missing_inputs": [
+     "coded continuation and expected return (v4 is a stock rule; funds carry neither)"
+    ]
+   },
+   {
+    "ticker": "VFLO",
+    "kind": "etf",
+    "production_rating": "HOLD",
+    "v4_rating": null,
+    "status": "not_applicable",
+    "agree": null,
+    "inputs": null,
+    "missing_inputs": [
+     "coded continuation and expected return (v4 is a stock rule; funds carry neither)"
+    ]
+   },
+   {
+    "ticker": "CIBR",
+    "kind": "etf",
+    "production_rating": "HOLD",
+    "v4_rating": null,
+    "status": "not_applicable",
+    "agree": null,
+    "inputs": null,
+    "missing_inputs": [
+     "coded continuation and expected return (v4 is a stock rule; funds carry neither)"
+    ]
+   },
+   {
+    "ticker": "MA",
+    "kind": "stock",
+    "production_rating": "BUY",
+    "v4_rating": "HOLD",
+    "status": "rated",
+    "agree": false,
+    "inputs": {
+     "continuation": 0.68,
+     "er": 0.13325800000000002,
+     "grade": "A",
+     "mom12_1_rel": -0.031165062538018873,
+     "mom_tercile": 0,
+     "dd_depth": 0.18484026563472472,
+     "dd_tercile": 1,
+     "mom_asof": "2026-12-18"
+    },
+    "missing_inputs": []
+   },
+   {
+    "ticker": "V",
+    "kind": "stock",
+    "production_rating": "BUY",
+    "v4_rating": "HOLD",
+    "status": "rated",
+    "agree": false,
+    "inputs": {
+     "continuation": 0.63,
+     "er": 0.129814,
+     "grade": "A",
+     "mom12_1_rel": 0.03884209886023182,
+     "mom_tercile": 0,
+     "dd_depth": 0.1718050582228702,
+     "dd_tercile": 0,
+     "mom_asof": "2026-12-18"
+    },
+    "missing_inputs": []
+   },
+   {
+    "ticker": "AAPL",
+    "kind": "stock",
+    "production_rating": "HOLD",
+    "v4_rating": "HOLD",
+    "status": "rated",
+    "agree": true,
+    "inputs": {
+     "continuation": 0.48,
+     "er": 0.12637,
+     "grade": "B",
+     "mom12_1_rel": 0.12481127675382098,
+     "mom_tercile": 1,
+     "dd_depth": 0.1270621764185459,
+     "dd_tercile": 0,
+     "mom_asof": "2026-12-18"
+    },
+    "missing_inputs": []
+   },
+   {
+    "ticker": "CON",
+    "kind": "stock",
+    "production_rating": "BUY",
+    "v4_rating": "BUY",
+    "status": "rated",
+    "agree": true,
+    "inputs": {
+     "continuation": 0.56,
+     "er": 0.11948199999999999,
+     "grade": "A",
+     "mom12_1_rel": 0.9895759670340654,
+     "mom_tercile": 2,
+     "dd_depth": 0.13327223388011109,
+     "dd_tercile": 0,
+     "mom_asof": "2026-12-18"
+    },
+    "missing_inputs": []
+   },
+   {
+    "ticker": "NVDA",
+    "kind": "stock",
+    "production_rating": "HOLD",
+    "v4_rating": "SELL",
+    "status": "rated",
+    "agree": false,
+    "inputs": {
+     "continuation": 0.48,
+     "er": 0.11775999999999999,
+     "grade": "D",
+     "mom12_1_rel": -0.29105692628750823,
+     "mom_tercile": 0,
+     "dd_depth": 0.5008755054838393,
+     "dd_tercile": 2,
+     "mom_asof": "2026-12-18"
+    },
+    "missing_inputs": []
+   },
+   {
+    "ticker": "CDNA",
+    "kind": "stock",
+    "production_rating": "HOLD",
+    "v4_rating": "BUY",
+    "status": "rated",
+    "agree": false,
+    "inputs": {
+     "continuation": 0.62,
+     "er": 0.08768799999999999,
+     "grade": "C",
+     "mom12_1_rel": 2.6431543143628176,
+     "mom_tercile": 2,
+     "dd_depth": 0.2364415372249657,
+     "dd_tercile": 1,
+     "mom_asof": "2026-12-18"
+    },
+    "missing_inputs": []
+   },
+   {
+    "ticker": "WDC",
+    "kind": "stock",
+    "production_rating": "HOLD",
+    "v4_rating": "HOLD",
+    "status": "rated",
+    "agree": true,
+    "inputs": {
+     "continuation": 0.62,
+     "er": 0.08509199999999999,
+     "grade": "D",
+     "mom12_1_rel": 0.5589676992243207,
+     "mom_tercile": 1,
+     "dd_depth": 0.6499821290795648,
+     "dd_tercile": 2,
+     "mom_asof": "2026-12-18"
+    },
+    "missing_inputs": []
+   },
+   {
+    "ticker": "MU",
+    "kind": "stock",
+    "production_rating": "HOLD",
+    "v4_rating": "HOLD",
+    "status": "rated",
+    "agree": true,
+    "inputs": {
+     "continuation": 0.68,
+     "er": 0.08386999999999999,
+     "grade": "D",
+     "mom12_1_rel": 1.9546170227877153,
+     "mom_tercile": 2,
+     "dd_depth": 0.509958302103429,
+     "dd_tercile": 2,
+     "mom_asof": "2026-12-18"
+    },
+    "missing_inputs": []
+   },
+   {
+    "ticker": "PK",
+    "kind": "stock",
+    "production_rating": "HOLD",
+    "v4_rating": "HOLD",
+    "status": "rated",
+    "agree": true,
+    "inputs": {
+     "continuation": 0.55,
+     "er": 0.048226000000000005,
+     "grade": "A",
+     "mom12_1_rel": 0.4228856515965109,
+     "mom_tercile": 1,
+     "dd_depth": 0.13423968485694612,
+     "dd_tercile": 0,
+     "mom_asof": "2026-12-18"
+    },
+    "missing_inputs": []
+   },
+   {
+    "ticker": "TTWO",
+    "kind": "stock",
+    "production_rating": "HOLD",
+    "v4_rating": "HOLD",
+    "status": "rated",
+    "agree": true,
+    "inputs": {
+     "continuation": 0.68,
+     "er": 0.04781499999999998,
+     "grade": "B",
+     "mom12_1_rel": -0.275762354868079,
+     "mom_tercile": 0,
+     "dd_depth": 0.26451087686415947,
+     "dd_tercile": 1,
+     "mom_asof": "2026-12-18"
+    },
+    "missing_inputs": []
+   },
+   {
+    "ticker": "HNGE",
+    "kind": "stock",
+    "production_rating": "HOLD",
+    "v4_rating": "HOLD",
+    "status": "rated",
+    "agree": true,
+    "inputs": {
+     "continuation": 0.7,
+     "er": 0.046469999999999984,
+     "grade": "C",
+     "mom12_1_rel": 1.2098012241668543,
+     "mom_tercile": 2,
+     "dd_depth": 0.3691560377949181,
+     "dd_tercile": 1,
+     "mom_asof": "2026-12-18"
+    },
+    "missing_inputs": []
+   },
+   {
+    "ticker": "TSLA",
+    "kind": "stock",
+    "production_rating": "HOLD",
+    "v4_rating": "SELL",
+    "status": "rated",
+    "agree": false,
+    "inputs": {
+     "continuation": 0.38,
+     "er": 0.045759999999999995,
+     "grade": "C",
+     "mom12_1_rel": -0.355027402470533,
+     "mom_tercile": 0,
+     "dd_depth": 0.3896016192617972,
+     "dd_tercile": 1,
+     "mom_asof": "2026-12-18"
+    },
+    "missing_inputs": []
+   },
+   {
+    "ticker": "APLE",
+    "kind": "stock",
+    "production_rating": "HOLD",
+    "v4_rating": "HOLD",
+    "status": "rated",
+    "agree": true,
+    "inputs": {
+     "continuation": 0.5,
+     "er": 0.04493799999999999,
+     "grade": "A",
+     "mom12_1_rel": 0.5135590535419841,
+     "mom_tercile": 1,
+     "dd_depth": 0.09891733558410487,
+     "dd_tercile": 0,
+     "mom_asof": "2026-12-18"
+    },
+    "missing_inputs": []
+   },
+   {
+    "ticker": "STX",
+    "kind": "stock",
+    "production_rating": "HOLD",
+    "v4_rating": "HOLD",
+    "status": "rated",
+    "agree": true,
+    "inputs": {
+     "continuation": 0.55,
+     "er": 0.04476999999999999,
+     "grade": "D",
+     "mom12_1_rel": 0.6928065399251,
+     "mom_tercile": 2,
+     "dd_depth": 0.5816400739494476,
+     "dd_tercile": 2,
+     "mom_asof": "2026-12-18"
+    },
+    "missing_inputs": []
+   },
+   {
+    "ticker": "SPCX",
+    "kind": "stock",
+    "production_rating": "HOLD",
+    "v4_rating": null,
+    "status": "insufficient_inputs",
+    "agree": null,
+    "inputs": {
+     "continuation": 0.4,
+     "er": -0.0116,
+     "grade": "D",
+     "mom12_1_rel": null,
+     "mom_tercile": null,
+     "dd_depth": 0.48781873808752996,
+     "dd_tercile": 2,
+     "mom_asof": "2026-12-18"
+    },
+    "missing_inputs": [
+     "mom12_1_rel (only 132 sessions of price history; a 12-1 window needs 253)"
+    ]
+   }
+  ]
+ },
+ "ratings_fragility": {
+  "recording_only": true,
+  "purpose": "leave-one-fact-out sensitivity for every stock BUY (revised parked plan 2026-12-05 section 8): labels Robust / Sensitive / Single-anchor are informational only -- no gate, no score, no two-fact rule; outcomes judged prospectively",
+  "er_facts": [
+   "dividend_up",
+   "buyback",
+   "big_acquisition",
+   "insider_buying"
+  ],
+  "rows": [
+   {
+    "ticker": "MA",
+    "rating": "BUY",
+    "er": 0.13325800000000002,
+    "active_er_facts": [
+     "dividend_up",
+     "buyback"
+    ],
+    "removals": [
+     {
+      "fact": "dividend_up",
+      "er_without": 0.09409799999999999,
+      "rating_without": "BUY",
+      "rating_changed": false,
+      "er_delta": -0.03916000000000003
+     },
+     {
+      "fact": "buyback",
+      "er_without": 0.09231799999999998,
+      "rating_without": "BUY",
+      "rating_changed": false,
+      "er_delta": -0.04094000000000003
+     }
+    ],
+    "decisive_facts": [],
+    "label": "Sensitive"
+   },
+   {
+    "ticker": "V",
+    "rating": "BUY",
+    "er": 0.129814,
+    "active_er_facts": [
+     "dividend_up",
+     "buyback"
+    ],
+    "removals": [
+     {
+      "fact": "dividend_up",
+      "er_without": 0.09153399999999998,
+      "rating_without": "BUY",
+      "rating_changed": false,
+      "er_delta": -0.038280000000000036
+     },
+     {
+      "fact": "buyback",
+      "er_without": 0.08979399999999997,
+      "rating_without": "BUY",
+      "rating_changed": false,
+      "er_delta": -0.04002000000000004
+     }
+    ],
+    "decisive_facts": [],
+    "label": "Sensitive"
+   },
+   {
+    "ticker": "CON",
+    "rating": "BUY",
+    "er": 0.11948199999999999,
+    "active_er_facts": [
+     "dividend_up",
+     "buyback"
+    ],
+    "removals": [
+     {
+      "fact": "dividend_up",
+      "er_without": 0.08384199999999999,
+      "rating_without": "BUY",
+      "rating_changed": false,
+      "er_delta": -0.035640000000000005
+     },
+     {
+      "fact": "buyback",
+      "er_without": 0.08222199999999999,
+      "rating_without": "BUY",
+      "rating_changed": false,
+      "er_delta": -0.03726
+     }
+    ],
+    "decisive_facts": [],
+    "label": "Sensitive"
+   }
+  ]
+ },
+ "ratings_conformal": {
+  "recording_only": true,
+  "purpose": "conformal calibration record for BUYs (revised parked plan 2026-12-05 section 10): 90% marginal coverage target on stock BUYs' forward-252-day benchmark-relative return vs VGT; recording only -- no adaptive updating yet, and the calibration is never fed into BUY/HOLD/SELL decisions; outcome fields are filled by future audits at maturity",
+  "target": "stock BUYs' fwd252 benchmark-relative return vs VGT",
+  "coverage_target": 0.9,
+  "half_width": 0.5885066513461756,
+  "calibration_version": "conf-v1-2026-12-05",
+  "half_width_provenance": "90th percentile of |realized rel minus coded ER| over the 159 BUYs of wave-1 architecture A on the coded panel (840 assessments, 16 quarterly dates 2022-2025; empirical coverage 89.9%); frozen 2026-12-05, never re-derived per run",
+  "rows": [
+   {
+    "ticker": "IBBQ",
+    "kind": "etf",
+    "rating": "BUY",
+    "prediction": null,
+    "interval": null,
+    "half_width": null,
+    "note": "rating only -- no interval; the frozen calibration target covers stock BUYs only",
+    "outcome_rel_fwd252": null,
+    "covered": null,
+    "matured_on": null
+   },
+   {
+    "ticker": "MA",
+    "kind": "stock",
+    "rating": "BUY",
+    "prediction": 0.13325800000000002,
+    "interval": [
+     -0.45524865134617565,
+     0.7217646513461756
+    ],
+    "half_width": 0.5885066513461756,
+    "outcome_rel_fwd252": null,
+    "covered": null,
+    "matured_on": null
+   },
+   {
+    "ticker": "V",
+    "kind": "stock",
+    "rating": "BUY",
+    "prediction": 0.129814,
+    "interval": [
+     -0.45869265134617565,
+     0.7183206513461756
+    ],
+    "half_width": 0.5885066513461756,
+    "outcome_rel_fwd252": null,
+    "covered": null,
+    "matured_on": null
+   },
+   {
+    "ticker": "CON",
+    "kind": "stock",
+    "rating": "BUY",
+    "prediction": 0.11948199999999999,
+    "interval": [
+     -0.46902465134617566,
+     0.7079886513461756
+    ],
+    "half_width": 0.5885066513461756,
+    "outcome_rel_fwd252": null,
+    "covered": null,
+    "matured_on": null
+   }
+  ]
+ },
+ "etf_ratings_shadow": {
+  "recording_only": true,
+  "version": "etf-ratings-shadow-v1-2026-12-06",
+  "purpose": "live record for Dan's 2026-12-06 question -- the ETF Score adjusted by the full fund BUY-rating metrics (continuation and the coded research score), shadow-ranked beside the production slate; judged at the February 2027 audit; recording only -- no pick, rating, printed figure, or page reads this block",
+  "formula": "shadow_score = etf_abs_score + 20 x (continuation - 0.5) + clamp(10 x research_score, -10, +10); null when any input is missing, with the missing input named",
+  "research_score_note": "the coded research score is stocks-only in production (a fact-weighted sum on [-0.253, +0.752]; funds carry no coded research score -- the ratings pass None for every fund), so fund shadow scores record null until a fund research score exists; the per-row inputs are recorded so the audit can still judge the continuation term from this block alone",
+  "shadow_top": [],
+  "rows": [
+   {
+    "ticker": "VTV",
+    "etf_abs_score": 87.9591836734694,
+    "continuation": 0.58,
+    "research_score": null,
+    "stability": "A",
+    "big_inflows": true,
+    "closure_notice": false,
+    "lifecycle": null,
+    "shadow_score": null,
+    "shadow_rank": null,
+    "shadow_note": "shadow_score null -- missing input(s): research_score (never filled or guessed)"
+   },
+   {
+    "ticker": "DIVB",
+    "etf_abs_score": 80.20408163265306,
+    "continuation": 0.56,
+    "research_score": null,
+    "stability": "A",
+    "big_inflows": true,
+    "closure_notice": false,
+    "lifecycle": null,
+    "shadow_score": null,
+    "shadow_rank": null,
+    "shadow_note": "shadow_score null -- missing input(s): research_score (never filled or guessed)"
+   },
+   {
+    "ticker": "VGT",
+    "etf_abs_score": 60.714285714285715,
+    "continuation": 0.48,
+    "research_score": null,
+    "stability": "B",
+    "big_inflows": true,
+    "closure_notice": false,
+    "lifecycle": null,
+    "shadow_score": null,
+    "shadow_rank": null,
+    "shadow_note": "shadow_score null -- missing input(s): research_score (never filled or guessed)"
+   },
+   {
+    "ticker": "SPMO",
+    "etf_abs_score": 60.08163265306122,
+    "continuation": 0.46,
+    "research_score": null,
+    "stability": "B",
+    "big_inflows": true,
+    "closure_notice": false,
+    "lifecycle": null,
+    "shadow_score": null,
+    "shadow_rank": null,
+    "shadow_note": "shadow_score null -- missing input(s): research_score (never filled or guessed)"
+   },
+   {
+    "ticker": "IBBQ",
+    "etf_abs_score": 56.9795918367347,
+    "continuation": 0.55,
+    "research_score": null,
+    "stability": "A",
+    "big_inflows": false,
+    "closure_notice": false,
+    "lifecycle": null,
+    "shadow_score": null,
+    "shadow_rank": null,
+    "shadow_note": "shadow_score null -- missing input(s): research_score (never filled or guessed)"
+   },
+   {
+    "ticker": "VFLO",
+    "etf_abs_score": 47.76326530612245,
+    "continuation": 0.52,
+    "research_score": null,
+    "stability": "A",
+    "big_inflows": true,
+    "closure_notice": false,
+    "lifecycle": null,
+    "shadow_score": null,
+    "shadow_rank": null,
+    "shadow_note": "shadow_score null -- missing input(s): research_score (never filled or guessed)"
+   },
+   {
+    "ticker": "CIBR",
+    "etf_abs_score": 31.846866160713542,
+    "continuation": 0.56,
+    "research_score": null,
+    "stability": "B",
+    "big_inflows": true,
+    "closure_notice": false,
+    "lifecycle": null,
+    "shadow_score": null,
+    "shadow_rank": null,
+    "shadow_note": "shadow_score null -- missing input(s): research_score (never filled or guessed)"
+   }
+  ]
+ }
+}
