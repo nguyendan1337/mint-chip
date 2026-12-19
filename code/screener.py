@@ -8712,6 +8712,46 @@ def write_frame_snapshot_watchlist(final, bundle_path, args):
                                  chart=chart)
 
 
+
+# HYGIENE PREFLIGHT (2026-12-19, Dan approved): cache completeness is
+# checked and logged loudly before selection. Missing caches do not
+# abort (live fetch warms them, slower), EXCEPT the ETF ranker panel:
+# its absence silently degrades fund order to score order, which the
+# etf_ranker_active self-check now blocks before ledger/chart.
+_HYGIENE_REQUIRED_CACHES = [
+    "expense_cache.json", "expense_map_cache.json", "aum_cache.json",
+    "dividends_cache.json", "etf_holdings_cache.json", "ey_cache.json",
+    "ey_cik_cache.json", "form4_cache.json", "form4_cik_cache.json",
+    "exec_cache.json", "exec_cik_cache.json",
+    "etf_ranker_panel_v1.csv.gz",
+    "etf_rank_audit_2026-11-11/ticker_category.csv",
+]
+_HYGIENE_PREFLIGHT = None
+
+def hygiene_preflight(root=None):
+    """Log cache completeness; return {present, missing}. Never raises."""
+    global _HYGIENE_PREFLIGHT
+    root = root or os.path.dirname(os.path.abspath(__file__))
+    present, missing = [], []
+    for rel in _HYGIENE_REQUIRED_CACHES:
+        p = os.path.join(root, rel)
+        try:
+            ok = os.path.exists(p) and os.path.getsize(p) > 0
+        except Exception:
+            ok = False
+        (present if ok else missing).append(rel)
+    for d in ("cache", "ey_value_cache"):
+        p = os.path.join(root, d)
+        (present if os.path.isdir(p) else missing).append(d + "/")
+    _HYGIENE_PREFLIGHT = {"present": present, "missing": missing}
+    if missing:
+        log(f"HYGIENE PREFLIGHT: {len(missing)} cache item(s) missing "
+            f"{missing} — live fetch will warm them (slower run); "
+            f"ranker panel absence blocks publish via self-check")
+    else:
+        log(f"HYGIENE PREFLIGHT: all {len(present)} cache items present")
+    return _HYGIENE_PREFLIGHT
+
 def run_self_check(final, args, out_csv):
     """Automatic post-run validation. Returns list of failures (alert!)."""
     import os
@@ -8915,6 +8955,14 @@ def run_self_check(final, args, out_csv):
                   "the net-income band leg (2026-11-22)")
         check("has_stability_grade", "stability" in final.columns)
         check("has_confidence", "llm_confidence" in final.columns)
+    if _ETF_RANKER_RUN is not None:
+        # HYGIENE (2026-12-19): ranker fallback silently changes the
+        # fund slate to score order; block before ledger/chart so a
+        # degraded slate is never published unnoticed.
+        check("etf_ranker_active",
+              _ETF_RANKER_RUN.get("ranker_status") == "active",
+              f"status={_ETF_RANKER_RUN.get('ranker_status')} "
+              f"reason={_ETF_RANKER_RUN.get('reason')}")
     if _FRAME_SNAPSHOT is not None:
         # Auditability assert (2026-10-30): the frame snapshot + manifest
         # written this run must exist on disk, cover every candidate
@@ -11960,6 +12008,11 @@ def record_picks_ledger(final, ranked, args, cache=None):
     audit-interesting near-misses (vetoes, exclusions, EV-floor fails)."""
     import json as _json  # noqa: F401 (kept local like the rest of this file)
     global _LAST_DATA_COMPLETENESS
+    if os.environ.get("MINT_NO_LEDGER") == "1":
+        # HYGIENE (2026-12-19): provisional/noon stages must never
+        # append pick events; only the final published stage writes.
+        log("ledger: MINT_NO_LEDGER=1 — pick ledger append skipped")
+        return
     today = run_date()
     tickers = list(final["ticker"])
     prices, _LAST_DATA_COMPLETENESS = fetch_pick_prices(tickers, cache)
@@ -12993,6 +13046,7 @@ def main():
         # EV downside floor) + pre-selection implied upside (risk gate)
         ranked = attach_earnings_gap_inputs(ranked, cache)
         ranked = attach_implied_upside(ranked, cache)
+        hygiene_preflight()
         final_stocks, final_etfs = pick_final(ranked, args, llm_path=True)
         final = pd.concat([final_stocks, final_etfs], ignore_index=True)
         _print_llm_final(final_stocks, final_etfs, args)
