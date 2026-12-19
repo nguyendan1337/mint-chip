@@ -6056,10 +6056,10 @@ a.navbtn:hover {{ background:
 .mint-table.etf .c-tick {{ color: #c4b5fd; font-weight: 700; letter-spacing: 0.03em; }}
 .mint-table .c-sec {{ color: #a8b3a8; }}
 .mint-table td.c-name, .fuse-table td.c-name {{ color: #9ca3af; font-size: 13px;
-  font-weight: 400; text-align: left !important; white-space: normal;
+  font-weight: 400; text-align: right !important; white-space: normal;
   min-width: 110px; max-width: 240px; }}
 .mint-table th:nth-child(3), .fuse-table th:nth-child(2) {{
-  text-align: left !important; }}
+  text-align: right !important; }}
 .mint-table .c-ev {{ color: #ffd54f; font-weight: 700; }}
 .mint-table tr.detail td {{ text-align: left !important; white-space: normal;
   line-height: 1.55; color: #cfd6cf; }}
