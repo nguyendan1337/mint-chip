@@ -5650,174 +5650,107 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
         about_html = ""
 
     if honorable:
-        def _hm_row(i, h):
-            _hk = str(h.get("kind", "")).strip().lower()
-            if _hk not in ("stock", "etf"):
-                _hk = "stock"
-            _hcap = "ETF score" if _hk == "etf" else "Expected return"
-            try:
-                _hev = float(h.get("est_next_1y"))
-            except Exception:
-                _hev = float("nan")
-            try:
-                _hr1y = float(h.get("ret_1y"))
-            except Exception:
-                _hr1y = float("nan")
-            _extra = " hm-extra" if i > 5 else ""
-            _hcf_cell = ("" if _hk == "etf" else
-                         f'  <div class="cf" data-cap="Confidence">'
-                         f'{conf_pct(h.get("confidence"))}</div>\n')
-            _hnocf = " nocf" if _hk == "etf" else ""
-            _hb = _bmap.get(str(h.get("ticker", "")).upper())
-            # WHY-NOT-PICKED MOVED INTO THE EXPANSION (2026-11-13, Dan's
-            # directive): the long reason sentence wrecked the desktop
-            # row grid, so the row now carries the stability grade (the
-            # same .stab cell the picks use) and the reason lives in
-            # the expandable section under the blurb, which also makes
-            # every mention card expandable.
-            _hreason = _reader_reason(str(h.get('reason', '')), _hk)
-            _hparts = ""
-            if _hb and _hb[0] == "hm" and (_hb[1] or _hb[2]):
-                _hparts += (
-                    f'<div class="mc-what">{_html.escape(_hb[1])}</div>'
-                    f'<div class="mc-why">{_html.escape(_hb[2])}</div>')
-            if _hreason:
-                _hparts += (
-                    f'<div class="mc-notpicked"><b>Why not picked:</b> '
-                    f'{_html.escape(_hreason)}</div>')
-            _hblurb_html, _hchev, _hhasb = "", "", ""
-            if _hparts:
-                _hhasb = " has-blurb"
-                _hchev = '<span class="chev" title="Tap to expand">▸</span>'
-                _hblurb_html = f'<div class="blurb">{_hparts}</div>'
-            _hpred = None
-            if _hk == "etf":
-                try:
-                    _hpv = float(h.get("ranker_pred_ret"))
-                    if _hpv == _hpv:
-                        _hpred = _hpv
-                except Exception:
-                    _hpred = None
-            _hexp_attr = (f' data-exp="{_hpred}"'
-                          if _hpred is not None else '')
-            _hexp_line = (f'<div class="exp">Expected Ranked Return '
-                          f'{100.0 * (1.0 + _hpred):.1f}</div>'
-                          if _hpred is not None else '')
-            # EXPECTED RANKED RETURN (2026-12-06, Dan's naming and
-            # design): the same swap as the fund pick rows:
-            # headline index, no score bar, static rank; the
-            # score sits in its own .cf cell in the Confidence
-            # slot (see _hscore_cell below), mirroring the stock
-            # cards. Watchlist mentions never carry a
-            # prediction; the _is_wl guard keeps that absolute.
-            _hswap = (_hk == "etf" and _hpred is not None
-                      and not _is_wl)
-            if _hswap:
-                _hidx = 100.0 * (1.0 + _hpred)
-                _hrank_cls = "frank"
-                _hev_cell = (
-                    '<div class="cell" '
-                    'data-cap="Expected Ranked Return">'
-                    f'<div class="{lbl(_hidx, "est")}">'
-                    f'{_hidx:.1f}</div>'
-                    f'{idx_bar(_hidx)}</div>')
-            else:
-                _hrank_cls = "rank"
-                _hev_cell = (
-                    f'<div class="cell" data-cap="{_hcap}">'
-                    f'<div class="{lbl(h.get("est_next_1y"), "est")}">'
-                    f'{ev_fmt(h.get("est_next_1y"), _hk == "etf")}</div>'
-                    f'{ev_bar(h.get("est_next_1y"), _hk == "etf")}'
-                    f'{_hexp_line}</div>')
-            _hrow_swap = " err" if _hswap else ""
-            # CARD LAYOUT (2026-12-06): the same Confidence-slot
-            # score cell as the fund pick rows.
-            _hscore_cell = (
-                f'  <div class="cf" data-cap="ETF score">'
-                f'{ev_fmt(h.get("est_next_1y"), True)}</div>\n'
-                if _hswap else "")
-            return f"""
-<div class="row hm k-{_hk}{_hnocf}{_extra}{_hrow_swap}{_hhasb}" data-ev="{_hev}" data-r1y="{_hr1y}"{_hexp_attr}>
-  <div class="id"><span class="{_hrank_cls}">{i}</span>
-    <span class="tick">{_html.escape(str(h.get('ticker', '')))}</span>
-    <span class="kchip {_hk}">{_hk.upper()}</span>
-    <span class="nm">{_html.escape(str(h.get('name', ''))[:38])}</span>{_hchev}</div>
-  <div class="sec">{_html.escape(str(disp_sector(h.get('sector', ''), h.get('ticker', ''), _hk))[:26])}</div>
-  <div class="cell" data-cap="1-year return"><div class="{lbl(h.get('ret_1y'), 'r1y')}">{pct(h.get('ret_1y'))}</div>{bar(h.get('ret_1y'))}</div>
-  {_hev_cell}
-{_hcf_cell}{_hscore_cell}  <div class="stab" data-cap="Stability">{_html.escape(str(h.get('stability', '?')))}</div>
-{_hblurb_html}</div>"""
-
-        def _hm_group(rows, title, plid, toggle_id, ev_word):
+        # HM TABLES (2026-12-18, Dan directive): honorable mentions
+        # render as the same Fuse-style card tables as Mint picks.
+        # Display only; exact why-not-picked text preserved in the
+        # expandable detail row.
+        def _hm_table(rows, title, plid, toggle_id, ev_word):
             if not rows:
                 return ""
-            _body = "\n".join(_hm_row(i, h)
-                              for i, h in enumerate(rows, 1))
             _g_etf = str(rows[0].get("kind", "")).strip().lower() == "etf"
-            _toggle = (
-                f'<div class="hm-more"><button class="sbtn hm-toggle" '
-                f'id="{toggle_id}" data-pl="{plid}" '
-                f'data-n="{len(rows)}">Show all {len(rows)} \u2193</button></div>\n'
-                if len(rows) > 5 else "")
-            # EXPECTED-RETURN DISPLAY (2026-12-06, Dan's directive):
-            # when any fund in the group carries a prediction, the
-            # group gains the Expected return sort button, marked as
-            # the current sort (the mentions print in ranker order),
-            # and the score button renders unmarked. Otherwise the
-            # buttons are exactly today's.
             _g_pred = (_g_etf and any(
                 isinstance(h.get("ranker_pred_ret"), (int, float))
-                and h.get("ranker_pred_ret")
-                == h.get("ranker_pred_ret")
-                for h in rows))
-            _g_hdr = ("Expected Ranked Return" if _g_pred
-                      else ev_word)
-            # CARD LAYOUT (2026-12-06): a prediction-bake fund
-            # group's header mirrors the stock header — six
-            # cells on the stock grid, the Confidence slot
-            # labeled "ETF score". Other groups render exactly
-            # as before.
-            _g_conf = ("<div>ETF score</div>" if _g_pred else
-                       "" if _g_etf else "<div>Confidence</div>")
-            _g_cls = "" if (_g_pred or not _g_etf) else " nocf"
-            _g_btns = (
-                '<button class="sbtn" data-k="r1y">1-year return</button>'
-                + ('<button class="sbtn on" data-k="exp">'
-                   'Expected ranked return</button>'
-                   f'<button class="sbtn" data-k="ev">{ev_word}</button>'
-                   if _g_pred else
-                   f'<button class="sbtn on" data-k="ev">{ev_word}'
-                   '</button>'))
-            return (
-                f'<h3 class="hm-sub">{title}</h3>\n'
-                f'<div class="sortctl" data-pl="{plid}"><span>Sort by:</span> '
-                f'{_g_btns}</div>\n'
-                f'<div class="row head{_g_cls}"><div># / Ticker / Name</div><div>Sector / Category</div>'
-                f'<div>1-year return</div><div>{_g_hdr}</div>'
-                f'{_g_conf}<div>Stability</div></div>\n'
-                f'<div class="picklist" id="{plid}">\n'
-                + _body + "\n</div>\n" + _toggle)
+                and h.get("ranker_pred_ret") == h.get("ranker_pred_ret")
+                and not _is_wl for h in rows))
+            _ev_head = "Expected ranked return" if _g_pred else ev_word
+            _conf_head = "ETF score" if _g_pred else (
+                None if _g_etf else "Confidence")
+            _cols = ["Rank", "Ticker", "Sector", "Past year", _ev_head]
+            if _conf_head:
+                _cols.append(_conf_head)
+            _cols.append("Stability")
+            _kind_cls = "etf" if _g_etf else "stock"
+            _out = [f'<h3 class="hm-sub">{title}</h3>']
+            _out.append(
+                '<div class="pf-wrap"><div class="pf-card">'
+                '<div class="pf-scroll">'
+                f'<table class="pf-table mint-table {_kind_cls}" id="{plid}">'
+                '<tr>' + "".join(
+                    f'<th data-best="{"asc" if c in ("Rank", "Ticker", "Sector", "Stability") else "desc"}">{c}</th>'
+                    for c in _cols) + '</tr>')
+            for i, h in enumerate(rows, 1):
+                _hk = "etf" if _g_etf else "stock"
+                _hb = _bmap.get(str(h.get("ticker", "")).upper())
+                _hreason = _reader_reason(str(h.get('reason', '')), _hk)
+                _parts = ""
+                if _hb and _hb[0] == "hm" and (_hb[1] or _hb[2]):
+                    _parts += (f'{_html.escape(_hb[1])}<br>'
+                               f'{_html.escape(_hb[2])}')
+                if _hreason:
+                    _parts += (('<br>' if _parts else '')
+                               + f'<b>Why not picked:</b> '
+                               f'{_html.escape(_hreason)}')
+                _pred = None
+                if _g_pred:
+                    try:
+                        _pv = float(h.get("ranker_pred_ret"))
+                        if _pv == _pv:
+                            _pred = _pv
+                    except Exception:
+                        _pred = None
+                if _pred is not None:
+                    _ev_disp = f"{100.0 * (1.0 + _pred):.1f}"
+                    _conf_disp = ev_fmt(h.get("est_next_1y"), True)
+                elif _g_etf:
+                    _ev_disp = ev_fmt(h.get("est_next_1y"), True)
+                    _conf_disp = None
+                else:
+                    _ev_disp = ev_fmt(h.get("est_next_1y"), False)
+                    _conf_disp = conf_pct(h.get("confidence"))
+                _past = pct(h.get("ret_1y"))
+                _past_cls = "pf-neg" if str(_past).startswith("-") else "pf-pos"
+                _extra = " hm-extra" if i > 5 else ""
+                _conf_cell = (f"<td>{_conf_disp}</td>"
+                              if _conf_disp is not None else "")
+                _out.append(
+                    f'<tr class="pick{_extra}">'
+                    f'<td class="c-rank">{i}</td>'
+                    f'<td class="c-tick">{_html.escape(str(h.get("ticker", "")))}</td>'
+                    f'<td class="c-sec">{_html.escape(str(disp_sector(h.get("sector", ""), h.get("ticker", ""), _hk))[:26])}</td>'
+                    f'<td class="{_past_cls}">{_past}</td>'
+                    f'<td class="c-ev">{_ev_disp}</td>'
+                    f'{_conf_cell}'
+                    f'<td>{_html.escape(str(h.get("stability", "?")))}</td>'
+                    f'</tr>')
+                if _parts:
+                    _out.append(
+                        f'<tr class="detail{_extra}" style="display:none">'
+                        f'<td colspan="{len(_cols)}">'
+                        f'<b class="detail-name">'
+                        f'{_html.escape(str(h.get("name", "")))}</b><br>'
+                        f'{_parts}</td></tr>')
+            _out.append('</table></div>')
+            if len(rows) > 5:
+                _out.append(
+                    f'<div class="hm-more"><button class="sbtn hm-toggle" '
+                    f'id="{toggle_id}" data-pl="{plid}" '
+                    f'data-n="{len(rows)}">Show all {len(rows)} \u2193'
+                    f'</button></div>')
+            _out.append(
+                '<p class="pf-sub mint-hint">Tap a row to expand its '
+                'thesis and why it was not picked. Click a column name '
+                'to sort.</p></div></div>')
+            return "\n".join(_out) + "\n"
 
-        # HM SPLIT RENDER (2026-11-11): two labeled groups matching
-        # the per-kind selection in honorable_mentions() — stocks
-        # under their expected-return label, funds under the ETF
-        # score. The stocks list keeps the pl2 id the page's JS has
-        # always used; the funds list is pl3 with its own toggle.
-        # ETF RANKER (2026-12-06): the fund group's title no longer
-        # claims a score ordering — since the ranker ship the fund
-        # mentions walk in ranker order on active runs, and an
-        # unconditional neutral title stays true in every bake
-        # (Phase B, fallback, and render-only re-bakes alike). Each
-        # fund row still prints its ETF score.
         _hm_stocks = [h for h in honorable
                       if str(h.get("kind", "")).strip().lower() != "etf"]
         _hm_etfs = [h for h in honorable
                     if str(h.get("kind", "")).strip().lower() == "etf"]
         hm_html = (
             '<h2>Honorable mentions: strong names that didn\u2019t make the cut</h2>\n'
-            + _hm_group(_hm_stocks, "Stocks, by expected return",
+            + _hm_table(_hm_stocks, "Stocks, by expected return",
                         "pl2", "hm-toggle", "Expected return")
-            + _hm_group(_hm_etfs, "Funds",
+            + _hm_table(_hm_etfs, "Funds",
                         "pl3", "hm-toggle-3", "ETF score"))
     # Watchlist default sort (Dan's directive, 2026-11-13): on load,
     # click each section's Rating button, reusing the exact manual-tap
@@ -6112,6 +6045,7 @@ a.navbtn:hover {{ background:
   line-height: 1.55; color: #cfd6cf; }}
 .mint-table .detail-name {{ color: #ffd54f; }}
 .mint-hint {{ margin: 10px 0 0; }}
+.mint-table tr.hm-extra {{ display: none !important; }}
 </style></head>
 <body>
 <h1>Mint <span class="chip">(Chip)</span>{_h1_suffix}</h1>
@@ -6155,8 +6089,14 @@ document.querySelectorAll('.sortctl').forEach(function(ctl){{
     var pl = document.getElementById(pid);
     if(!pl) return;
     var open = pl.classList.contains('showall');
-    Array.prototype.forEach.call(pl.querySelectorAll('.row'), function(r, i){{
-      r.classList.toggle('hm-extra', !open && i >= 5);
+    Array.prototype.forEach.call(pl.querySelectorAll('tr.pick'), function(r, i){{
+      var hide = !open && i >= 5;
+      r.classList.toggle('hm-extra', hide);
+      var d = r.nextElementSibling;
+      if(d && d.classList.contains('detail')){{
+        d.classList.toggle('hm-extra', hide);
+        if(hide) d.style.display = 'none';
+      }}
     }});
   }});
 }}
@@ -6222,6 +6162,7 @@ document.querySelectorAll('table.mint-table').forEach(function(tbl){{
         tbl.appendChild(p[0]);
         if(p[1]) tbl.appendChild(p[1]);
       }});
+      if(tbl.id === 'pl2' || tbl.id === 'pl3') applyHmLimit();
     }});
   }});
 }});
