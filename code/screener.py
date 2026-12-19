@@ -5362,11 +5362,21 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                     if _name and _name != str(_p["ticker"]) else "")
                 _gate = _p.get("mint_gate") or {}
                 _gate_pass = _gate.get("pass")
-                # Dan 2026-12-18: no Mint-gates badge; a green
-                # row alone marks names passing Mint gates.
+                # Dan 2026-12-18: green badge/box on names
+                # passing Mint gates (pass only, no fail badge),
+                # plus the green row highlight.
                 _badge = ""
                 _row_style = ""
                 if _gate_pass is True:
+                    _badge = (
+                        ' <span style="display:inline-block;'
+                        'background:rgba(74,222,128,0.15);'
+                        'border:1px solid #4ade80;'
+                        'border-radius:6px;color:#4ade80;'
+                        'font-size:11px;font-weight:600;'
+                        'padding:1px 6px;vertical-align:middle;'
+                        'white-space:nowrap">'
+                        '\u2713 Mint gates</span>')
                     _row_style = ('background:rgba(74,222,128,'
                                   '0.08);box-shadow:inset 3px 0 0 '
                                   '#4ade80')
@@ -5433,8 +5443,8 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                     'to choose from; the top two are the shadow '
                     'record, held a year on paper. Far riskier than '
                     'Mint picks; shadow record started Dec 17, 2026, '
-                    'not a recommendation. A green row marks names '
-                    'that would also pass Mint stock '
+                    'not a recommendation. A green row and badge '
+                    'mark names that would also pass Mint stock '
                     'gates today. Tap a row to expand its '
                     'thesis.</p>'
                     '<div class="pf-scroll"><table class="pf-table fuse-table">'
