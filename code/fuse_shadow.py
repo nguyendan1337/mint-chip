@@ -108,12 +108,119 @@ def business_info(tickers):
     return out
 
 
+_GATE_FAIL_TEXT = {
+    "implied_upside": "analysts' average price target sits below "
+                      "the current price",
+    "filing:ey": "earnings yield in Mint's barred band",
+    "filing:cash": "cash is too large a share of assets",
+    "filing:lev": "debt is too small a share of assets",
+    "filing:ni": "net income yield in Mint's barred band",
+    "risk_strikes": "two or more price risk strikes",
+}
+
+
+def mint_gate_info(shortlist):
+    """Would each Fuse name pass Mint's stock gates today?
+    (2026-12-18, Dan directive; display only.) Mechanical fences
+    via production screener._fence_screen_stocks, US-only universe
+    via domicile, past-year return vs VGT. Research-stage gates
+    (stability grade, expected-return floor) are reported only
+    when the name is in today's Mint frame; otherwise stated as
+    not evaluated. Fail-soft: unknown on any error."""
+    tickers = [p["ticker"] for p in shortlist]
+    out = {t: {"pass": None,
+               "reason": "Mint gate status could not be "
+                         "evaluated today."} for t in tickers}
+    try:
+        import glob as _glob
+
+        import yfinance as yf
+
+        import screener as _scr
+        data = yf.download(tickers + ["VGT"], period="14mo",
+                           auto_adjust=True, progress=False,
+                           threads=True)["Close"]
+        vgt = data["VGT"].dropna()
+        vgt_ret = float(vgt.iloc[-1] / vgt.iloc[-253] - 1)
+        rows, countries = [], {}
+        for t in tickers:
+            s = data[t].dropna()
+            rows.append(dict(
+                ticker=t,
+                ret_6m=float(s.iloc[-1] / s.iloc[-127] - 1),
+                ret_6m_skip1m=float(s.iloc[-22] / s.iloc[-148] - 1)
+                if len(s) > 148 else None,
+                ret_1y=float(s.iloc[-1] / s.iloc[-253] - 1)))
+            try:
+                countries[t] = str(
+                    (yf.Ticker(t).info or {}).get("country") or "")
+            except Exception:
+                countries[t] = ""
+        results, _df = _scr._fence_screen_stocks(pd.DataFrame(rows))
+        frame_rows = {}
+        try:
+            _frames = sorted(_glob.glob(
+                os.path.join(BASE, "frames", "frame_*_daily.json")))
+            if _frames:
+                _fd = json.load(open(_frames[-1]))
+                frame_rows = {r["ticker"]: r for r in _fd["rows"]
+                              if r.get("kind") == "stock"}
+        except Exception:
+            frame_rows = {}
+        for r in rows:
+            t = r["ticker"]
+            res = results.get(t) or {}
+            fails = list(res.get("fails") or [])
+            reasons = [_GATE_FAIL_TEXT.get(f, f) for f in fails]
+            country = countries.get(t, "")
+            if country and country not in ("United States", "USA"):
+                fails.append("foreign")
+                reasons.insert(
+                    0, f"foreign-domiciled ({country}), outside "
+                       "Mint's US-only universe")
+            if r["ret_1y"] <= vgt_ret:
+                fails.append("benchmark")
+                reasons.append(
+                    "past-year return does not beat Mint's stock "
+                    "benchmark")
+            fr = frame_rows.get(t)
+            if not fails:
+                reason = ("Passes Mint's mechanical gates today: "
+                          "past-year return beats the benchmark, "
+                          "analyst target above price, filing "
+                          "checks clear, fewer than two risk "
+                          "strikes.")
+                if fr:
+                    reason += (
+                        f" In today's Mint frame with stability "
+                        f"{fr.get('stability')} and expected return "
+                        f"{float(fr.get('est_next_1y') or 0) * 100:+.1f}%; "
+                        f"{fr.get('outcome_reason') or ''}").rstrip()
+                else:
+                    reason += (" Mint research scores were not "
+                               "evaluated for this name.")
+                out[t] = {"pass": True,
+                          "reason": reason.replace("\u2014", ",")}
+            else:
+                out[t] = {
+                    "pass": False,
+                    "reason": "Would not pass Mint's gates today: "
+                              + "; ".join(reasons) + "."}
+    except Exception:
+        pass
+    return out
+
+
 def enrich_shortlist(rec):
     info = business_info([p["ticker"] for p in rec["shortlist"]])
+    gates = mint_gate_info(rec["shortlist"])
     for p in rec["shortlist"]:
         e = info.get(p["ticker"]) or {}
         p["name"] = e.get("name") or p["ticker"]
         p["business"] = e.get("business") or ""
+        p["mint_gate"] = gates.get(p["ticker"]) or {
+            "pass": None, "reason": "Mint gate status could not "
+                                    "be evaluated today."}
     return rec
 
 

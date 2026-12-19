@@ -5354,11 +5354,34 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                     f'<br><span style="color:#9ca3af;font-size:12px">'
                     f'{_html.escape(_name)}</span>'
                     if _name and _name != str(_p["ticker"]) else "")
+                _gate = _p.get("mint_gate") or {}
+                _gate_pass = _gate.get("pass")
+                if _gate_pass is True:
+                    _badge = (' <span style="color:#4ade80;'
+                              'border:1px solid rgba(74,222,128,'
+                              '0.55);border-radius:6px;'
+                              'padding:1px 6px;font-size:11px;'
+                              'white-space:nowrap">'
+                              '\u2713 Mint gates</span>')
+                elif _gate_pass is False:
+                    _badge = (' <span style="color:#9ca3af;'
+                              'font-size:11px;white-space:nowrap">'
+                              '\u2717 Mint gates</span>')
+                else:
+                    _badge = ""
+                _row_style = ""
+                if _gate_pass is True:
+                    _row_style = ('background:rgba(74,222,128,'
+                                  '0.08);box-shadow:inset 3px 0 0 '
+                                  '#4ade80')
+                if _i > 5:
+                    _row_style = ((_row_style + ";") if _row_style
+                                  else "") + "display:none"
                 _rows.append(
                     f'<tr class="fuse-pick{_extra}"'
-                    + (' style="display:none"' if _i > 5 else '')
+                    + (f' style="{_row_style}"' if _row_style else '')
                     + f'><td>{_i}. {_html.escape(str(_p["ticker"]))}'
-                    f'{_name_html}{_flag_html}</td>'
+                    f'{_badge}{_name_html}{_flag_html}</td>'
                     f'<td>${float(_p["price"]):,.2f}</td>'
                     f'<td class="pf-pos">{float(_p["growth"]) * 100:+.0f}%</td>'
                     f'<td class="pf-pos">{float(_p["ret1y"]) * 100:+.0f}%</td>'
@@ -5371,6 +5394,13 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                     _biz_html = (
                         f'{_html.escape(_biz)}<br><br>' if _biz
                         else "")
+                    _gate_reason = str(
+                        _gate.get("reason") or "").strip()
+                    _gate_html = (
+                        f'<span style="color:'
+                        f'{"#4ade80" if _gate_pass is True else "#9ca3af"}">'
+                        f'{_html.escape(_gate_reason)}</span>'
+                        f'<br><br>' if _gate_reason else "")
                     _rows.append(
                         f'<tr class="fuse-detail{_extra}" '
                         f'style="display:none">'
@@ -5378,7 +5408,7 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                         f'white-space:normal;line-height:1.55">'
                         f'<b style="color:#ffd54f">'
                         f'{_html.escape(_head)}</b><br>'
-                        f'{_biz_html}'
+                        f'{_biz_html}{_gate_html}'
                         f'{_html.escape(_thesis)}</td></tr>')
             if _rows:
                 import portfolio_alloc as _pfmod
@@ -5407,7 +5437,9 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                     'to choose from; the top two are the shadow '
                     'record, held a year on paper. Far riskier than '
                     'Mint picks; shadow record started Dec 17, 2026, '
-                    'not a recommendation. Tap a row to expand its '
+                    'not a recommendation. A green Mint gates badge '
+                    'marks names that would also pass Mint stock '
+                    'gates today. Tap a row to expand its '
                     'thesis.</p>'
                     '<div class="pf-scroll"><table class="pf-table fuse-table">'
                     '<tr><th>Ticker</th><th>Price</th>'
