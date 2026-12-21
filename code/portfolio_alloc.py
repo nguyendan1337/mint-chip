@@ -4,7 +4,8 @@
 Reads holdings.json (Dan's actual positions, updated via chat) and a
 cached price history (portfolio_prices.csv), tests several ways of
 spreading the same money across the same names on past formations,
-and recommends a small set of exact-dollar moves toward a calmer mix.
+and recommends a small set of exact-dollar moves toward the
+hybrid cap-6 plus tech-cap-50 target.
 
 Display only: nothing here feeds picks, ratings, or gates. Every
 public entry point fails soft (returns "" / None) so a missing
@@ -22,7 +23,7 @@ HOLDINGS_FILE = "holdings.json"
 PRICE_CACHE = "portfolio_prices.csv"
 SEED_PRICES = os.path.join("..", "portfolio_opt_2026-12-12", "prices.csv")
 CACHE_MAX_AGE_S = 24 * 3600
-MIN_MOVE = 750.0          # only surface moves at least this large
+MIN_MOVE = 500.0          # only surface moves at least this large
 MAX_TURNOVER = 0.08       # sells capped at this share of the portfolio
 MAX_MOVES_EACH = 4        # at most this many sells and this many buys
 CORE_BUY_MIN = 4000.0     # adds only to positions already this large,
@@ -36,11 +37,11 @@ TAX_GAIN_LIMIT = 25.0     # never recommend selling a name up at
 # tech-heavy even though their frame categories are broader.
 FALLBACK_FUNDS = {"VGT", "SPMO", "DIVB", "VFLO", "CIBR", "VTV", "IBBQ"}
 TECH_HEAVY_EXTRA = {"SPMO", "TSLA", "TTWO"}
-# Recommended target: half the current book, a quarter today's blend,
-# a quarter today's calmer (inverse-volatility) spread. Damped this
-# way the moves stay small and in the spirit of the tested schemes
-# without churning every position (verified 2026-12-14: trims the
-# biggest tech fund at a tax loss, adds to value/payments/core).
+# Recommended target, Dan 2026-12-21: cap every name at 6% with
+# tech-heavy names capped at 50%. Moves are a half-step toward
+# that target, only when distance to target exceeds the band.
+REC_STEP = 0.5
+REC_BAND = 0.075
 
 
 # ---------------------------------------------------------------- data
@@ -350,39 +351,61 @@ def _backtest(name, px, tickers, current_w, meta_map=None):
 
 
 # ------------------------------------------------------- recommendation
-def _recommend(px, tickers, holdings, total):
-    """Target halfway between the current book and today's blend,
-    surfaced as exact-dollar moves of at least MIN_MOVE with total
-    sells capped at MAX_TURNOVER of the portfolio."""
-    import pandas as pd
+def _recommend(px, tickers, holdings, total, meta_map=None):
+    """Half-step toward hybrid target: cap every name at 6%, with
+    tech-heavy names capped at 50%. Exact-dollar moves of at
+    least MIN_MOVE, sells capped at MAX_TURNOVER, ratings
+    guardrail, missing-history names keep current weight capped
+    at 6% instead of silently targeting zero."""
     last = px.index.max()
     current_w = {t: holdings["positions"][t]["value"] / total
                  for t in tickers}
-    blend_w = _scheme_weights("blend", px, tickers, last, current_w, None)
-    calmer_w = _scheme_weights("calmer", px, tickers, last, current_w, None)
-    if not blend_w or not calmer_w:
-        return None, None
-    target_w = {}
+    target_w = _scheme_weights("cap6", px, tickers, last,
+                               current_w, meta_map)
+    if not target_w:
+        return [], _norm(current_w)
+    target_w = dict(target_w)
     for t in tickers:
-        target_w[t] = (0.5 * current_w.get(t, 0.0)
-                       + 0.25 * blend_w.get(t, 0.0)
-                       + 0.25 * calmer_w.get(t, 0.0))
+        if t not in target_w:
+            target_w[t] = min(current_w.get(t, 0.0), 0.06)
     target_w = _norm(target_w)
+    tech_w = sum(target_w.get(t, 0.0) for t in tickers
+                 if _is_tech_heavy(t, meta_map))
+    if 0.50 < tech_w < 1.0:
+        target_w = _norm({
+            t: target_w.get(t, 0.0) * (0.50 / tech_w
+                                       if _is_tech_heavy(t, meta_map)
+                                       else 0.50 / (1.0 - tech_w))
+            for t in tickers})
+    distance = 0.5 * sum(abs(current_w.get(t, 0.0)
+                             - target_w.get(t, 0.0)) for t in tickers)
+    if distance <= REC_BAND:
+        return [], _norm(current_w)
     raw = []
     for t in tickers:
-        delta = target_w[t] * total - holdings["positions"][t]["value"]
+        desired = current_w[t] + REC_STEP * (target_w.get(t, 0.0)
+                                             - current_w[t])
+        delta = desired * total - holdings["positions"][t]["value"]
         if abs(delta) >= MIN_MOVE:
             raw.append({"ticker": t, "delta": delta})
+    def rating(t):
+        return (meta_map or {}).get(t, {}).get("rating")
+    def signal(t):
+        v = (meta_map or {}).get(t, {}).get("signal")
+        return float(v) if v is not None else 0.0
     sells_list = [m for m in raw if m["delta"] < 0
                   and m["ticker"] not in holdings.get("do_not_sell", set())
                   and (holdings["positions"][m["ticker"]]["gain_pct"]
                        or 0.0) < TAX_GAIN_LIMIT]
-    sells_list.sort(key=lambda m: m["delta"])
+    sells_list.sort(key=lambda m: (0 if rating(m["ticker"]) == "SELL" else 1,
+                                   signal(m["ticker"]), m["delta"]))
     sells_list = sells_list[:MAX_MOVES_EACH]
     buys_list = [m for m in raw if m["delta"] > 0
+                 and rating(m["ticker"]) != "SELL"
                  and holdings["positions"][m["ticker"]]["value"]
                  >= CORE_BUY_MIN]
-    buys_list.sort(key=lambda m: -m["delta"])
+    buys_list.sort(key=lambda m: (0 if rating(m["ticker"]) == "BUY" else 1,
+                                  -m["delta"]))
     buys_list = buys_list[:MAX_MOVES_EACH]
     if not sells_list or not buys_list:
         return [], _norm(current_w)
@@ -392,7 +415,6 @@ def _recommend(px, tickers, holdings, total):
         sells_list = [dict(m, delta=m["delta"] * cap / sells)
                       for m in sells_list]
         sells = cap
-    # Scale buys to match sells exactly so the plan is self-funding.
     buys = sum(m["delta"] for m in buys_list)
     buys_list = [dict(m, delta=m["delta"] * sells / buys)
                  for m in buys_list]
@@ -404,14 +426,11 @@ def _recommend(px, tickers, holdings, total):
         m["gain_pct"] = holdings["positions"][m["ticker"]]["gain_pct"]
     moves = [m for m in moves if m["amount"] >= 1]
     moves.sort(key=lambda m: (m["delta"] > 0, -abs(m["delta"])))
-    # The recommended book as tested: current weights with the moves
-    # applied (names without a move keep their current weight).
     rec_w = dict(current_w)
     for m in moves:
         rec_w[m["ticker"]] = (holdings["positions"][m["ticker"]]["value"]
                               + m["delta"]) / total
     return moves, _norm(rec_w)
-
 
 # -------------------------------------------------------------- render
 _CSS = """
@@ -546,9 +565,10 @@ def _render(base_dir, frame_rows):
                 signal = None
             meta_map[ticker] = {"kind": r.get("kind"),
                                 "category": r.get("category"),
+                                "rating": r.get("rating"),
                                 "signal": signal}
 
-    moves, rec_w = _recommend(px, priced, holdings, total)
+    moves, rec_w = _recommend(px, priced, holdings, total, meta_map)
     # Final six, Dan 2026-12-21: balanced best expected return
     # versus blowups, distinct levers between, maximal expected
     # return at the far end.
@@ -616,7 +636,8 @@ def _render(base_dir, frame_rows):
     if moves:
         parts.append('<div class="pf-card">')
         parts.append('<p class="pf-lead"><b>Suggested moves.</b> '
-                     'A step toward a calmer mix, '
+                     'A half-step toward capping every name at 6% '
+                     'and tech-heavy names at 50%, '
                      'keeping the trading small and skipping sales '
                      'that would trigger a large tax bill. Sells '
                      'first, then buys with the same money.</p>')
