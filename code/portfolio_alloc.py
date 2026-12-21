@@ -457,6 +457,11 @@ _CSS = """
 .pf-table td:first-child { text-align: left; font-weight: 600; }
 .pf-table tr.pf-rec td { background: rgba(255,213,79,0.07); }
 .pf-table tr.pf-rec td:first-child { color: var(--gold); }
+.pf-table tr.pf-current td { background: rgba(125,211,252,0.08);
+  box-shadow: inset 3px 0 0 #7dd3fc; }
+.pf-table tr.pf-current td:first-child { color: #7dd3fc; }
+.pf-sortable th { cursor: pointer; user-select: none; }
+.pf-sortable th:hover { color: var(--gold); }
 .pf-pos { color: #4ade80; }
 .pf-neg { color: #f87171; }
 .pf-moves { list-style: none; margin: 0; padding: 0; }
@@ -494,11 +499,54 @@ def _money(x):
     return f"${x:,.0f}"
 
 
+def _sort_attr(x):
+    if x is None:
+        return ""
+    return f' data-sort="{float(x):.10g}"'
+
+
 def _signed_cell(x):
     if x is None:
         return "<td>n/a</td>"
     cls = "pf-pos" if x >= 0 else "pf-neg"
-    return f'<td class="{cls}">{_pct(x)}</td>'
+    return f'<td class="{cls}"{_sort_attr(x)}>{_pct(x)}</td>'
+
+
+# Sortable portfolio tables, Dan 2026-12-21: scoped to
+# .pf-sortable only, so Mint and Fuse tables are untouched.
+# First click uses each header's data-best direction (best
+# first), second click flips. Cells without data-sort (n/a)
+# always sort last, in either direction.
+_SORT_JS = """<script>(function(){
+document.querySelectorAll(".pf-sortable").forEach(function(tbl){
+var ths=tbl.querySelectorAll("thead th");
+ths.forEach(function(th,ci){
+th.addEventListener("click",function(){
+var bestAsc=th.getAttribute("data-best")==="asc";
+var asc=th.dataset.asc===undefined?bestAsc:th.dataset.asc==="0";
+ths.forEach(function(o){delete o.dataset.asc;
+o.textContent=o.textContent.replace(/ [\u25b2\u25bc]$/,"");});
+th.dataset.asc=asc?"1":"0";
+th.textContent+=asc?" \u25b2":" \u25bc";
+var body=tbl.querySelector("tbody");
+var rows=Array.prototype.slice.call(body.querySelectorAll("tr"));
+function val(r){var c=r.children[ci];
+var t=c.getAttribute("data-sort");
+if(t===null)return null;
+var n=parseFloat(t);
+return isNaN(n)?String(t).toLowerCase():n;}
+rows.sort(function(a,b){
+var x=val(a),y=val(b);
+if(x===null&&y===null)return 0;
+if(x===null)return 1;
+if(y===null)return -1;
+var c=(typeof x==="number"&&typeof y==="number")
+?x-y:String(x).localeCompare(String(y));
+return asc?c:-c;});
+rows.forEach(function(r){body.appendChild(r);});
+});});
+});
+})();</script>"""
 
 
 def render_portfolio_section(base_dir, frame_rows=None):
@@ -572,14 +620,15 @@ def _render(base_dir, frame_rows):
     # Final six, Dan 2026-12-21: balanced best expected return
     # versus blowups, distinct levers between, maximal expected
     # return at the far end.
-    schemes = [("core65", "Balanced: 65% ETFs, 35% stocks", None),
+    schemes = [("current", "Current portfolio", current_w),
+               ("core65", "Balanced: 65% ETFs, 35% stocks", None),
                ("techcap50", "Cap tech-heavy names at 50%", None),
                ("cap6", "Cap every name at 6%", None),
                ("momentum", "Momentum, capped at 8%", None),
                ("expected8", "Expected-return tilt, capped at 8%", None),
                ("max8", "Max expected return: top 8 names", None)]
     if moves and rec_w:
-        schemes.insert(0, ("recommended", "After suggested moves", rec_w))
+        schemes.insert(1, ("recommended", "After suggested moves", rec_w))
     stats = {}
     for key, _label, static_w in schemes:
         if key == "recommended" and not rec_w:
@@ -606,9 +655,12 @@ def _render(base_dir, frame_rows):
              'the names are the ones held today, which flatters every '
              'line alike. A blowup year means the whole portfolio fell '
              'more than 15%. '
-             + ('The after suggested moves line is the spread after '
-                'the moves below, compared on the same past '
-                'formations. ' if moves and rec_w else '')
+             + "The current portfolio line is today's spread, "
+             + ('and the after suggested moves line is the spread '
+                'after the moves below, both compared on the same '
+                'past formations. ' if moves and rec_w else
+                'compared on the same past formations. ')
+             + 'Tap a column heading to sort. '
              + 'The balanced line is 65% in ETFs and '
              '35% in stocks, spread evenly inside each side. The '
              'max expected return line holds only the eight names '
@@ -619,25 +671,42 @@ def _render(base_dir, frame_rows):
              'recorded. Tech-heavy names are the technology funds '
              'and stocks, plus the momentum fund, Tesla and '
              'Take-Two.</p>',
-             '<div class="pf-scroll"><table class="pf-table">',
-             '<tr><th>Spread</th><th>Average year</th>'
-             '<th>Worst year</th><th>Blowup years</th>'
-             '<th>Five years</th><th>Bumpiness</th></tr>']
+             '<div class="pf-scroll">'
+             '<table class="pf-table pf-sortable pf-alloc">',
+             '<thead><tr><th data-best="asc">Spread</th>'
+             '<th data-best="desc">Average year</th>'
+             '<th data-best="desc">Worst year</th>'
+             '<th data-best="asc">Blowup years</th>'
+             '<th data-best="desc">Five years</th>'
+             '<th data-best="asc">Bumpiness</th></tr></thead>'
+             '<tbody>']
     for key, label, _w in schemes:
         s = stats.get(key)
         if not s:
             continue
         five = "/".join(f"{v:.2f}x" for v in s["five_year"]) or "n/a"
-        cls = (' class="pf-rec"'
+        five_vals = sorted(s["five_year"])
+        five_sort = None
+        if five_vals:
+            mid = len(five_vals) // 2
+            five_sort = (five_vals[mid] if len(five_vals) % 2
+                         else 0.5 * (five_vals[mid - 1]
+                                     + five_vals[mid]))
+        cls = (' class="pf-current"' if key == "current" else
+               ' class="pf-rec"'
                if key in ("recommended", "core65", "max8") else "")
         parts.append(
-            f'<tr{cls}><td>{_html.escape(label)}</td>'
+            f'<tr{cls}><td data-sort="'
+            f'{_html.escape(label, quote=True)}">'
+            f'{_html.escape(label)}</td>'
             + _signed_cell(s["avg_1y"])
             + _signed_cell(s["worst_1y"])
-            + f'<td>{_pct(s["blowup_rate"], signed=False)}</td>'
-            + f'<td>{five}</td>'
-            + f'<td>{_pct(s["vol"], signed=False)}</td></tr>')
-    parts.append('</table></div></div>')
+            + f'<td{_sort_attr(s["blowup_rate"])}>'
+            f'{_pct(s["blowup_rate"], signed=False)}</td>'
+            + f'<td{_sort_attr(five_sort)}>{five}</td>'
+            + f'<td{_sort_attr(s["vol"])}>'
+            f'{_pct(s["vol"], signed=False)}</td></tr>')
+    parts.append('</tbody></table></div></div>')
 
     if moves:
         parts.append('<div class="pf-card">')
@@ -669,11 +738,15 @@ def _render(base_dir, frame_rows):
         parts.append('</ul></div>')
 
     parts.append('<div class="pf-card">')
-    parts.append('<p class="pf-lead"><b>What you hold.</b></p>')
+    parts.append('<p class="pf-lead"><b>What you hold.</b> '
+                 'Tap a column heading to sort.</p>')
     parts.append('<div class="pf-scroll">'
-                 '<table class="pf-table pf-hold">')
-    parts.append('<tr><th>Name</th><th>Value</th>'
-                 '<th>Share</th><th>Gain since buying</th></tr>')
+                 '<table class="pf-table pf-hold pf-sortable">')
+    parts.append('<thead><tr><th data-best="asc">Name</th>'
+                 '<th data-best="desc">Value</th>'
+                 '<th data-best="desc">Share</th>'
+                 '<th data-best="desc">Gain since buying</th>'
+                 '</tr></thead><tbody>')
     for t, p in sorted(holdings["positions"].items(),
                        key=lambda kv: -kv[1]["value"]):
         share = p["value"] / (total + cash) if total + cash else 0
@@ -682,16 +755,24 @@ def _render(base_dir, frame_rows):
             gain_html = '<td>n/a</td>'
         else:
             cls = "pf-pos" if gain >= 0 else "pf-neg"
-            gain_html = f'<td class="{cls}">{gain:+.1f}%</td>'
-        parts.append(f'<tr><td>{_html.escape(t)}</td>'
-                     f'<td>{_money(p["value"])}</td>'
-                     f'<td>{share * 100:.1f}%</td>{gain_html}</tr>')
+            gain_html = (f'<td class="{cls}"{_sort_attr(gain)}>'
+                         f'{gain:+.1f}%</td>')
+        parts.append(
+            f'<tr><td data-sort="{_html.escape(t, quote=True)}">'
+            f'{_html.escape(t)}</td>'
+            f'<td{_sort_attr(p["value"])}>{_money(p["value"])}</td>'
+            f'<td{_sort_attr(share)}>{share * 100:.1f}%</td>'
+            f'{gain_html}</tr>')
     if cash >= 1:
         share = cash / (total + cash)
-        parts.append(f'<tr><td>Cash</td><td>{_money(cash)}</td>'
-                     f'<td>{share * 100:.1f}%</td><td>n/a</td></tr>')
-    parts.append('</table></div></div>')
+        parts.append(
+            f'<tr><td data-sort="Cash">Cash</td>'
+            f'<td{_sort_attr(cash)}>{_money(cash)}</td>'
+            f'<td{_sort_attr(share)}>{share * 100:.1f}%</td>'
+            '<td>n/a</td></tr>')
+    parts.append('</tbody></table></div></div>')
     parts.append('</div>')
+    parts.append(_SORT_JS)
     return "\n".join(parts) + "\n"
 
 

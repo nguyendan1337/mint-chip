@@ -283,7 +283,7 @@ a.navbtn:hover { background:
 <body>
 <h1>Mint <span class="chip">(Chip)</span> <span>Watchlist</span></h1>
 <div class="tagline">Straight from the Mint.</div>
-<div class="subhead">Watchlist: by rating, 2026-12-21 1:40pm PT</div>
+<div class="subhead">Watchlist: by rating, 2026-12-21 1:51pm PT</div>
 <div class="navwrap"><a class="navbtn" href="index.html">&larr; Mint picks</a></div>
 <style>
 .pf-wrap { margin-top: 6px; }
@@ -309,6 +309,11 @@ a.navbtn:hover { background:
 .pf-table td:first-child { text-align: left; font-weight: 600; }
 .pf-table tr.pf-rec td { background: rgba(255,213,79,0.07); }
 .pf-table tr.pf-rec td:first-child { color: var(--gold); }
+.pf-table tr.pf-current td { background: rgba(125,211,252,0.08);
+  box-shadow: inset 3px 0 0 #7dd3fc; }
+.pf-table tr.pf-current td:first-child { color: #7dd3fc; }
+.pf-sortable th { cursor: pointer; user-select: none; }
+.pf-sortable th:hover { color: var(--gold); }
 .pf-pos { color: #4ade80; }
 .pf-neg { color: #f87171; }
 .pf-moves { list-style: none; margin: 0; padding: 0; }
@@ -407,6 +412,11 @@ a.navbtn:hover { background:
 .pf-table td:first-child { text-align: left; font-weight: 600; }
 .pf-table tr.pf-rec td { background: rgba(255,213,79,0.07); }
 .pf-table tr.pf-rec td:first-child { color: var(--gold); }
+.pf-table tr.pf-current td { background: rgba(125,211,252,0.08);
+  box-shadow: inset 3px 0 0 #7dd3fc; }
+.pf-table tr.pf-current td:first-child { color: #7dd3fc; }
+.pf-sortable th { cursor: pointer; user-select: none; }
+.pf-sortable th:hover { color: var(--gold); }
 .pf-pos { color: #4ade80; }
 .pf-neg { color: #f87171; }
 .pf-moves { list-style: none; margin: 0; padding: 0; }
@@ -436,17 +446,18 @@ a.navbtn:hover { background:
 <div class="pf-wrap">
 <div class="pf-card">
 <p class="pf-lead"><b>$138,520</b> in total, $138,507 invested across 22 names and $13 in cash, as of 2026-12-14.</p>
-<p class="pf-sub">The table tests other ways of spreading the same money across these same names. Each line was formed on past dates and held for a year, so it compares the spreads with each other. It is not a forecast, and the names are the ones held today, which flatters every line alike. A blowup year means the whole portfolio fell more than 15%. The after suggested moves line is the spread after the moves below, compared on the same past formations. The balanced line is 65% in ETFs and 35% in stocks, spread evenly inside each side. The max expected return line holds only the eight names with the strongest expected return and momentum signals today, capped at 15% each. Past expected-return lines use momentum-based stand-ins, because past expected returns for these names were not recorded. Tech-heavy names are the technology funds and stocks, plus the momentum fund, Tesla and Take-Two.</p>
-<div class="pf-scroll"><table class="pf-table">
-<tr><th>Spread</th><th>Average year</th><th>Worst year</th><th>Blowup years</th><th>Five years</th><th>Bumpiness</th></tr>
-<tr class="pf-rec"><td>After suggested moves</td><td class="pf-pos">+27.7%</td><td class="pf-neg">-24.8%</td><td>15.0%</td><td>2.94x</td><td>20.4%</td></tr>
-<tr class="pf-rec"><td>Balanced: 65% ETFs, 35% stocks</td><td class="pf-pos">+22.4%</td><td class="pf-neg">-19.3%</td><td>5.0%</td><td>2.50x</td><td>17.1%</td></tr>
-<tr><td>Cap tech-heavy names at 50%</td><td class="pf-pos">+27.6%</td><td class="pf-neg">-25.1%</td><td>15.0%</td><td>2.92x</td><td>20.8%</td></tr>
-<tr><td>Cap every name at 6%</td><td class="pf-pos">+30.8%</td><td class="pf-neg">-25.5%</td><td>15.0%</td><td>3.26x</td><td>21.2%</td></tr>
-<tr><td>Momentum, capped at 8%</td><td class="pf-pos">+27.1%</td><td class="pf-neg">-22.3%</td><td>10.3%</td><td>2.91x</td><td>23.4%</td></tr>
-<tr><td>Expected-return tilt, capped at 8%</td><td class="pf-pos">+24.5%</td><td class="pf-neg">-22.0%</td><td>10.0%</td><td>2.67x</td><td>19.5%</td></tr>
-<tr class="pf-rec"><td>Max expected return: top 8 names</td><td class="pf-pos">+31.3%</td><td class="pf-neg">-28.5%</td><td>12.1%</td><td>3.21x</td><td>24.3%</td></tr>
-</table></div></div>
+<p class="pf-sub">The table tests other ways of spreading the same money across these same names. Each line was formed on past dates and held for a year, so it compares the spreads with each other. It is not a forecast, and the names are the ones held today, which flatters every line alike. A blowup year means the whole portfolio fell more than 15%. The current portfolio line is today's spread, and the after suggested moves line is the spread after the moves below, both compared on the same past formations. Tap a column heading to sort. The balanced line is 65% in ETFs and 35% in stocks, spread evenly inside each side. The max expected return line holds only the eight names with the strongest expected return and momentum signals today, capped at 15% each. Past expected-return lines use momentum-based stand-ins, because past expected returns for these names were not recorded. Tech-heavy names are the technology funds and stocks, plus the momentum fund, Tesla and Take-Two.</p>
+<div class="pf-scroll"><table class="pf-table pf-sortable pf-alloc">
+<thead><tr><th data-best="asc">Spread</th><th data-best="desc">Average year</th><th data-best="desc">Worst year</th><th data-best="asc">Blowup years</th><th data-best="desc">Five years</th><th data-best="asc">Bumpiness</th></tr></thead><tbody>
+<tr class="pf-current"><td data-sort="Current portfolio">Current portfolio</td><td class="pf-pos" data-sort="0.2755143362">+27.6%</td><td class="pf-neg" data-sort="-0.2514223514">-25.1%</td><td data-sort="0.15">15.0%</td><td data-sort="2.920336493">2.92x</td><td data-sort="0.2081651738">20.8%</td></tr>
+<tr class="pf-rec"><td data-sort="After suggested moves">After suggested moves</td><td class="pf-pos" data-sort="0.277353268">+27.7%</td><td class="pf-neg" data-sort="-0.2477234785">-24.8%</td><td data-sort="0.15">15.0%</td><td data-sort="2.944871195">2.94x</td><td data-sort="0.2039072263">20.4%</td></tr>
+<tr class="pf-rec"><td data-sort="Balanced: 65% ETFs, 35% stocks">Balanced: 65% ETFs, 35% stocks</td><td class="pf-pos" data-sort="0.2239259457">+22.4%</td><td class="pf-neg" data-sort="-0.193009016">-19.3%</td><td data-sort="0.05">5.0%</td><td data-sort="2.497191367">2.50x</td><td data-sort="0.1712724141">17.1%</td></tr>
+<tr><td data-sort="Cap tech-heavy names at 50%">Cap tech-heavy names at 50%</td><td class="pf-pos" data-sort="0.2755143362">+27.6%</td><td class="pf-neg" data-sort="-0.2514223514">-25.1%</td><td data-sort="0.15">15.0%</td><td data-sort="2.920336493">2.92x</td><td data-sort="0.2081651738">20.8%</td></tr>
+<tr><td data-sort="Cap every name at 6%">Cap every name at 6%</td><td class="pf-pos" data-sort="0.3083400418">+30.8%</td><td class="pf-neg" data-sort="-0.2551016879">-25.5%</td><td data-sort="0.15">15.0%</td><td data-sort="3.264626667">3.26x</td><td data-sort="0.2122454361">21.2%</td></tr>
+<tr><td data-sort="Momentum, capped at 8%">Momentum, capped at 8%</td><td class="pf-pos" data-sort="0.2708797786">+27.1%</td><td class="pf-neg" data-sort="-0.2234782961">-22.3%</td><td data-sort="0.1034482759">10.3%</td><td data-sort="2.909760369">2.91x</td><td data-sort="0.2337847317">23.4%</td></tr>
+<tr><td data-sort="Expected-return tilt, capped at 8%">Expected-return tilt, capped at 8%</td><td class="pf-pos" data-sort="0.2447104808">+24.5%</td><td class="pf-neg" data-sort="-0.2198075498">-22.0%</td><td data-sort="0.1">10.0%</td><td data-sort="2.665216551">2.67x</td><td data-sort="0.1954611721">19.5%</td></tr>
+<tr class="pf-rec"><td data-sort="Max expected return: top 8 names">Max expected return: top 8 names</td><td class="pf-pos" data-sort="0.3131576372">+31.3%</td><td class="pf-neg" data-sort="-0.2848518366">-28.5%</td><td data-sort="0.1206896552">12.1%</td><td data-sort="3.21124554">3.21x</td><td data-sort="0.2433974587">24.3%</td></tr>
+</tbody></table></div></div>
 <div class="pf-card">
 <p class="pf-lead"><b>Suggested moves.</b> A half-step toward capping every name at 6% and tech-heavy names at 50%, keeping the trading small and skipping sales that would trigger a large tax bill. Sells first, then buys with the same money.</p>
 <ul class="pf-moves">
@@ -458,34 +469,64 @@ a.navbtn:hover { background:
 <li><span class="pf-act buy">BUY</span><span class="pf-tick">MA</span><span class="pf-amt">$1,046</span><span class="pf-to">to $6,044</span></li>
 </ul></div>
 <div class="pf-card">
-<p class="pf-lead"><b>What you hold.</b></p>
-<div class="pf-scroll"><table class="pf-table pf-hold">
-<tr><th>Name</th><th>Value</th><th>Share</th><th>Gain since buying</th></tr>
-<tr><td>VGT</td><td>$14,996</td><td>10.8%</td><td class="pf-neg">-7.5%</td></tr>
-<tr><td>SPMO</td><td>$13,889</td><td>10.0%</td><td class="pf-pos">+38.3%</td></tr>
-<tr><td>DIVB</td><td>$10,206</td><td>7.4%</td><td class="pf-pos">+2.1%</td></tr>
-<tr><td>VFLO</td><td>$9,221</td><td>6.7%</td><td class="pf-neg">-11.0%</td></tr>
-<tr><td>TSLA</td><td>$8,941</td><td>6.5%</td><td class="pf-pos">+78.8%</td></tr>
-<tr><td>VTV</td><td>$6,995</td><td>5.0%</td><td class="pf-neg">-0.1%</td></tr>
-<tr><td>WDC</td><td>$6,568</td><td>4.7%</td><td class="pf-pos">+86.5%</td></tr>
-<tr><td>MU</td><td>$5,971</td><td>4.3%</td><td class="pf-pos">+33.1%</td></tr>
-<tr><td>CDNA</td><td>$5,622</td><td>4.1%</td><td class="pf-pos">+40.5%</td></tr>
-<tr><td>STX</td><td>$5,395</td><td>3.9%</td><td class="pf-pos">+58.9%</td></tr>
-<tr><td>CON</td><td>$5,312</td><td>3.8%</td><td class="pf-pos">+11.6%</td></tr>
-<tr><td>NVDA</td><td>$5,173</td><td>3.7%</td><td class="pf-pos">+3.6%</td></tr>
-<tr><td>AAPL</td><td>$5,122</td><td>3.7%</td><td class="pf-neg">-1.2%</td></tr>
-<tr><td>V</td><td>$5,119</td><td>3.7%</td><td class="pf-pos">+2.4%</td></tr>
-<tr><td>IBBQ</td><td>$5,068</td><td>3.7%</td><td class="pf-pos">+1.4%</td></tr>
-<tr><td>MA</td><td>$4,998</td><td>3.6%</td><td class="pf-neg">-0.0%</td></tr>
-<tr><td>SPCX</td><td>$4,960</td><td>3.6%</td><td class="pf-neg">-0.8%</td></tr>
-<tr><td>TTWO</td><td>$4,533</td><td>3.3%</td><td class="pf-neg">-9.3%</td></tr>
-<tr><td>CIBR</td><td>$3,334</td><td>2.4%</td><td class="pf-pos">+11.1%</td></tr>
-<tr><td>HNGE</td><td>$2,775</td><td>2.0%</td><td class="pf-pos">+37.8%</td></tr>
-<tr><td>APLE</td><td>$2,238</td><td>1.6%</td><td class="pf-pos">+11.9%</td></tr>
-<tr><td>PK</td><td>$2,073</td><td>1.5%</td><td class="pf-pos">+3.6%</td></tr>
-<tr><td>Cash</td><td>$13</td><td>0.0%</td><td>n/a</td></tr>
-</table></div></div>
+<p class="pf-lead"><b>What you hold.</b> Tap a column heading to sort.</p>
+<div class="pf-scroll"><table class="pf-table pf-hold pf-sortable">
+<thead><tr><th data-best="asc">Name</th><th data-best="desc">Value</th><th data-best="desc">Share</th><th data-best="desc">Gain since buying</th></tr></thead><tbody>
+<tr><td data-sort="VGT">VGT</td><td data-sort="14995.6406">$14,996</td><td data-sort="0.1082561722">10.8%</td><td class="pf-neg" data-sort="-7.478122369">-7.5%</td></tr>
+<tr><td data-sort="SPMO">SPMO</td><td data-sort="13888.81732">$13,889</td><td data-sort="0.1002658198">10.0%</td><td class="pf-pos" data-sort="38.29612749">+38.3%</td></tr>
+<tr><td data-sort="DIVB">DIVB</td><td data-sort="10206.47054">$10,206</td><td data-sort="0.07368230952">7.4%</td><td class="pf-pos" data-sort="2.065215759">+2.1%</td></tr>
+<tr><td data-sort="VFLO">VFLO</td><td data-sort="9220.994564">$9,221</td><td data-sort="0.06656798476">6.7%</td><td class="pf-neg" data-sort="-11.00929317">-11.0%</td></tr>
+<tr><td data-sort="TSLA">TSLA</td><td data-sort="8940.684569">$8,941</td><td data-sort="0.0645443775">6.5%</td><td class="pf-pos" data-sort="78.82012891">+78.8%</td></tr>
+<tr><td data-sort="VTV">VTV</td><td data-sort="6995.009427">$6,995</td><td data-sort="0.05049820577">5.0%</td><td class="pf-neg" data-sort="-0.06758212293">-0.1%</td></tr>
+<tr><td data-sort="WDC">WDC</td><td data-sort="6568.130593">$6,568</td><td data-sort="0.04741649223">4.7%</td><td class="pf-pos" data-sort="86.54798211">+86.5%</td></tr>
+<tr><td data-sort="MU">MU</td><td data-sort="5970.963573">$5,971</td><td data-sort="0.04310543828">4.3%</td><td class="pf-pos" data-sort="33.10069153">+33.1%</td></tr>
+<tr><td data-sort="CDNA">CDNA</td><td data-sort="5621.740882">$5,622</td><td data-sort="0.04058433813">4.1%</td><td class="pf-pos" data-sort="40.5449275">+40.5%</td></tr>
+<tr><td data-sort="STX">STX</td><td data-sort="5395.383747">$5,395</td><td data-sort="0.03895022609">3.9%</td><td class="pf-pos" data-sort="58.91397599">+58.9%</td></tr>
+<tr><td data-sort="CON">CON</td><td data-sort="5312.051308">$5,312</td><td data-sort="0.03834863452">3.8%</td><td class="pf-pos" data-sort="11.62351191">+11.6%</td></tr>
+<tr><td data-sort="NVDA">NVDA</td><td data-sort="5172.641234">$5,173</td><td data-sort="0.03734220863">3.7%</td><td class="pf-pos" data-sort="3.578569061">+3.6%</td></tr>
+<tr><td data-sort="AAPL">AAPL</td><td data-sort="5122.161">$5,122</td><td data-sort="0.03697778293">3.7%</td><td class="pf-neg" data-sort="-1.199552499">-1.2%</td></tr>
+<tr><td data-sort="V">V</td><td data-sort="5119.081384">$5,119</td><td data-sort="0.03695555064">3.7%</td><td class="pf-pos" data-sort="2.402517799">+2.4%</td></tr>
+<tr><td data-sort="IBBQ">IBBQ</td><td data-sort="5068.226754">$5,068</td><td data-sort="0.0365884221">3.7%</td><td class="pf-pos" data-sort="1.364940546">+1.4%</td></tr>
+<tr><td data-sort="MA">MA</td><td data-sort="4998.142074">$4,998</td><td data-sort="0.03608246845">3.6%</td><td class="pf-neg" data-sort="-0.02816104646">-0.0%</td></tr>
+<tr><td data-sort="SPCX">SPCX</td><td data-sort="4959.766275">$4,960</td><td data-sort="0.03580542679">3.6%</td><td class="pf-neg" data-sort="-0.8034841444">-0.8%</td></tr>
+<tr><td data-sort="TTWO">TTWO</td><td data-sort="4532.668672">$4,533</td><td data-sort="0.03272213392">3.3%</td><td class="pf-neg" data-sort="-9.342818959">-9.3%</td></tr>
+<tr><td data-sort="CIBR">CIBR</td><td data-sort="3333.619264">$3,334</td><td data-sort="0.02406598494">2.4%</td><td class="pf-pos" data-sort="11.12138293">+11.1%</td></tr>
+<tr><td data-sort="HNGE">HNGE</td><td data-sort="2774.655128">$2,775</td><td data-sort="0.02003072434">2.0%</td><td class="pf-pos" data-sort="37.76016959">+37.8%</td></tr>
+<tr><td data-sort="APLE">APLE</td><td data-sort="2237.928654">$2,238</td><td data-sort="0.01615600134">1.6%</td><td class="pf-pos" data-sort="11.89699218">+11.9%</td></tr>
+<tr><td data-sort="PK">PK</td><td data-sort="2072.55211">$2,073</td><td data-sort="0.01496211892">1.5%</td><td class="pf-pos" data-sort="3.628123649">+3.6%</td></tr>
+<tr><td data-sort="Cash">Cash</td><td data-sort="12.63">$13</td><td data-sort="9.117819576e-05">0.0%</td><td>n/a</td></tr>
+</tbody></table></div></div>
 </div>
+<script>(function(){
+document.querySelectorAll(".pf-sortable").forEach(function(tbl){
+var ths=tbl.querySelectorAll("thead th");
+ths.forEach(function(th,ci){
+th.addEventListener("click",function(){
+var bestAsc=th.getAttribute("data-best")==="asc";
+var asc=th.dataset.asc===undefined?bestAsc:th.dataset.asc==="0";
+ths.forEach(function(o){delete o.dataset.asc;
+o.textContent=o.textContent.replace(/ [▲▼]$/,"");});
+th.dataset.asc=asc?"1":"0";
+th.textContent+=asc?" ▲":" ▼";
+var body=tbl.querySelector("tbody");
+var rows=Array.prototype.slice.call(body.querySelectorAll("tr"));
+function val(r){var c=r.children[ci];
+var t=c.getAttribute("data-sort");
+if(t===null)return null;
+var n=parseFloat(t);
+return isNaN(n)?String(t).toLowerCase():n;}
+rows.sort(function(a,b){
+var x=val(a),y=val(b);
+if(x===null&&y===null)return 0;
+if(x===null)return 1;
+if(y===null)return -1;
+var c=(typeof x==="number"&&typeof y==="number")
+?x-y:String(x).localeCompare(String(y));
+return asc?c:-c;});
+rows.forEach(function(r){body.appendChild(r);});
+});});
+});
+})();</script>
 <div class="note"><p><b>Closing funds.</b> A fund that has announced it is closing is marked terminating instead of a buy: it will hand its cash back to holders within about a month, and holders usually do at least as well waiting for that payout as selling right away.</p></div>
 
 <h2>Watchlist today</h2>
