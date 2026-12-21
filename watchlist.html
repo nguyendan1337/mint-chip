@@ -283,7 +283,7 @@ a.navbtn:hover { background:
 <body>
 <h1>Mint <span class="chip">(Chip)</span> <span>Watchlist</span></h1>
 <div class="tagline">Straight from the Mint.</div>
-<div class="subhead">Watchlist: by rating, 2026-12-21 1:51pm PT</div>
+<div class="subhead">Watchlist: by rating, 2026-12-21 2:08pm PT</div>
 <div class="navwrap"><a class="navbtn" href="index.html">&larr; Mint picks</a></div>
 <style>
 .pf-wrap { margin-top: 6px; }
@@ -317,8 +317,7 @@ a.navbtn:hover { background:
 .pf-pos { color: #4ade80; }
 .pf-neg { color: #f87171; }
 .pf-moves { list-style: none; margin: 0; padding: 0; }
-.pf-moves li { display: flex; flex-wrap: wrap; gap: 4px 10px;
-  align-items: baseline; padding: 8px 2px; font-size: 16px;
+.pf-moves li { padding: 8px 2px; font-size: 16px;
   color: #cfd6cf; border-bottom: 1px solid rgba(255,255,255,0.06); }
 .pf-moves li:last-child { border-bottom: none; }
 .pf-act { font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
@@ -329,8 +328,12 @@ a.navbtn:hover { background:
   border: 1px solid rgba(74,222,128,0.35); }
 .pf-tick { font-weight: 700; letter-spacing: 0.03em; }
 .pf-amt { font-weight: 700; font-variant-numeric: tabular-nums; }
-.pf-to { color: #93a093; font-size: 14px; }
-.pf-tag { color: #93a093; font-size: 13px; font-style: italic; }
+.pf-move-main { display: flex; flex-wrap: wrap; gap: 4px 8px;
+  align-items: baseline; }
+.pf-position { color: #93a093; font-size: 14px; margin-top: 2px;
+  font-variant-numeric: tabular-nums; }
+.pf-tag { display: block; color: #93a093; font-size: 13px;
+  font-style: italic; margin-top: 2px; }
 .pf-hold { min-width: 430px; }
 @media (max-width: 700px) {
   .pf-card { padding: 14px 12px; }
@@ -420,8 +423,7 @@ a.navbtn:hover { background:
 .pf-pos { color: #4ade80; }
 .pf-neg { color: #f87171; }
 .pf-moves { list-style: none; margin: 0; padding: 0; }
-.pf-moves li { display: flex; flex-wrap: wrap; gap: 4px 10px;
-  align-items: baseline; padding: 8px 2px; font-size: 16px;
+.pf-moves li { padding: 8px 2px; font-size: 16px;
   color: #cfd6cf; border-bottom: 1px solid rgba(255,255,255,0.06); }
 .pf-moves li:last-child { border-bottom: none; }
 .pf-act { font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
@@ -432,8 +434,12 @@ a.navbtn:hover { background:
   border: 1px solid rgba(74,222,128,0.35); }
 .pf-tick { font-weight: 700; letter-spacing: 0.03em; }
 .pf-amt { font-weight: 700; font-variant-numeric: tabular-nums; }
-.pf-to { color: #93a093; font-size: 14px; }
-.pf-tag { color: #93a093; font-size: 13px; font-style: italic; }
+.pf-move-main { display: flex; flex-wrap: wrap; gap: 4px 8px;
+  align-items: baseline; }
+.pf-position { color: #93a093; font-size: 14px; margin-top: 2px;
+  font-variant-numeric: tabular-nums; }
+.pf-tag { display: block; color: #93a093; font-size: 13px;
+  font-style: italic; margin-top: 2px; }
 .pf-hold { min-width: 430px; }
 @media (max-width: 700px) {
   .pf-card { padding: 14px 12px; }
@@ -461,12 +467,12 @@ a.navbtn:hover { background:
 <div class="pf-card">
 <p class="pf-lead"><b>Suggested moves.</b> A half-step toward capping every name at 6% and tech-heavy names at 50%, keeping the trading small and skipping sales that would trigger a large tax bill. Sells first, then buys with the same money.</p>
 <ul class="pf-moves">
-<li><span class="pf-act sell">SELL</span><span class="pf-tick">VGT</span><span class="pf-amt">$3,343</span><span class="pf-to">to $11,653</span><span class="pf-tag">at a loss, so the sale also banks a tax loss</span></li>
-<li><span class="pf-act sell">SELL</span><span class="pf-tick">DIVB</span><span class="pf-amt">$948</span><span class="pf-to">to $9,258</span></li>
-<li><span class="pf-act buy">BUY</span><span class="pf-tick">CON</span><span class="pf-amt">$1,112</span><span class="pf-to">to $6,424</span></li>
-<li><span class="pf-act buy">BUY</span><span class="pf-tick">V</span><span class="pf-amt">$1,072</span><span class="pf-to">to $6,191</span></li>
-<li><span class="pf-act buy">BUY</span><span class="pf-tick">IBBQ</span><span class="pf-amt">$1,061</span><span class="pf-to">to $6,129</span></li>
-<li><span class="pf-act buy">BUY</span><span class="pf-tick">MA</span><span class="pf-amt">$1,046</span><span class="pf-to">to $6,044</span></li>
+<li><div class="pf-move-main"><span class="pf-act sell">SELL</span><span class="pf-amt">$3,343</span><span>of</span><span class="pf-tick">VGT</span></div><div class="pf-position">Position: $14,996 → $11,653</div><span class="pf-tag">at a loss, so the sale also banks a tax loss</span></li>
+<li><div class="pf-move-main"><span class="pf-act sell">SELL</span><span class="pf-amt">$948</span><span>of</span><span class="pf-tick">DIVB</span></div><div class="pf-position">Position: $10,206 → $9,258</div></li>
+<li><div class="pf-move-main"><span class="pf-act buy">BUY</span><span class="pf-amt">$1,112</span><span>of</span><span class="pf-tick">CON</span></div><div class="pf-position">Position: $5,312 → $6,424</div></li>
+<li><div class="pf-move-main"><span class="pf-act buy">BUY</span><span class="pf-amt">$1,072</span><span>of</span><span class="pf-tick">V</span></div><div class="pf-position">Position: $5,119 → $6,191</div></li>
+<li><div class="pf-move-main"><span class="pf-act buy">BUY</span><span class="pf-amt">$1,061</span><span>of</span><span class="pf-tick">IBBQ</span></div><div class="pf-position">Position: $5,068 → $6,129</div></li>
+<li><div class="pf-move-main"><span class="pf-act buy">BUY</span><span class="pf-amt">$1,046</span><span>of</span><span class="pf-tick">MA</span></div><div class="pf-position">Position: $4,998 → $6,044</div></li>
 </ul></div>
 <div class="pf-card">
 <p class="pf-lead"><b>What you hold.</b> Tap a column heading to sort.</p>

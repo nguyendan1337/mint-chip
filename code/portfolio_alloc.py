@@ -421,6 +421,8 @@ def _recommend(px, tickers, holdings, total, meta_map=None):
     moves = sells_list + buys_list
     for m in moves:
         m["amount"] = int(round(abs(m["delta"])))
+        m["current_value"] = int(round(
+            holdings["positions"][m["ticker"]]["value"]))
         m["target_value"] = int(round(
             holdings["positions"][m["ticker"]]["value"] + m["delta"]))
         m["gain_pct"] = holdings["positions"][m["ticker"]]["gain_pct"]
@@ -465,8 +467,7 @@ _CSS = """
 .pf-pos { color: #4ade80; }
 .pf-neg { color: #f87171; }
 .pf-moves { list-style: none; margin: 0; padding: 0; }
-.pf-moves li { display: flex; flex-wrap: wrap; gap: 4px 10px;
-  align-items: baseline; padding: 8px 2px; font-size: 16px;
+.pf-moves li { padding: 8px 2px; font-size: 16px;
   color: #cfd6cf; border-bottom: 1px solid rgba(255,255,255,0.06); }
 .pf-moves li:last-child { border-bottom: none; }
 .pf-act { font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
@@ -477,8 +478,12 @@ _CSS = """
   border: 1px solid rgba(74,222,128,0.35); }
 .pf-tick { font-weight: 700; letter-spacing: 0.03em; }
 .pf-amt { font-weight: 700; font-variant-numeric: tabular-nums; }
-.pf-to { color: #93a093; font-size: 14px; }
-.pf-tag { color: #93a093; font-size: 13px; font-style: italic; }
+.pf-move-main { display: flex; flex-wrap: wrap; gap: 4px 8px;
+  align-items: baseline; }
+.pf-position { color: #93a093; font-size: 14px; margin-top: 2px;
+  font-variant-numeric: tabular-nums; }
+.pf-tag { display: block; color: #93a093; font-size: 13px;
+  font-style: italic; margin-top: 2px; }
 .pf-hold { min-width: 430px; }
 @media (max-width: 700px) {
   .pf-card { padding: 14px 12px; }
@@ -729,12 +734,15 @@ def _render(base_dir, frame_rows):
                            f'{m["gain_pct"]:.0f}% since buying, so expect '
                            'a tax bill on the gain</span>')
             parts.append(
-                f'<li><span class="pf-act {"sell" if sell else "buy"}">'
+                f'<li><div class="pf-move-main">'
+                f'<span class="pf-act {"sell" if sell else "buy"}">'
                 f'{"SELL" if sell else "BUY"}</span>'
-                f'<span class="pf-tick">{_html.escape(m["ticker"])}</span>'
                 f'<span class="pf-amt">{_money(m["amount"])}</span>'
-                f'<span class="pf-to">to {_money(m["target_value"])}'
-                f'</span>{tag}</li>')
+                f'<span>of</span>'
+                f'<span class="pf-tick">{_html.escape(m["ticker"])}</span>'
+                f'</div><div class="pf-position">Position: '
+                f'{_money(m["current_value"])} \u2192 '
+                f'{_money(m["target_value"])}</div>{tag}</li>')
         parts.append('</ul></div>')
 
     parts.append('<div class="pf-card">')
