@@ -185,14 +185,46 @@ def _is_tech_heavy(ticker, meta_map):
 
 def _scheme_weights(name, px, tickers, date, current_w, meta_map=None):
     """Weights for one scheme formed at `date` on prior data only.
-    Displayed schemes are current, recommended, cap6, techcap50,
-    core60 and core70. Momentum, calmer and blend remain internal
-    inputs to the suggested-moves target and are not displayed."""
+    Displayed schemes are the six-step frontier from balanced
+    60/40 to maximal expected return. Momentum, calmer and blend
+    remain internal inputs to suggested moves and are not shown
+    as separate rows."""
     avail = _available(px, tickers, date)
     if len(avail) < 3:
         return {}
     if name in ("current", "recommended"):
         return _norm({t: current_w.get(t, 0.0) for t in avail})
+    if name.startswith("frontier"):
+        # Six-step frontier, Dan 2026-12-21: balanced 60/40 at one
+        # end, maximal expected return at the other, equal steps
+        # between. Maximal today is top 10 by expected return plus
+        # a momentum kicker, capped at 15% per name. Historical
+        # formations use top-10 momentum as the proxy because past
+        # expected returns for these holdings were not recorded.
+        try:
+            x = int(name.replace("frontier", "")) / 100.0
+        except Exception:
+            return {}
+        balanced = _scheme_weights("core60", px, tickers, date,
+                                   current_w, meta_map)
+        hist = px.loc[:date]
+        raw = {}
+        recent = date >= px.index.max() - __import__("pandas").Timedelta(days=7)
+        for t in avail:
+            s = hist[t].dropna()
+            mom = (s.iloc[-21] / s.iloc[-252] - 1.0
+                   if len(s) > 252 else 0.0)
+            if recent and meta_map and meta_map.get(t, {}).get("signal") is not None:
+                raw[t] = (max(float(meta_map[t]["signal"]), 0.0)
+                          + 0.03 * min(max(mom, 0.0), 1.5))
+            else:
+                raw[t] = max(mom, 0.0)
+        top = sorted(avail, key=lambda t: raw.get(t, 0.0),
+                     reverse=True)[:10]
+        maximal = _cap(_norm({t: (raw.get(t, 0.0) if t in top else 0.0)
+                              for t in avail}), 0.15)
+        return _norm({t: (1.0 - x) * balanced.get(t, 0.0)
+                      + x * maximal.get(t, 0.0) for t in avail})
     if name == "cap6":
         return _cap(_norm({t: current_w.get(t, 0.0) for t in avail}),
                     0.06)
@@ -495,19 +527,31 @@ def _render(base_dir, frame_rows):
         except Exception:
             continue
         if ticker:
+            signal = None
+            try:
+                if str(r.get("kind")) == "stock":
+                    signal = float(r.get("est_next_1y"))
+                else:
+                    # Fund rows carry a 0-100 quality score, not an
+                    # expected return. Map it to a modest return
+                    # signal only for ranking the maximal row.
+                    signal = 0.04 + (float(r.get("est_next_1y")) - 50.0) * 0.0012
+            except Exception:
+                signal = None
             meta_map[ticker] = {"kind": r.get("kind"),
-                                "category": r.get("category")}
+                                "category": r.get("category"),
+                                "signal": signal}
 
     moves, rec_w = _recommend(px, priced, holdings, total)
-    # Six-row frontier chosen 2026-12-21 after testing 31 variants:
-    # baseline, actionable moves, concentration cap, tech cap, and
-    # two fund/stock structures. Dominated variants are not shown.
-    schemes = [("current", "Your portfolio now", current_w),
-               ("recommended", "With the moves below", rec_w),
-               ("cap6", "Cap every name at 6%", None),
-               ("techcap50", "Cap tech-heavy names at 50%", None),
-               ("core60", "60% in ETFs, 40% in stocks", None),
-               ("core70", "70% in ETFs, 30% in stocks", None)]
+    # Six-row frontier, Dan 2026-12-21: balanced best expected
+    # return versus blowups at one end, maximal expected return
+    # at the other, four equal steps between.
+    schemes = [("frontier0", "Balanced: 60% ETFs, 40% stocks", None),
+               ("frontier20", "Balanced + 20% max-return tilt", None),
+               ("frontier40", "Balanced + 40% max-return tilt", None),
+               ("frontier60", "Balanced + 60% max-return tilt", None),
+               ("frontier80", "Balanced + 80% max-return tilt", None),
+               ("frontier100", "Max expected return", None)]
     stats = {}
     for key, _label, static_w in schemes:
         if key == "recommended" and not rec_w:
@@ -533,9 +577,14 @@ def _render(base_dir, frame_rows):
              'the spreads with each other. It is not a forecast, and '
              'the names are the ones held today, which flatters every '
              'line alike. A blowup year means the whole portfolio fell '
-             'more than 15%. Tech-heavy names are the technology '
-             'funds and stocks, plus the momentum fund, Tesla and '
-             'Take-Two.</p>',
+             'more than 15%. The balanced line is 60% in ETFs and '
+             '40% in stocks, spread evenly inside each side. The '
+             'max expected return line holds only the ten names '
+             'with the strongest expected return and momentum '
+             'signals today, capped at 15% each. Lines between '
+             'blend those two in equal steps. Past lines use '
+             'momentum alone for the max-return side, because past '
+             'expected returns for these names were not recorded.</p>',
              '<div class="pf-scroll"><table class="pf-table">',
              '<tr><th>Spread</th><th>Average year</th>'
              '<th>Worst year</th><th>Blowup years</th>'
@@ -545,7 +594,8 @@ def _render(base_dir, frame_rows):
         if not s:
             continue
         five = "/".join(f"{v:.2f}x" for v in s["five_year"]) or "n/a"
-        cls = ' class="pf-rec"' if key == "recommended" else ""
+        cls = (' class="pf-rec"'
+               if key in ("frontier0", "frontier100") else "")
         parts.append(
             f'<tr{cls}><td>{_html.escape(label)}</td>'
             + _signed_cell(s["avg_1y"])
