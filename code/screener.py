@@ -5250,7 +5250,7 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                 f'<tr class="pick">'
                 f'<td class="c-rank">{i}</td>'
                 f'<td class="c-tick">{_html.escape(str(r["ticker"]))}{nonus}</td>'
-                f'<td class="c-name">'
+                f'<td class="c-name" data-sort="{_html.escape(str(r.get("name") or ""), quote=True)}">'
                 + (_html.escape(str(r["name"]))
                    if str(r.get("name") or "").strip()
                    and str(r["name"]).strip() != str(r["ticker"]).strip()
@@ -5337,6 +5337,10 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
             _rows = []
             for _i, _p in enumerate(_short, 1):
                 _flag = _flags.get(str(_p["ticker"]), "")
+                # Dan 2026-12-21: no foreign-domicile tag in Fuse
+                # display (selection/record and Mint gates unchanged).
+                if "foreign-domiciled" in str(_flag).lower():
+                    _flag = ""
                 _flag_html = (
                     f'<br><span style="color:#f59e0b;font-size:12px">'
                     f'\u2691 {_html.escape(str(_flag))}</span>'
@@ -5385,17 +5389,17 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                 _rows.append(
                     f'<tr class="fuse-pick{_extra}"'
                     + (f' style="{_row_style}"' if _row_style else '')
-                    + f'><td>{_html.escape(str(_p["ticker"]))}'
+                    + f'><td data-sort="{_html.escape(str(_p["ticker"]), quote=True)}">{_html.escape(str(_p["ticker"]))}'
                     f'{_badge}{_flag_html}</td>'
-                    f'<td class="c-name">'
+                    f'<td class="c-name" data-sort="{_html.escape(_name, quote=True)}">'
                     + (_html.escape(_name)
                        if _name and _name != str(_p["ticker"]) else "")
                     + '</td>'
-                    f'<td>${float(_p["price"]):,.2f}</td>'
-                    f'<td class="pf-pos">{float(_p["growth"]) * 100:+.0f}%</td>'
-                    f'<td class="pf-pos">{float(_p["ret1y"]) * 100:+.0f}%</td>'
-                    f'<td class="{"pf-pos" if float(_p.get("ret6m", 0)) >= 0 else "pf-neg"}">'
-                    f'{float(_p.get("ret6m", 0)) * 100:+.0f}%</td></tr>')
+                    f'<td data-sort="{float(_p["price"])}">${float(_p["price"]):,.2f}</td>'
+                    f'<td class="pf-pos" data-sort="{float(_p["growth"])}">{float(_p["growth"]) * 100:+.0f}%</td>'
+                    f'<td class="pf-pos" data-sort="{float(_p["ret1y"])}">{float(_p["ret1y"]) * 100:+.0f}%</td>'
+                    f'<td class="{"pf-pos" if float(_p.get("ret6m", 0)) >= 0 else "pf-neg"}" '
+                    f'data-sort="{float(_p.get("ret6m", 0))}">{float(_p.get("ret6m", 0)) * 100:+.0f}%</td></tr>')
                 if _thesis or _biz:
                     _head = str(_p["ticker"]) + (
                         f' · {_name}' if _name
@@ -5405,6 +5409,20 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                         else "")
                     _gate_reason = str(
                         _gate.get("reason") or "").strip()
+                    # Display only: drop foreign-domicile clause.
+                    if "foreign-domiciled" in _gate_reason.lower():
+                        _parts = [x.strip() for x in
+                                  _gate_reason.split(";")
+                                  if "foreign-domiciled"
+                                  not in x.lower()]
+                        _gate_reason = "; ".join(_parts)
+                        if (_gate_reason and "gates today"
+                                not in _gate_reason):
+                            _gate_reason = (
+                                "Would not pass Mint's gates "
+                                "today: " + _gate_reason)
+                        _gate_reason = _gate_reason.replace(
+                            "gates today: ;", "gates today:")
                     _gate_html = (
                         f'<span style="color:'
                         f'{"#4ade80" if _gate_pass is True else "#9ca3af"}">'
@@ -5435,7 +5453,7 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                 rows_html += (
                     '<h2>Light the Fuse</h2>'
                     f'<style>{_pfmod._CSS}'
-                    '.fuse-pick{cursor:pointer}'
+                    '.fuse-pick{cursor:pointer}.fuse-table th{cursor:pointer}'
                     '.fuse-pick:hover td{'
                     'background:rgba(255,213,79,0.05)}</style>'
                     '<div class="pf-wrap"><div class="pf-card">'
@@ -5451,7 +5469,8 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                     'gates today. Tap a row to expand its '
                     'thesis.</p>'
                     '<div class="pf-scroll"><table class="pf-table fuse-table">'
-                    '<tr><th>Ticker</th><th>Name</th><th>Price</th>'
+                    '<tr><th data-best="asc">Ticker</th>'
+                    '<th data-best="asc">Name</th><th>Price</th>'
                     '<th>Earnings growth</th><th>Past year</th>'
                     '<th>Past 6 months</th></tr>'
                     + "".join(_rows)
@@ -5469,15 +5488,49 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                     'if(d&&d.classList.contains("fuse-detail")){'
                     'd.style.display=d.style.display==="table-row"'
                     '?"none":"table-row";}});'
+                    'function applyFuseLimit(){'
+                    'var open=tbl.classList.contains("showall");'
+                    'tbl.querySelectorAll("tr.fuse-pick")'
+                    '.forEach(function(r,i){'
+                    'var hide=!open&&i>=5;'
+                    'r.style.display=hide?"none":"table-row";'
+                    'var d=r.nextElementSibling;'
+                    'if(d&&d.classList.contains("fuse-detail")&&hide)'
+                    'd.style.display="none";});}'
+                    'var ths=tbl.querySelectorAll("tr:first-child th");'
+                    'ths.forEach(function(th,ci){'
+                    'th.addEventListener("click",function(){'
+                    'var bestAsc=th.getAttribute("data-best")==="asc";'
+                    'var asc=th.dataset.asc===undefined?bestAsc'
+                    ':th.dataset.asc==="0";'
+                    'ths.forEach(function(o){delete o.dataset.asc;'
+                    'o.textContent=o.textContent.replace('
+                    '/ [\u25b2\u25bc]$/,"");});'
+                    'th.dataset.asc=asc?"1":"0";'
+                    'th.textContent+=asc?" \u25b2":" \u25bc";'
+                    'var pairs=[];'
+                    'tbl.querySelectorAll("tr.fuse-pick")'
+                    '.forEach(function(r){var d=r.nextElementSibling;'
+                    'pairs.push([r,d&&d.classList.contains('
+                    '"fuse-detail")?d:null]);});'
+                    'function val(r){var c=r.children[ci];'
+                    'var t=c.getAttribute("data-sort");'
+                    'if(t===null)t=c.textContent.trim();'
+                    'var n=parseFloat(t);'
+                    'return isNaN(n)?String(t).toLowerCase():n;}'
+                    'pairs.sort(function(a,b){'
+                    'var x=val(a[0]),y=val(b[0]);'
+                    'var c=(typeof x==="number"&&typeof y==="number")'
+                    '?x-y:String(x).localeCompare(String(y));'
+                    'return asc?c:-c;});'
+                    'pairs.forEach(function(pr){'
+                    'tbl.appendChild(pr[0]);'
+                    'if(pr[1])tbl.appendChild(pr[1]);});'
+                    'applyFuseLimit();});});'
                     'var btn=document.querySelector(".fuse-toggle");'
                     'if(btn){btn.addEventListener("click",function(){'
                     'var open=tbl.classList.toggle("showall");'
-                    'tbl.querySelectorAll("tr.fuse-extra.fuse-pick")'
-                    '.forEach(function(r){'
-                    'r.style.display=open?"table-row":"none";});'
-                    'if(!open){tbl.querySelectorAll('
-                    '"tr.fuse-extra.fuse-detail").forEach('
-                    'function(r){r.style.display="none";});}'
+                    'applyFuseLimit();'
                     'btn.textContent=open?"Show fewer \u2191"'
                     f':"Show all {_n} \u2193";'
                     '});}'
