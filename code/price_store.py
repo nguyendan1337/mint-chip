@@ -507,11 +507,22 @@ def get_closes(tickers, period="1y", min_rows=50, log=None, batch_size=80):
                 s = cached.get(t)
                 return s is None or len(_slice_period(s, period)) < min_rows
             targets = list(tickers) if force_stooq else [t for t in need if _short2(t)]
-            # When forcing Stooq in tests, still only splice tickers that are short OR have no Yahoo tail beyond cache
-            for t in targets:
+            # Circuit breaker (2026-12-21 timing fix): Stooq can fail
+            # wholesale (proxy/bot challenge); 22 serial 20s timeouts
+            # delayed the pre-run past the final stage. After 3 failed
+            # splices in one call, skip the rest. A single-ticker
+            # forced test still exercises the path (breaker cannot
+            # trip on one target).
+            stooq_failures = 0
+            for i, t in enumerate(targets):
                 merged = _stooq_splice(t, cached.get(t), start, log)
                 if merged is not None and len(merged):
                     cached[t] = merged; _save(t, merged)
+                else:
+                    stooq_failures += 1
+                    if stooq_failures >= 3 and i + 1 < len(targets):
+                        log(f"  price_store: stooq circuit breaker tripped after {stooq_failures} failures; skipping {len(targets) - i - 1} remaining stooq targets")
+                        break
 
         out = {}
         for t in tickers:
