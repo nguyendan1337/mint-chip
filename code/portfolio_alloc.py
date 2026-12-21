@@ -185,46 +185,51 @@ def _is_tech_heavy(ticker, meta_map):
 
 def _scheme_weights(name, px, tickers, date, current_w, meta_map=None):
     """Weights for one scheme formed at `date` on prior data only.
-    Displayed schemes are the six-step frontier from balanced
-    60/40 to maximal expected return. Momentum, calmer and blend
-    remain internal inputs to suggested moves and are not shown
-    as separate rows."""
+    Displayed schemes are balanced 65/35, tech cap, name cap,
+    momentum, expected-return tilt and maximal expected return.
+    Calmer and blend remain internal suggested-moves inputs."""
     avail = _available(px, tickers, date)
     if len(avail) < 3:
         return {}
     if name in ("current", "recommended"):
         return _norm({t: current_w.get(t, 0.0) for t in avail})
-    if name.startswith("frontier"):
-        # Six-step frontier, Dan 2026-12-21: balanced 60/40 at one
-        # end, maximal expected return at the other, equal steps
-        # between. Maximal today is top 10 by expected return plus
-        # a momentum kicker, capped at 15% per name. Historical
-        # formations use top-10 momentum as the proxy because past
-        # expected returns for these holdings were not recorded.
-        try:
-            x = int(name.replace("frontier", "")) / 100.0
-        except Exception:
-            return {}
-        balanced = _scheme_weights("core60", px, tickers, date,
-                                   current_w, meta_map)
+    if name in ("expected8", "max8"):
+        # Signal rows, Dan 2026-12-21. Today: expected return
+        # signal, with a momentum kicker for max8. Historical
+        # formations use momentum-based proxies because past
+        # expected returns for these holdings were not recorded:
+        # expected8 proxy is half momentum, half calmer; max8
+        # proxy is top-8 momentum capped at 15%.
         hist = px.loc[:date]
-        raw = {}
         recent = date >= px.index.max() - __import__("pandas").Timedelta(days=7)
+        if not recent:
+            if name == "expected8":
+                return _scheme_weights("blend", px, tickers, date,
+                                       current_w, meta_map)
+            raw = {}
+            for t in avail:
+                s = hist[t].dropna()
+                raw[t] = (max(s.iloc[-21] / s.iloc[-252] - 1.0, 0.0)
+                          if len(s) > 252 else 0.0)
+            top = sorted(avail, key=lambda t: raw.get(t, 0.0),
+                         reverse=True)[:8]
+            return _cap(_norm({t: (raw.get(t, 0.0) if t in top else 0.0)
+                               for t in avail}), 0.15)
+        raw = {}
         for t in avail:
             s = hist[t].dropna()
             mom = (s.iloc[-21] / s.iloc[-252] - 1.0
                    if len(s) > 252 else 0.0)
-            if recent and meta_map and meta_map.get(t, {}).get("signal") is not None:
-                raw[t] = (max(float(meta_map[t]["signal"]), 0.0)
-                          + 0.03 * min(max(mom, 0.0), 1.5))
-            else:
-                raw[t] = max(mom, 0.0)
+            signal = (meta_map or {}).get(t, {}).get("signal")
+            base = max(float(signal), 0.005) if signal is not None else 0.005
+            raw[t] = (base + 0.03 * min(max(mom, 0.0), 1.5)
+                      if name == "max8" else base)
+        if name == "expected8":
+            return _cap(_norm(raw), 0.08)
         top = sorted(avail, key=lambda t: raw.get(t, 0.0),
-                     reverse=True)[:10]
-        maximal = _cap(_norm({t: (raw.get(t, 0.0) if t in top else 0.0)
-                              for t in avail}), 0.15)
-        return _norm({t: (1.0 - x) * balanced.get(t, 0.0)
-                      + x * maximal.get(t, 0.0) for t in avail})
+                     reverse=True)[:8]
+        return _cap(_norm({t: (raw.get(t, 0.0) if t in top else 0.0)
+                           for t in avail}), 0.15)
     if name == "cap6":
         return _cap(_norm({t: current_w.get(t, 0.0) for t in avail}),
                     0.06)
@@ -237,8 +242,9 @@ def _scheme_weights(name, px, tickers, date, current_w, meta_map=None):
                             if _is_tech_heavy(t, meta_map)
                             else 0.50 / (1.0 - tech_w))
                 for t in avail}
-    if name in ("core60", "core70"):
-        fund_share = 0.60 if name == "core60" else 0.70
+    if name in ("core60", "core65", "core70"):
+        fund_share = {"core60": 0.60, "core65": 0.65,
+                      "core70": 0.70}[name]
         funds = [t for t in avail if _is_fund(t, meta_map)]
         stocks = [t for t in avail if not _is_fund(t, meta_map)]
         if not funds or not stocks:
@@ -543,15 +549,15 @@ def _render(base_dir, frame_rows):
                                 "signal": signal}
 
     moves, rec_w = _recommend(px, priced, holdings, total)
-    # Six-row frontier, Dan 2026-12-21: balanced best expected
-    # return versus blowups at one end, maximal expected return
-    # at the other, four equal steps between.
-    schemes = [("frontier0", "Balanced: 60% ETFs, 40% stocks", None),
-               ("frontier20", "Balanced + 20% max-return tilt", None),
-               ("frontier40", "Balanced + 40% max-return tilt", None),
-               ("frontier60", "Balanced + 60% max-return tilt", None),
-               ("frontier80", "Balanced + 80% max-return tilt", None),
-               ("frontier100", "Max expected return", None)]
+    # Final six, Dan 2026-12-21: balanced best expected return
+    # versus blowups, distinct levers between, maximal expected
+    # return at the far end.
+    schemes = [("core65", "Balanced: 65% ETFs, 35% stocks", None),
+               ("techcap50", "Cap tech-heavy names at 50%", None),
+               ("cap6", "Cap every name at 6%", None),
+               ("momentum", "Momentum, capped at 8%", None),
+               ("expected8", "Expected-return tilt, capped at 8%", None),
+               ("max8", "Max expected return: top 8 names", None)]
     stats = {}
     for key, _label, static_w in schemes:
         if key == "recommended" and not rec_w:
@@ -577,14 +583,16 @@ def _render(base_dir, frame_rows):
              'the spreads with each other. It is not a forecast, and '
              'the names are the ones held today, which flatters every '
              'line alike. A blowup year means the whole portfolio fell '
-             'more than 15%. The balanced line is 60% in ETFs and '
-             '40% in stocks, spread evenly inside each side. The '
-             'max expected return line holds only the ten names '
+             'more than 15%. The balanced line is 65% in ETFs and '
+             '35% in stocks, spread evenly inside each side. The '
+             'max expected return line holds only the eight names '
              'with the strongest expected return and momentum '
-             'signals today, capped at 15% each. Lines between '
-             'blend those two in equal steps. Past lines use '
-             'momentum alone for the max-return side, because past '
-             'expected returns for these names were not recorded.</p>',
+             'signals today, capped at 15% each. Past expected-'
+             'return lines use momentum-based stand-ins, because '
+             'past expected returns for these names were not '
+             'recorded. Tech-heavy names are the technology funds '
+             'and stocks, plus the momentum fund, Tesla and '
+             'Take-Two.</p>',
              '<div class="pf-scroll"><table class="pf-table">',
              '<tr><th>Spread</th><th>Average year</th>'
              '<th>Worst year</th><th>Blowup years</th>'
@@ -595,7 +603,7 @@ def _render(base_dir, frame_rows):
             continue
         five = "/".join(f"{v:.2f}x" for v in s["five_year"]) or "n/a"
         cls = (' class="pf-rec"'
-               if key in ("frontier0", "frontier100") else "")
+               if key in ("core65", "max8") else "")
         parts.append(
             f'<tr{cls}><td>{_html.escape(label)}</td>'
             + _signed_cell(s["avg_1y"])
