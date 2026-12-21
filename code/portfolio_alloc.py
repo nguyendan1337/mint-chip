@@ -578,6 +578,8 @@ def _render(base_dir, frame_rows):
                ("momentum", "Momentum, capped at 8%", None),
                ("expected8", "Expected-return tilt, capped at 8%", None),
                ("max8", "Max expected return: top 8 names", None)]
+    if moves and rec_w:
+        schemes.insert(0, ("recommended", "After suggested moves", rec_w))
     stats = {}
     for key, _label, static_w in schemes:
         if key == "recommended" and not rec_w:
@@ -603,7 +605,11 @@ def _render(base_dir, frame_rows):
              'the spreads with each other. It is not a forecast, and '
              'the names are the ones held today, which flatters every '
              'line alike. A blowup year means the whole portfolio fell '
-             'more than 15%. The balanced line is 65% in ETFs and '
+             'more than 15%. '
+             + ('The after suggested moves line is the spread after '
+                'the moves below, compared on the same past '
+                'formations. ' if moves and rec_w else '')
+             + 'The balanced line is 65% in ETFs and '
              '35% in stocks, spread evenly inside each side. The '
              'max expected return line holds only the eight names '
              'with the strongest expected return and momentum '
@@ -623,7 +629,7 @@ def _render(base_dir, frame_rows):
             continue
         five = "/".join(f"{v:.2f}x" for v in s["five_year"]) or "n/a"
         cls = (' class="pf-rec"'
-               if key in ("core65", "max8") else "")
+               if key in ("recommended", "core65", "max8") else "")
         parts.append(
             f'<tr{cls}><td>{_html.escape(label)}</td>'
             + _signed_cell(s["avg_1y"])
