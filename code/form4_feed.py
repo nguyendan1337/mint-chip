@@ -137,6 +137,7 @@ _CIK_LINEAGE = {
     "0002074176": "0001602065",  # VNOM: merger successor <- Viper Energy (2025)
     "0002115119": "0001723596",  # CLBK: Columbia Financial /MD/ <- Columbia Financial (2026)
     "0002152623": "0001593538",  # NAVI/JSM: Navient Holdings <- Navient Corp (2026-10-29)
+    "0001625297": "0001356576",  # SUPN: Supernus (on Indivior's CIK) <- Supernus Pharmaceuticals (2026-11-02)
 }
 
 
@@ -144,6 +145,31 @@ def _lineage_ciks(cik):
     """[cik] plus its legacy predecessor when cik is a known successor."""
     legacy = _CIK_LINEAGE.get(cik)
     return [cik, legacy] if legacy else [cik]
+
+
+# CIK TENURE GATE (2026-12-04, P-S1 ship): the mirror-image lineage
+# case — the registrant that OWNS the resolved CIK changed at a
+# succession, so the CIK's own early filings belong to a DIFFERENT
+# issuer.  CIK 0001625297 was Indivior PLC / Indivior Pharmaceuticals
+# until Supernus acquired it in the merger that closed 2026-11-02 and
+# kept Indivior's CIK; Supernus's own pre-merger history sits under
+# its legacy CIK 0001356576 (merged in via _CIK_LINEAGE above).  For a
+# gated CIK, only filings/transactions dated on or after the gate
+# date belong to the current registrant; earlier ones are the
+# predecessor issuer's and must not stamp the successor.  (The
+# reverse direction needs no gate: the predecessor ticker no longer
+# resolves in the SEC map, and the refresh validation in _cik_map
+# records any stale claimant.)
+_CIK_TENURE_GATE = {
+    "0001625297": "2026-11-02",  # SUPN: Supernus tenure on Indivior's CIK begins at the merger close
+}
+
+
+def _tenure_gate(cik):
+    """First date of the current registrant's tenure under ``cik``,
+    or None when the CIK has only ever been the current issuer."""
+    raw = _CIK_TENURE_GATE.get(cik)
+    return _parse_date(raw) if raw else None
 
 
 def _cik_map():
@@ -180,8 +206,27 @@ def _cik_map():
         if isinstance(mapping, dict) and mapping:
             return mapping
         raise ValueError("SEC company ticker map was empty")
-    _write_json(_CIK_CACHE_PATH,
-                {"fetched_date": _today().isoformat(), "tickers": fresh})
+    payload = {"fetched_date": _today().isoformat(), "tickers": fresh}
+    # CIK CACHE VALIDATION (2026-12-04, P-S1 ship): the fresh SEC map
+    # is authoritative — a cached ticker the SEC no longer assigns to
+    # its cached CIK is never carried over (the fresh map replaces
+    # the cache wholesale, so a dropped or reassigned ticker is not
+    # trusted).  The diff against the previous cache is recorded in
+    # the cache file's "validation" entry so a silent remapping —
+    # the SUPN/INDV class, where the stale cache kept claiming INDV
+    # for a CIK the SEC now lists under SUPN only — leaves a visible
+    # trail at every refresh instead of entering silently.
+    if isinstance(mapping, dict) and mapping:
+        dropped = sorted(t for t in mapping if t not in fresh)
+        reassigned = {t: [mapping[t], fresh[t]] for t in sorted(mapping)
+                      if t in fresh and mapping[t] != fresh[t]}
+        if dropped or reassigned:
+            payload["validation"] = {
+                "date": _today().isoformat(),
+                "dropped_tickers": dropped,
+                "reassigned": reassigned,
+            }
+    _write_json(_CIK_CACHE_PATH, payload)
     return fresh
 
 
@@ -332,8 +377,17 @@ def _compute(ticker, as_of):
     # the current map stays primary and is never overridden.
     tagged = []
     seen_accessions = set()
+    # CIK TENURE GATE (2026-12-04, P-S1 ship): for a gated CIK the
+    # scan starts at the gate date, and below, purchases transacted
+    # before it are dropped — they are the predecessor issuer's, even
+    # when a post-succession amendment restates them.
+    gates = {c: _tenure_gate(c) for c in _lineage_ciks(cik)}
     for filing_cik in _lineage_ciks(cik):
-        for filing in _all_filings(filing_cik, filing_start, as_of):
+        start = filing_start
+        gate = gates.get(filing_cik)
+        if gate is not None and gate > start:
+            start = gate
+        for filing in _all_filings(filing_cik, start, as_of):
             if filing["accession"] in seen_accessions:
                 continue
             seen_accessions.add(filing["accession"])
@@ -344,10 +398,13 @@ def _compute(ticker, as_of):
                 lambda pair: _fetch_purchases(pair[0], pair[1]), tagged))
     else:
         per_filing = []
-    for filing_purchases in per_filing:
+    for (filing_cik, _filing), filing_purchases in zip(tagged, per_filing):
+        gate = gates.get(filing_cik)
         for purchase in filing_purchases:
             trans_date = purchase["transaction_date"]
             if trans_date is None:
+                continue
+            if gate is not None and trans_date < gate:
                 continue
             if not (transaction_start <= trans_date <= as_of):
                 continue

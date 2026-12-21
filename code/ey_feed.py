@@ -258,6 +258,7 @@ _CIK_LINEAGE = {
     "0002074176": "0001602065",  # VNOM successor <- Viper Energy
     "0002115119": "0001723596",  # CLBK successor <- Columbia Fin.
     "0002152623": "0001593538",  # NAVI successor <- Navient Corp
+    "0001625297": "0001356576",  # SUPN: Supernus (on Indivior's CIK) <- Supernus Pharmaceuticals (2026-11-02)
 }
 
 
@@ -265,6 +266,61 @@ def _lineage_ciks(cik):
     """[cik] plus its legacy predecessor when cik is a known successor."""
     legacy = _CIK_LINEAGE.get(cik)
     return [cik, legacy] if legacy else [cik]
+
+
+# CIK TENURE GATE (2026-12-04, P-S1 ship — mirrors form4_feed /
+# exec_feed): the mirror-image lineage case — the registrant that
+# OWNS the resolved CIK changed at a succession, so the CIK's own
+# early facts belong to a DIFFERENT issuer.  CIK 0001625297 was
+# Indivior PLC / Indivior Pharmaceuticals until Supernus acquired
+# it in the merger that closed 2026-11-02 and kept Indivior's CIK;
+# Supernus's own pre-merger history sits under its legacy CIK
+# 0001356576 (merged in via _CIK_LINEAGE above).  For a gated CIK,
+# only fact instances whose period end is on or after the gate
+# date belong to the current registrant; earlier ones are the
+# predecessor issuer's and must not stamp the successor.  (The
+# reverse direction needs no gate: the predecessor ticker no
+# longer resolves in the SEC map, and the refresh validation in
+# _cik_map records any stale claimant.)
+_CIK_TENURE_GATE = {
+    "0001625297": "2026-11-02",  # SUPN: Supernus tenure on Indivior's CIK begins at the merger close
+}
+
+
+def _tenure_gate(cik):
+    """First date of the current registrant's tenure under ``cik``,
+    or None when the CIK has only ever been the current issuer."""
+    raw = _CIK_TENURE_GATE.get(cik)
+    return _parse_date(raw) if raw else None
+
+
+def _gate_facts(payload, gate_date):
+    """A copy of a companyfacts payload keeping only fact instances
+    whose period end is on/after ``gate_date`` — the current
+    registrant's own era under a tenure-gated CIK.  The fetched
+    payload is never mutated."""
+    out = {"cik": payload.get("cik"),
+           "entityName": payload.get("entityName"), "facts": {}}
+    for taxonomy, concepts in (payload.get("facts") or {}).items():
+        t_out = {}
+        for concept, body in (concepts or {}).items():
+            units = {}
+            for unit, rows in ((body or {}).get("units")
+                               or {}).items():
+                kept = []
+                for row in rows or []:
+                    end = _parse_date(row.get("end"))
+                    if end is not None and end >= gate_date:
+                        kept.append(row)
+                if kept:
+                    units[unit] = kept
+            if units:
+                new_body = dict(body or {})
+                new_body["units"] = units
+                t_out[concept] = new_body
+        if t_out:
+            out["facts"][taxonomy] = t_out
+    return out
 
 
 def _fill_from_snapshot(mapping):
@@ -316,6 +372,29 @@ def _cik_map():
         if isinstance(mapping, dict) and mapping:
             return _fill_from_snapshot(mapping)
         raise ValueError("SEC company ticker map was empty")
+    payload = {"fetched_date": _today().isoformat()}
+    # CIK CACHE VALIDATION (2026-12-04, P-S1 ship — mirrors
+    # form4_feed / exec_feed): the fresh SEC map is authoritative —
+    # a cached ticker the SEC no longer assigns to its cached CIK
+    # is not trusted on the cache's say-so.  The diff against the
+    # previous cache is recorded in the cache file's "validation"
+    # entry so a silent remapping — the SUPN/INDV class, where a
+    # stale cache kept claiming a ticker for a CIK the SEC now
+    # lists under another name — leaves a visible trail at every
+    # refresh instead of entering silently.  The diff is taken
+    # against the raw SEC map BEFORE the snapshot coverage fill
+    # below, so a name the SEC dropped but the snapshot restores
+    # for coverage still appears in the trail.
+    if isinstance(mapping, dict) and mapping:
+        dropped = sorted(t for t in mapping if t not in fresh)
+        reassigned = {t: [mapping[t], fresh[t]] for t in sorted(mapping)
+                      if t in fresh and mapping[t] != fresh[t]}
+        if dropped or reassigned:
+            payload["validation"] = {
+                "date": _today().isoformat(),
+                "dropped_tickers": dropped,
+                "reassigned": reassigned,
+            }
     # Coverage fill from the research store's snapshot of the same
     # SEC file: the live company_tickers.json occasionally drops a
     # listed name outright (observed 2026-11-21: ROKU / CIK 1428439
@@ -324,8 +403,8 @@ def _cik_map():
     # identifiers, so an older snapshot is a safe fallback for names
     # the live file misses; live entries always win.
     fresh = _fill_from_snapshot(fresh)
-    _write_json(_CIK_CACHE_PATH,
-                {"fetched_date": _today().isoformat(), "tickers": fresh})
+    payload["tickers"] = fresh
+    _write_json(_CIK_CACHE_PATH, payload)
     return fresh
 
 
@@ -702,6 +781,13 @@ def _fetch_extraction(ticker):
                       f"CIK{use_cik}.json").json()
         except Exception:
             continue
+        # Tenure gate (2026-12-04, P-S1 ship): when a CIK is
+        # tenure-gated, its payload is first cut to the current
+        # registrant's era — the predecessor issuer's periods
+        # under the same CIK never enter the extraction.
+        gate = _tenure_gate(use_cik)
+        if gate is not None:
+            cf = _gate_facts(cf, gate)
         part = _extract(cf)
         for field in merged:
             merged[field].extend(part[field])

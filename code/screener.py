@@ -5786,7 +5786,7 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
     _page_title = "Mint (Chip) Watchlist" if _is_wl else "Mint (Chip)"
     _h1_suffix = " <span>Watchlist</span>" if _is_wl else ""
     html_doc = f"""<!DOCTYPE html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>{_page_title}</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌱</text></svg>">
@@ -6070,7 +6070,7 @@ a.navbtn:hover {{ background:
 <body>
 <h1>Mint <span class="chip">(Chip)</span>{_h1_suffix}</h1>
 <div class="tagline">Straight from the Mint.</div>
-<div class="subhead">{ _html.escape(meta.get("heading") or f"Top picks vs {bench_label}") }, { _html.escape(now) }</div>
+<div class="subhead">{ _html.escape(meta.get("heading") or "Top picks") }, { _html.escape(now) }</div>
 { '<div class="navwrap"><a class="navbtn" href="index.html">&larr; Mint picks</a></div>' if meta.get("mode") == "watchlist" else '<div class="navwrap"><a class="navbtn" href="watchlist.html">Dan&apos;s watchlist &rarr;</a></div>' }
 {rows_html}
 {wl_html}
@@ -7104,6 +7104,10 @@ def _hm_enrich_reason(text, row, ctx):
         if not s or not isinstance(row, dict) or not isinstance(ctx, dict):
             return s
         kind = row.get("kind", "")
+        # Normalize cap reasons baked by older rerenders, which used
+        # em dashes against reader-copy style.
+        s = re.sub(r"(\([^)]+\)) \u2014 (.+) \u2014 which is the limit\.$",
+                   r"\1: \2, which is the limit.", s)
         # --- sector / theme cap: name the picks holding the slots ---
         m = re.match(r"The list already holds 2 picks in its group "
                      r"\((.+)\), which is the limit\.$", s)
@@ -7114,7 +7118,7 @@ def _hm_enrich_reason(text, row, ctx):
                 _names = " and ".join(
                     f"{t} ({fig})" if fig else t for t, fig in holders)
                 return (f"The list already holds 2 picks in its group "
-                        f"({m.group(1)}) \u2014 {_names} \u2014 which "
+                        f"({m.group(1)}): {_names}, which "
                         f"is the limit.")
             return s
         # --- outranked stocks: rank + own figure + cutoff pick ---

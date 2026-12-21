@@ -1,0 +1,618 @@
+#!/usr/bin/env python3
+"""Portfolio allocation section for the Mint watchlist page.
+
+Reads holdings.json (Dan's actual positions, updated via chat) and a
+cached price history (portfolio_prices.csv), tests several ways of
+spreading the same money across the same names on past formations,
+and recommends a small set of exact-dollar moves toward a calmer mix.
+
+Display only: nothing here feeds picks, ratings, or gates. Every
+public entry point fails soft (returns "" / None) so a missing
+holdings file, a stale price cache, or a download failure can never
+break a Mint run. Reader copy follows COPY_PHILOSOPHY.md: plain
+words, one idea per block, no em dashes, honest about the testing
+being past formations on today's holdings.
+"""
+import html as _html
+import json
+import os
+import time
+
+HOLDINGS_FILE = "holdings.json"
+PRICE_CACHE = "portfolio_prices.csv"
+SEED_PRICES = os.path.join("..", "portfolio_opt_2026-12-12", "prices.csv")
+CACHE_MAX_AGE_S = 24 * 3600
+MIN_MOVE = 750.0          # only surface moves at least this large
+MAX_TURNOVER = 0.08       # sells capped at this share of the portfolio
+MAX_MOVES_EACH = 4        # at most this many sells and this many buys
+CORE_BUY_MIN = 4000.0     # adds only to positions already this large,
+                          # so rebalancing never builds a new core
+                          # position in a small satellite name
+TAX_GAIN_LIMIT = 25.0     # never recommend selling a name up at
+                          # least this much since buying; the tax
+                          # bill eats the allocation gain
+# Fallback classification when frame rows are unavailable. Frame
+# kind/category wins when present. SPMO, TSLA and TTWO count as
+# tech-heavy even though their frame categories are broader.
+FALLBACK_FUNDS = {"VGT", "SPMO", "DIVB", "VFLO", "CIBR", "VTV", "IBBQ"}
+TECH_HEAVY_EXTRA = {"SPMO", "TSLA", "TTWO"}
+# Recommended target: half the current book, a quarter today's blend,
+# a quarter today's calmer (inverse-volatility) spread. Damped this
+# way the moves stay small and in the spirit of the tested schemes
+# without churning every position (verified 2026-12-14: trims the
+# biggest tech fund at a tax loss, adds to value/payments/core).
+
+
+# ---------------------------------------------------------------- data
+def _load_holdings(base_dir):
+    path = os.path.join(base_dir, HOLDINGS_FILE)
+    with open(path) as f:
+        h = json.load(f)
+    positions = {}
+    for t, rec in (h.get("positions") or {}).items():
+        try:
+            value = float(rec.get("value"))
+        except Exception:
+            continue
+        if value <= 0:
+            continue
+        try:
+            gain = float(rec.get("gain_pct"))
+        except Exception:
+            gain = None
+        try:
+            shares = float(rec.get("shares"))
+        except Exception:
+            shares = None
+        try:
+            cost = float(rec.get("cost_basis"))
+        except Exception:
+            cost = None
+        positions[str(t).upper()] = {"value": value, "gain_pct": gain,
+                                     "shares": shares,
+                                     "cost_basis": cost}
+    if len(positions) < 3:
+        return None
+    return {"updated": str(h.get("updated") or ""),
+            "cash": float(h.get("cash") or 0.0),
+            "do_not_sell": {str(t).upper()
+                            for t in (h.get("do_not_sell") or [])},
+            "positions": positions}
+
+
+def _read_cache(path):
+    import pandas as pd
+    px = pd.read_csv(path, index_col=0, parse_dates=True)
+    px.columns = [str(c).upper() for c in px.columns]
+    return px.sort_index()
+
+
+def _refresh_prices(base_dir, tickers):
+    """7y daily adjusted closes via yfinance. Raises on any failure;
+    the caller falls back to whatever cache exists."""
+    import pandas as pd
+    import yfinance as yf
+    raw = yf.download(tickers, period="7y", interval="1d",
+                      auto_adjust=True, progress=False, threads=False)
+    if raw is None or raw.empty:
+        raise RuntimeError("empty download")
+    close = raw["Close"] if "Close" in raw else raw
+    if isinstance(close, pd.Series):
+        close = close.to_frame(tickers[0])
+    close.columns = [str(c).upper() for c in close.columns]
+    close = close.dropna(how="all")
+    if close.empty or len(close) < 300:
+        raise RuntimeError("download too short")
+    close.to_csv(os.path.join(base_dir, PRICE_CACHE))
+    return close
+
+
+def _load_prices(base_dir, tickers):
+    cache = os.path.join(base_dir, PRICE_CACHE)
+    px = None
+    if os.path.exists(cache):
+        try:
+            px = _read_cache(cache)
+        except Exception:
+            px = None
+    if px is None:
+        seed = os.path.normpath(os.path.join(base_dir, SEED_PRICES))
+        if os.path.exists(seed):
+            try:
+                px = _read_cache(seed)
+                px.to_csv(cache)
+            except Exception:
+                px = None
+    missing = [t for t in tickers if px is None or t not in px.columns]
+    stale = (not os.path.exists(cache)
+             or time.time() - os.path.getmtime(cache) > CACHE_MAX_AGE_S)
+    if missing or stale:
+        try:
+            px = _refresh_prices(base_dir, tickers)
+        except Exception:
+            pass  # stale cache (or none) is handled by the caller
+    if px is None:
+        return None
+    keep = [t for t in tickers if t in px.columns
+            and px[t].notna().sum() > 300]
+    if len(keep) < 3:
+        return None
+    return px[keep]
+
+
+# ------------------------------------------------------------- schemes
+def _norm(weights):
+    s = sum(weights.values())
+    if s <= 0:
+        return {}
+    return {k: v / s for k, v in weights.items()}
+
+
+def _cap(weights, cap):
+    w = dict(weights)
+    for _ in range(80):
+        over = {k: v - cap for k, v in w.items() if v > cap}
+        if not over:
+            break
+        excess = sum(over.values())
+        for k in over:
+            w[k] = cap
+        under = [k for k, v in w.items() if v < cap]
+        tot = sum(w[k] for k in under)
+        for k in under:
+            w[k] += excess * (w[k] / tot if tot else 1.0 / len(under))
+    return w
+
+
+def _available(px, tickers, date):
+    hist = px.loc[:date]
+    return [t for t in tickers
+            if t in hist.columns and hist[t].notna().sum() > 250]
+
+
+def _is_fund(ticker, meta_map):
+    meta = (meta_map or {}).get(ticker) or {}
+    if meta.get("kind"):
+        return str(meta["kind"]).lower() == "etf"
+    return ticker in FALLBACK_FUNDS
+
+
+def _is_tech_heavy(ticker, meta_map):
+    meta = (meta_map or {}).get(ticker) or {}
+    return (ticker in TECH_HEAVY_EXTRA
+            or str(meta.get("category") or "").lower() == "technology")
+
+
+def _scheme_weights(name, px, tickers, date, current_w, meta_map=None):
+    """Weights for one scheme formed at `date` on prior data only.
+    Displayed schemes are current, recommended, cap6, techcap50,
+    core60 and core70. Momentum, calmer and blend remain internal
+    inputs to the suggested-moves target and are not displayed."""
+    avail = _available(px, tickers, date)
+    if len(avail) < 3:
+        return {}
+    if name in ("current", "recommended"):
+        return _norm({t: current_w.get(t, 0.0) for t in avail})
+    if name == "cap6":
+        return _cap(_norm({t: current_w.get(t, 0.0) for t in avail}),
+                    0.06)
+    if name == "techcap50":
+        w = _norm({t: current_w.get(t, 0.0) for t in avail})
+        tech_w = sum(w[t] for t in avail if _is_tech_heavy(t, meta_map))
+        if tech_w <= 0.50 or tech_w >= 1.0:
+            return w
+        return {t: w[t] * (0.50 / tech_w
+                            if _is_tech_heavy(t, meta_map)
+                            else 0.50 / (1.0 - tech_w))
+                for t in avail}
+    if name in ("core60", "core70"):
+        fund_share = 0.60 if name == "core60" else 0.70
+        funds = [t for t in avail if _is_fund(t, meta_map)]
+        stocks = [t for t in avail if not _is_fund(t, meta_map)]
+        if not funds or not stocks:
+            return {}
+        return {t: (fund_share / len(funds) if t in funds
+                    else (1.0 - fund_share) / len(stocks))
+                for t in avail}
+    if name == "momentum":
+        hist = px.loc[:date]
+        raw = {}
+        for t in avail:
+            s = hist[t].dropna()
+            raw[t] = max(s.iloc[-21] / s.iloc[-252] - 1.0, 0.0)
+        return _cap(_norm(raw), 0.08)
+    if name == "calmer":
+        rets = px.loc[:date, avail].pct_change().dropna().tail(756)
+        iv = 1.0 / rets.std()
+        return _norm({t: float(iv[t]) for t in avail})
+    if name == "blend":
+        a = _scheme_weights("momentum", px, tickers, date, current_w,
+                            meta_map)
+        b = _scheme_weights("calmer", px, tickers, date, current_w,
+                            meta_map)
+        return _norm({t: 0.5 * a.get(t, 0.0) + 0.5 * b.get(t, 0.0)
+                      for t in avail})
+    return {}
+
+
+def _hold_return(px, weights, start, days=365):
+    import pandas as pd
+    end = start + pd.Timedelta(days=days)
+    total, covered = 0.0, 0.0
+    for t, w in weights.items():
+        s = px[t].loc[start:end].dropna()
+        if len(s) > 1:
+            total += w * (s.iloc[-1] / s.iloc[0] - 1.0)
+            covered += w
+    if covered < 0.8:
+        return None
+    return total / covered
+
+
+def _backtest(name, px, tickers, current_w, meta_map=None):
+    """December formations (avg/worst 1y), monthly formations
+    (blowup rate: down more than 15% over the year), five-year
+    multiples with annual re-formation, trailing 3y volatility of
+    today's weights."""
+    import pandas as pd
+    last = px.index.max()
+    dec_vals = []
+    for y in range(last.year - 6, last.year):
+        d = pd.Timestamp(f"{y}-12-10")
+        if d + pd.Timedelta(days=365) > last + pd.Timedelta(days=31):
+            continue
+        w = _scheme_weights(name, px, tickers, d, current_w, meta_map)
+        v = _hold_return(px, w, d) if w else None
+        if v is not None:
+            dec_vals.append(v)
+    dec_vals = dec_vals[-6:]
+    blow = n_month = 0
+    worst_month = None
+    for d in pd.date_range("2020-01-31", last - pd.Timedelta(days=365),
+                           freq="M"):
+        w = _scheme_weights(name, px, tickers, d, current_w, meta_map)
+        v = _hold_return(px, w, d) if w else None
+        if v is None:
+            continue
+        n_month += 1
+        if v < -0.15:
+            blow += 1
+        worst_month = v if worst_month is None else min(worst_month, v)
+    five = []
+    for sy in (last.year - 6, last.year - 5):
+        val, ok = 1.0, True
+        for k in range(5):
+            d = pd.Timestamp(f"{sy + k}-12-10")
+            w = _scheme_weights(name, px, tickers, d, current_w, meta_map)
+            v = _hold_return(px, w, d) if w else None
+            if v is None:
+                ok = False
+                break
+            val *= 1.0 + v
+        if ok:
+            five.append(val)
+    w_today = _scheme_weights(name, px, tickers, last, current_w, meta_map)
+    vol = None
+    if w_today:
+        import numpy as np
+        cols = [t for t in w_today if t in px.columns]
+        rets = px[cols].pct_change().dropna().tail(756)
+        port = rets.mul(pd.Series({t: w_today[t] for t in cols}),
+                        axis=1).sum(axis=1)
+        if len(port) > 60:
+            vol = float(port.std() * np.sqrt(252))
+    return {
+        "avg_1y": (sum(dec_vals) / len(dec_vals)) if dec_vals else None,
+        "worst_1y": min(dec_vals) if dec_vals else None,
+        "blowup_rate": (blow / n_month) if n_month else None,
+        "five_year": five,
+        "vol": vol,
+        "weights_today": w_today,
+    }
+
+
+# ------------------------------------------------------- recommendation
+def _recommend(px, tickers, holdings, total):
+    """Target halfway between the current book and today's blend,
+    surfaced as exact-dollar moves of at least MIN_MOVE with total
+    sells capped at MAX_TURNOVER of the portfolio."""
+    import pandas as pd
+    last = px.index.max()
+    current_w = {t: holdings["positions"][t]["value"] / total
+                 for t in tickers}
+    blend_w = _scheme_weights("blend", px, tickers, last, current_w, None)
+    calmer_w = _scheme_weights("calmer", px, tickers, last, current_w, None)
+    if not blend_w or not calmer_w:
+        return None, None
+    target_w = {}
+    for t in tickers:
+        target_w[t] = (0.5 * current_w.get(t, 0.0)
+                       + 0.25 * blend_w.get(t, 0.0)
+                       + 0.25 * calmer_w.get(t, 0.0))
+    target_w = _norm(target_w)
+    raw = []
+    for t in tickers:
+        delta = target_w[t] * total - holdings["positions"][t]["value"]
+        if abs(delta) >= MIN_MOVE:
+            raw.append({"ticker": t, "delta": delta})
+    sells_list = [m for m in raw if m["delta"] < 0
+                  and m["ticker"] not in holdings.get("do_not_sell", set())
+                  and (holdings["positions"][m["ticker"]]["gain_pct"]
+                       or 0.0) < TAX_GAIN_LIMIT]
+    sells_list.sort(key=lambda m: m["delta"])
+    sells_list = sells_list[:MAX_MOVES_EACH]
+    buys_list = [m for m in raw if m["delta"] > 0
+                 and holdings["positions"][m["ticker"]]["value"]
+                 >= CORE_BUY_MIN]
+    buys_list.sort(key=lambda m: -m["delta"])
+    buys_list = buys_list[:MAX_MOVES_EACH]
+    if not sells_list or not buys_list:
+        return [], _norm(current_w)
+    sells = sum(-m["delta"] for m in sells_list)
+    cap = MAX_TURNOVER * total
+    if sells > cap:
+        sells_list = [dict(m, delta=m["delta"] * cap / sells)
+                      for m in sells_list]
+        sells = cap
+    # Scale buys to match sells exactly so the plan is self-funding.
+    buys = sum(m["delta"] for m in buys_list)
+    buys_list = [dict(m, delta=m["delta"] * sells / buys)
+                 for m in buys_list]
+    moves = sells_list + buys_list
+    for m in moves:
+        m["amount"] = int(round(abs(m["delta"])))
+        m["target_value"] = int(round(
+            holdings["positions"][m["ticker"]]["value"] + m["delta"]))
+        m["gain_pct"] = holdings["positions"][m["ticker"]]["gain_pct"]
+    moves = [m for m in moves if m["amount"] >= 1]
+    moves.sort(key=lambda m: (m["delta"] > 0, -abs(m["delta"])))
+    # The recommended book as tested: current weights with the moves
+    # applied (names without a move keep their current weight).
+    rec_w = dict(current_w)
+    for m in moves:
+        rec_w[m["ticker"]] = (holdings["positions"][m["ticker"]]["value"]
+                              + m["delta"]) / total
+    return moves, _norm(rec_w)
+
+
+# -------------------------------------------------------------- render
+_CSS = """
+.pf-wrap { margin-top: 6px; }
+.pf-card { position: relative; overflow: hidden; margin-bottom: 12px;
+  border: 1px solid rgba(255,255,255,0.14); border-radius: 16px;
+  background: rgba(255,255,255,0.028);
+  box-shadow: 0 8px 28px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.18);
+  padding: 16px 18px; }
+.pf-lead { font-size: 16px; color: #cfd6cf; line-height: 1.6; margin: 0 0 6px; }
+.pf-lead b { color: var(--gold); }
+.pf-sub { font-size: 14px; color: #93a093; line-height: 1.55; margin: 0 0 12px; }
+.pf-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.pf-table { width: 100%; border-collapse: collapse; font-size: 15px;
+  color: #cfd6cf; min-width: 560px; }
+.pf-table th { font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; color: #93a093; text-align: right;
+  padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,0.14);
+  white-space: nowrap; }
+.pf-table th:first-child { text-align: left; }
+.pf-table td { text-align: right; padding: 7px 8px; white-space: nowrap;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  font-variant-numeric: tabular-nums; }
+.pf-table td:first-child { text-align: left; font-weight: 600; }
+.pf-table tr.pf-rec td { background: rgba(255,213,79,0.07); }
+.pf-table tr.pf-rec td:first-child { color: var(--gold); }
+.pf-pos { color: #4ade80; }
+.pf-neg { color: #f87171; }
+.pf-moves { list-style: none; margin: 0; padding: 0; }
+.pf-moves li { display: flex; flex-wrap: wrap; gap: 4px 10px;
+  align-items: baseline; padding: 8px 2px; font-size: 16px;
+  color: #cfd6cf; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.pf-moves li:last-child { border-bottom: none; }
+.pf-act { font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+  border-radius: 8px; padding: 2px 8px; white-space: nowrap; }
+.pf-act.sell { color: #f87171; background: rgba(248,113,113,0.10);
+  border: 1px solid rgba(248,113,113,0.35); }
+.pf-act.buy { color: #4ade80; background: rgba(74,222,128,0.10);
+  border: 1px solid rgba(74,222,128,0.35); }
+.pf-tick { font-weight: 700; letter-spacing: 0.03em; }
+.pf-amt { font-weight: 700; font-variant-numeric: tabular-nums; }
+.pf-to { color: #93a093; font-size: 14px; }
+.pf-tag { color: #93a093; font-size: 13px; font-style: italic; }
+.pf-hold { min-width: 430px; }
+@media (max-width: 700px) {
+  .pf-card { padding: 14px 12px; }
+  .pf-table, .pf-hold { min-width: 0; font-size: 12px; }
+  .pf-table th, .pf-table td { padding: 6px 3px; white-space: normal; }
+  .pf-table th { font-size: 9px; letter-spacing: 0.04em; }
+}
+"""
+
+
+def _pct(x, signed=True):
+    if x is None:
+        return "n/a"
+    return f"{x * 100:+.1f}%" if signed else f"{x * 100:.1f}%"
+
+
+def _money(x):
+    return f"${x:,.0f}"
+
+
+def _signed_cell(x):
+    if x is None:
+        return "<td>n/a</td>"
+    cls = "pf-pos" if x >= 0 else "pf-neg"
+    return f'<td class="{cls}">{_pct(x)}</td>'
+
+
+def render_portfolio_section(base_dir, frame_rows=None):
+    """HTML for the watchlist 'Your portfolio' section, or "" when
+    holdings/prices are unavailable. Never raises."""
+    try:
+        return _render(base_dir, frame_rows)
+    except Exception:
+        return ""
+
+
+def _render(base_dir, frame_rows):
+    holdings = _load_holdings(base_dir)
+    if not holdings:
+        return ""
+    tickers = sorted(holdings["positions"])
+    px = _load_prices(base_dir, tickers)
+    if px is None:
+        return ""
+    # Mark to market: share counts times the latest close, so values
+    # stay current between Dan's screenshot updates (which are only
+    # needed after trades). Gain recomputed from cost basis.
+    try:
+        full = _read_cache(os.path.join(base_dir, PRICE_CACHE))
+        last_px = full.iloc[-1]
+        for t, p in holdings["positions"].items():
+            if p.get("shares") and t in full.columns:
+                price = float(last_px[t])
+                if price > 0:
+                    p["value"] = p["shares"] * price
+                    if p.get("cost_basis"):
+                        p["gain_pct"] = (p["value"] / p["cost_basis"]
+                                         - 1.0) * 100.0
+    except Exception:
+        pass
+    total = sum(p["value"] for p in holdings["positions"].values())
+    if total <= 0:
+        return ""
+    priced = [t for t in tickers if t in px.columns]
+    if len(priced) < 3:
+        return ""
+    current_w = {t: holdings["positions"][t]["value"] / total
+                 for t in priced}
+
+    # Classification for the displayed structure checks. Frame
+    # kind/category is authoritative; fallbacks cover a missing row.
+    meta_map = {}
+    for r in frame_rows or []:
+        try:
+            ticker = str(r.get("ticker")).upper()
+        except Exception:
+            continue
+        if ticker:
+            meta_map[ticker] = {"kind": r.get("kind"),
+                                "category": r.get("category")}
+
+    moves, rec_w = _recommend(px, priced, holdings, total)
+    # Six-row frontier chosen 2026-12-21 after testing 31 variants:
+    # baseline, actionable moves, concentration cap, tech cap, and
+    # two fund/stock structures. Dominated variants are not shown.
+    schemes = [("current", "Your portfolio now", current_w),
+               ("recommended", "With the moves below", rec_w),
+               ("cap6", "Cap every name at 6%", None),
+               ("techcap50", "Cap tech-heavy names at 50%", None),
+               ("core60", "60% in ETFs, 40% in stocks", None),
+               ("core70", "70% in ETFs, 30% in stocks", None)]
+    stats = {}
+    for key, _label, static_w in schemes:
+        if key == "recommended" and not rec_w:
+            continue
+        w = static_w if static_w else current_w
+        stats[key] = _backtest(key, px, priced, w, meta_map)
+
+    updated = holdings["updated"]
+    cash = holdings["cash"]
+    parts = [f"<style>{_CSS}</style>",
+             '<h2>Your portfolio</h2>',
+             '<div class="pf-wrap">',
+             '<div class="pf-card">',
+             f'<p class="pf-lead"><b>{_money(total + cash)}</b> in total, '
+             f'{_money(total)} invested across '
+             f'{len(holdings["positions"])} names'
+             + (f' and {_money(cash)} in cash' if cash >= 1 else '')
+             + (f', as of {_html.escape(updated)}' if updated else '')
+             + '.</p>',
+             '<p class="pf-sub">The table tests other ways of spreading '
+             'the same money across these same names. Each line was '
+             'formed on past dates and held for a year, so it compares '
+             'the spreads with each other. It is not a forecast, and '
+             'the names are the ones held today, which flatters every '
+             'line alike. A blowup year means the whole portfolio fell '
+             'more than 15%. Tech-heavy names are the technology '
+             'funds and stocks, plus the momentum fund, Tesla and '
+             'Take-Two.</p>',
+             '<div class="pf-scroll"><table class="pf-table">',
+             '<tr><th>Spread</th><th>Average year</th>'
+             '<th>Worst year</th><th>Blowup years</th>'
+             '<th>Five years</th><th>Bumpiness</th></tr>']
+    for key, label, _w in schemes:
+        s = stats.get(key)
+        if not s:
+            continue
+        five = "/".join(f"{v:.2f}x" for v in s["five_year"]) or "n/a"
+        cls = ' class="pf-rec"' if key == "recommended" else ""
+        parts.append(
+            f'<tr{cls}><td>{_html.escape(label)}</td>'
+            + _signed_cell(s["avg_1y"])
+            + _signed_cell(s["worst_1y"])
+            + f'<td>{_pct(s["blowup_rate"], signed=False)}</td>'
+            + f'<td>{five}</td>'
+            + f'<td>{_pct(s["vol"], signed=False)}</td></tr>')
+    parts.append('</table></div></div>')
+
+    if moves:
+        parts.append('<div class="pf-card">')
+        parts.append('<p class="pf-lead"><b>Suggested moves.</b> '
+                     'A step toward a calmer mix, '
+                     'keeping the trading small and skipping sales '
+                     'that would trigger a large tax bill. Sells '
+                     'first, then buys with the same money.</p>')
+        parts.append('<ul class="pf-moves">')
+        for m in moves:
+            sell = m["delta"] < 0
+            tag = ""
+            if sell and m["gain_pct"] is not None:
+                if m["gain_pct"] < 0:
+                    tag = ('<span class="pf-tag">at a loss, so the sale '
+                           'also banks a tax loss</span>')
+                elif m["gain_pct"] >= 25:
+                    tag = (f'<span class="pf-tag">up '
+                           f'{m["gain_pct"]:.0f}% since buying, so expect '
+                           'a tax bill on the gain</span>')
+            parts.append(
+                f'<li><span class="pf-act {"sell" if sell else "buy"}">'
+                f'{"SELL" if sell else "BUY"}</span>'
+                f'<span class="pf-tick">{_html.escape(m["ticker"])}</span>'
+                f'<span class="pf-amt">{_money(m["amount"])}</span>'
+                f'<span class="pf-to">to {_money(m["target_value"])}'
+                f'</span>{tag}</li>')
+        parts.append('</ul></div>')
+
+    parts.append('<div class="pf-card">')
+    parts.append('<p class="pf-lead"><b>What you hold.</b></p>')
+    parts.append('<div class="pf-scroll">'
+                 '<table class="pf-table pf-hold">')
+    parts.append('<tr><th>Name</th><th>Value</th>'
+                 '<th>Share</th><th>Gain since buying</th></tr>')
+    for t, p in sorted(holdings["positions"].items(),
+                       key=lambda kv: -kv[1]["value"]):
+        share = p["value"] / (total + cash) if total + cash else 0
+        gain = p["gain_pct"]
+        if gain is None:
+            gain_html = '<td>n/a</td>'
+        else:
+            cls = "pf-pos" if gain >= 0 else "pf-neg"
+            gain_html = f'<td class="{cls}">{gain:+.1f}%</td>'
+        parts.append(f'<tr><td>{_html.escape(t)}</td>'
+                     f'<td>{_money(p["value"])}</td>'
+                     f'<td>{share * 100:.1f}%</td>{gain_html}</tr>')
+    if cash >= 1:
+        share = cash / (total + cash)
+        parts.append(f'<tr><td>Cash</td><td>{_money(cash)}</td>'
+                     f'<td>{share * 100:.1f}%</td><td>n/a</td></tr>')
+    parts.append('</table></div></div>')
+    parts.append('</div>')
+    return "\n".join(parts) + "\n"
+
+
+if __name__ == "__main__":
+    import sys
+    base = os.path.dirname(os.path.abspath(__file__))
+    html_out = render_portfolio_section(base)
+    print(html_out if html_out else "(section omitted)")
+    sys.exit(0 if html_out else 1)
