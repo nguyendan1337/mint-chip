@@ -4828,6 +4828,41 @@ def build_etf_scores(closes, infos):
 
 
 
+def ensure_fuse_record_today():
+    """Record today's Fuse picks before a final Mint page renders.
+
+    Dan, 2026-12-25: the published Mint page must carry the same
+    day's Fuse picks, with no separate Fuse job or notification.
+    The daily final Phase B calls this after the 1:00pm PT close;
+    provisional pre-run renders set MINT_NO_LEDGER=1 and never call
+    it. Idempotent: an existing same-day record is reused.
+    """
+    now = datetime.now()
+    if (now.hour, now.minute) < (13, 0):
+        log("fuse: before 1:00pm PT close; same-day record not "
+            "generated yet")
+        return False
+    try:
+        import fuse_shadow as _fuse
+        existing = _fuse.existing_record(now.strftime("%Y-%m-%d"))
+        if existing is not None:
+            log("fuse: today's record already exists; page will "
+                "carry today's Fuse picks")
+            return True
+        _fuse.main(if_missing=True)
+        existing = _fuse.existing_record(now.strftime("%Y-%m-%d"))
+        if existing is None:
+            raise RuntimeError("Fuse run produced no same-day record")
+        picks = [p.get("ticker") for p in existing.get("picks", [])]
+        log(f"fuse: recorded today's picks {picks}; page will "
+            "carry today's Fuse picks")
+        return True
+    except Exception as e:
+        log_error(f"fuse: same-day record failed ({e}); page will "
+                  "omit Fuse rather than show a stale section")
+        return False
+
+
 def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                   honorable=None, market_chat=None, watchlist_chat=None):
     """HTML chart: stocks + ETFs with 1y return, expected value, confidence.
@@ -5320,7 +5355,19 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
                 os.path.dirname(os.path.abspath(__file__)),
                 "fuse_shadow.jsonl")
             _fuse_lines = [ln for ln in open(_fuse_path) if ln.strip()]
-            _fuse = _json.loads(_fuse_lines[-1])
+            _fuse_records = [_json.loads(ln) for ln in _fuse_lines]
+            # Same-day Fuse only (Dan, 2026-12-25): the published
+            # Mint page must carry that day's Fuse picks, never a
+            # stale prior-day section. The daily final stage runs
+            # fuse_shadow.py --if-missing before Phase B renders.
+            _page_date = str(meta.get("asof") or "")[:10]
+            _fuse = None
+            for _rec in _fuse_records:
+                if _rec.get("date") == _page_date:
+                    _fuse = _rec
+            if _fuse is None:
+                raise ValueError(
+                    f"no Fuse record for page date {_page_date}")
             _flags = {}
             try:
                 _flags = _json.load(open(os.path.join(
@@ -13168,6 +13215,12 @@ def main():
                 fetch_pick_summaries(_all)
         except Exception as e:
             log(f"pick summaries: skipped ({e})")
+        # Same-day Fuse (Dan, 2026-12-25): final Phase B records
+        # today's Fuse picks before rendering, so the published
+        # Mint page carries them. Provisional pre-run Phase B sets
+        # MINT_NO_LEDGER=1 and must not create the record early.
+        if os.environ.get("MINT_NO_LEDGER") != "1":
+            ensure_fuse_record_today()
         make_chart_html(final_stocks, final_etfs, chart_path,
                         {"benchmark": args.benchmark,
                          "etf_benchmark": etf_benchmark(args),

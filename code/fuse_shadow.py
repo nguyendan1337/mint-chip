@@ -10,6 +10,9 @@ Champion: TTM earnings growth >100%, P/E>0, 3 consecutive positive
 YoY quarterly net-income growth, rank past-year + 6m return,
 top 2, max 1/sector, equal weight, yearly recycling.
 Record-only: appends one JSON line per run to fuse_shadow.jsonl.
+With --if-missing, reuses today's existing record instead of
+appending a duplicate; the Mint daily final stage uses that mode
+so the published page carries the same day's Fuse picks.
 Never modifies Mint picks, ratings, or holdings.
 """
 import json
@@ -252,12 +255,34 @@ def thesis_text(ticker, growth, ret1y, ret6m, sector="?"):
             "continues.")
 
 
-def main(update_shortlist=False):
+def existing_record(date_str):
+    """Latest recorded Fuse entry for date_str, or None."""
+    if not os.path.exists(OUT):
+        return None
+    found = None
+    with open(OUT) as fh:
+        for line in fh:
+            if not line.strip():
+                continue
+            rec = json.loads(line)
+            if rec.get("date") == date_str:
+                found = rec
+    return found
+
+
+def main(update_shortlist=False, if_missing=False):
+    today = pd.Timestamp.now(tz="America/Los_Angeles").tz_localize(None)
+    if if_missing and not update_shortlist:
+        existing = existing_record(str(today.date()))
+        if existing is not None:
+            print(f"Fuse record for {today.date()} already exists; "
+                  "reusing it without appending a duplicate.")
+            print(json.dumps(existing, indent=1))
+            return 0
     q = pd.read_csv(
         f"{RD}/fundamentals/fundamentals_balance_sheet_quarterly_pit.csv",
         parse_dates=["period_end", "filed_date"])
     q["ticker"] = q["tickers"].astype(str).str.split().str[0]
-    today = pd.Timestamp.now(tz="America/Los_Angeles").tz_localize(None)
     q = q[q.filed_date <= today].sort_values("filed_date")
     rows = []
     for t, gall in q.groupby("ticker"):
@@ -421,4 +446,5 @@ def enrich_today():
 if __name__ == "__main__":
     if "--enrich-shortlist" in sys.argv:
         sys.exit(enrich_today())
-    sys.exit(main(update_shortlist="--update-shortlist" in sys.argv))
+    sys.exit(main(update_shortlist="--update-shortlist" in sys.argv,
+                  if_missing="--if-missing" in sys.argv))
