@@ -150,11 +150,36 @@ def _load_philosophy():
         return ""
 
 
+def _prune_logs(max_age_days=120, max_mb=500):
+    """Bound local run logs on write; durable logs live in releases."""
+    try:
+        import time as _time
+        entries=[]
+        total=0
+        cutoff=_time.time()-max_age_days*86400
+        for name in os.listdir("logs"):
+            path=os.path.join("logs",name)
+            if not os.path.isfile(path):
+                continue
+            mtime=os.path.getmtime(path); size=os.path.getsize(path)
+            if mtime < cutoff:
+                os.remove(path)
+            else:
+                entries.append((mtime,path,size)); total+=size
+        for _,path,size in sorted(entries):
+            if total <= max_mb*1024*1024:
+                break
+            os.remove(path); total-=size
+    except Exception:
+        pass
+
+
 def setup_logging():
     """Create logs/ dir and a timestamped log file for this run."""
     global LOG_FILE
     try:
         os.makedirs("logs", exist_ok=True)
+        _prune_logs()
         LOG_FILE = os.path.join(
             "logs", f"screener_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log")
         with open(LOG_FILE, "w") as f:
@@ -5156,7 +5181,8 @@ def make_chart_html(stocks_df, etfs_df, path, meta, titles=None,
         for i, (_, r) in enumerate(_iter_rows, 1):
             est = r.get("est_next_1y")
             ctry = str(r.get("country") or "")
-            nonus = (f' <span class="nonus" title="Domiciled in {_html.escape(ctry)}">'
+            # Dan 2026-12-27: no non-US tag on watchlist page.
+            nonus = "" if _is_wl else (f' <span class="nonus" title="Domiciled in {_html.escape(ctry)}">'
                      f"non-US</span>" if ctry and ctry != "United States" else "")
             try:
                 _evf = float(est)
@@ -13055,7 +13081,7 @@ def main():
     ap.add_argument("--n-etfs", type=int, default=10,
                     help="final ETF picks (default 10)")
     ap.add_argument("--min-est", type=float, default=0.05,
-                    help="stock expected-value floor (default 0.05 since 2026-11-16, Dan's directive: a pick must clear +5%; the +1.5% floor set 2026-11-06 admitted tail picks as low as +2.8% (AJG, 2026-11-16) while stronger names sat in honorable mentions; slots stay empty rather than hold a sub-bar name; the iu/dep eligibility gate still does the protective work)")
+                    help="stock expected-value floor (default 0.05 since 2026-11-16, Dan's directive: a pick must clear +5%%; the +1.5%% floor set 2026-11-06 admitted tail picks as low as +2.8%% (AJG, 2026-11-16) while stronger names sat in honorable mentions; slots stay empty rather than hold a sub-bar name; the iu/dep eligibility gate still does the protective work)")
     ap.add_argument("--min-est-etf", type=float, default=0.0,
                     help="ETF expected-value floor in no-momentum EV units (default 0.0 since 2026-11-06; the ETF eligibility gate does the protective work)")
     ap.add_argument("--us-only", dest="us_only", action="store_true", default=True,
