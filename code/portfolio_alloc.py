@@ -192,7 +192,7 @@ def _scheme_weights(name, px, tickers, date, current_w, meta_map=None):
     avail = _available(px, tickers, date)
     if len(avail) < 3:
         return {}
-    if name in ("current", "recommended"):
+    if name in ("current", "recommended", "mintfuse80", "mintfuse70"):
         return _norm({t: current_w.get(t, 0.0) for t in avail})
     if name in ("expected8", "max8"):
         # Signal rows, Dan 2026-12-21. Today: expected return
@@ -349,6 +349,31 @@ def _backtest(name, px, tickers, current_w, meta_map=None):
         "weights_today": w_today,
     }
 
+
+def _mint_fuse_names(base_dir):
+    """Latest Mint stock picks and Fuse top two, display variants only."""
+    mint=[]; fuse=[]
+    try:
+        import glob
+        frames=sorted(glob.glob(os.path.join(base_dir,"frames","frame_*_daily.json")))
+        if frames:
+            with open(frames[-1]) as f: frame=json.load(f)
+            mint=[str(r.get("ticker")).upper() for r in frame.get("chart",{}).get("stocks",[]) if r.get("ticker")]
+    except Exception: mint=[]
+    try:
+        with open(os.path.join(base_dir,"fuse_shadow.jsonl")) as f:
+            lines=[x for x in f if x.strip()]
+        if lines:
+            rec=json.loads(lines[-1]); fuse=[str(x.get("ticker")).upper() for x in rec.get("picks",[]) if x.get("ticker")]
+    except Exception: fuse=[]
+    return mint[:10], fuse[:2]
+
+def _blend_weights(base_w,mint,fuse,base_share,mint_share,fuse_share):
+    if not mint or not fuse: return {}
+    out={t:w*base_share for t,w in base_w.items()}
+    for t in mint: out[t]=out.get(t,0.0)+mint_share/len(mint)
+    for t in fuse: out[t]=out.get(t,0.0)+fuse_share/len(fuse)
+    return _norm(out)
 
 # ------------------------------------------------------- recommendation
 def _recommend(px, tickers, holdings, total, meta_map=None):
@@ -568,7 +593,8 @@ def _render(base_dir, frame_rows):
     if not holdings:
         return ""
     tickers = sorted(holdings["positions"])
-    px = _load_prices(base_dir, tickers)
+    mint_names, fuse_names = _mint_fuse_names(base_dir)
+    px = _load_prices(base_dir, sorted(set(tickers+mint_names+fuse_names)))
     if px is None:
         return ""
     # Mark to market: share counts times the latest close, so values
@@ -622,16 +648,21 @@ def _render(base_dir, frame_rows):
                                 "signal": signal}
 
     moves, rec_w = _recommend(px, priced, holdings, total, meta_map)
-    # Final six, Dan 2026-12-21: balanced best expected return
-    # versus blowups, distinct levers between, maximal expected
-    # return at the far end.
+    # Final variants, Dan 2026-12-27: keep current, suggested
+    # moves, balanced, cap-6 and max expected return; replace
+    # weakest tech-cap/momentum/expected-tilt rows with tested
+    # Mint/Fuse blends. Display only; Fuse gate unchanged.
+    blend_base = rec_w if rec_w else current_w
+    mf80 = _blend_weights(blend_base, mint_names, fuse_names, 0.80, 0.10, 0.10)
+    mf70 = _blend_weights(blend_base, mint_names, fuse_names, 0.70, 0.20, 0.10)
     schemes = [("current", "Current portfolio", current_w),
                ("core65", "Balanced: 65% ETFs, 35% stocks", None),
-               ("techcap50", "Cap tech-heavy names at 50%", None),
-               ("cap6", "Cap every name at 6%", None),
-               ("momentum", "Momentum, capped at 8%", None),
-               ("expected8", "Expected-return tilt, capped at 8%", None),
-               ("max8", "Max expected return: top 8 names", None)]
+               ("cap6", "Cap every name at 6%", None)]
+    if mf80:
+        schemes.append(("mintfuse80", "Mint/Fuse balanced: 80% moves, 10% Mint, 10% Fuse", mf80))
+    if mf70:
+        schemes.append(("mintfuse70", "Mint/Fuse safer: 70% moves, 20% Mint, 10% Fuse", mf70))
+    schemes.append(("max8", "Max expected return: top 8 names", None))
     if moves and rec_w:
         schemes.insert(1, ("recommended", "After suggested moves", rec_w))
     stats = {}
@@ -699,7 +730,7 @@ def _render(base_dir, frame_rows):
                                      + five_vals[mid]))
         cls = (' class="pf-current"' if key == "current" else
                ' class="pf-rec"'
-               if key in ("recommended", "core65", "max8") else "")
+               if key in ("recommended", "core65", "mintfuse80", "max8") else "")
         parts.append(
             f'<tr{cls}><td data-sort="'
             f'{_html.escape(label, quote=True)}">'
