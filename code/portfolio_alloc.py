@@ -192,7 +192,7 @@ def _scheme_weights(name, px, tickers, date, current_w, meta_map=None):
     avail = _available(px, tickers, date)
     if len(avail) < 3:
         return {}
-    if name in ("current", "recommended", "mintfuse80", "mintfuse70", "mintfuse60"):
+    if name in ("current", "recommended", "mintfuse80", "mintfuse85"):
         return _norm({t: current_w.get(t, 0.0) for t in avail})
     if name in ("expected8", "max8"):
         # Signal rows, Dan 2026-12-21. Today: expected return
@@ -654,18 +654,13 @@ def _render(base_dir, frame_rows):
     # Mint/Fuse blends. Display only; Fuse gate unchanged.
     blend_base = rec_w if rec_w else current_w
     mf80 = _blend_weights(blend_base, mint_names, fuse_names, 0.80, 0.10, 0.10)
-    mf70 = _blend_weights(blend_base, mint_names, fuse_names, 0.70, 0.10, 0.20)
-    mf60 = _blend_weights(blend_base, mint_names, fuse_names, 0.60, 0.25, 0.15)
+    mf85 = _blend_weights(blend_base, mint_names, fuse_names, 0.85, 0.10, 0.05)
     schemes = [("current", "Current portfolio", current_w),
-               ("core65", "Balanced: 65% ETFs, 35% stocks", None),
                ("cap6", "Cap every name at 6%", None)]
     if mf80:
         schemes.append(("mintfuse80", "Mint/Fuse balanced: 80% moves, 10% Mint, 10% Fuse", mf80))
-    if mf70:
-        schemes.append(("mintfuse70", "Mint/Fuse offense: 70% moves, 10% Mint, 20% Fuse", mf70))
-    if mf60:
-        schemes.append(("mintfuse60", "Mint/Fuse safer: 60% moves, 25% Mint, 15% Fuse", mf60))
-    schemes.append(("max8", "Max expected return: top 8 names", None))
+    if mf85:
+        schemes.append(("mintfuse85", "Mint/Fuse safer: 85% moves, 10% Mint, 5% Fuse", mf85))
     if moves and rec_w:
         schemes.insert(1, ("recommended", "After suggested moves", rec_w))
     stats = {}
@@ -700,8 +695,9 @@ def _render(base_dir, frame_rows):
                 'past formations. ' if moves and rec_w else
                 'compared on the same past formations. ')
              + 'Tap a column heading to sort. '
-             + 'The balanced line is 65% in ETFs and '
-             '35% in stocks, spread evenly inside each side. The '
+             + 'Only spreads that beat the current portfolio on '
+             'average year and five years, without much worse '
+             'downside, are shown. The '
              'max expected return line holds only the eight names '
              'with the strongest expected return and momentum '
              'signals today, capped at 15% each. Past expected-'
