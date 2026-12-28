@@ -218,6 +218,17 @@ def _save(ticker, series):
     series.to_pickle(tmp)
     os.replace(tmp, p)
 
+def cache_metrics(max_mb=500):
+    """Report price-cache size against cap; history is evidence and is not
+    shrunk automatically. Exceeding cap is an audit flag, not deletion."""
+    d=_cache_dir(); total=0; files=0
+    for name in os.listdir(d):
+        path=os.path.join(d,name)
+        if os.path.isfile(path):
+            total+=os.path.getsize(path); files+=1
+    return {"bytes": total, "files": files, "max_mb": max_mb, "over_cap": total > max_mb*1024*1024}
+
+
 def _meta_path():
     return os.path.join(_cache_dir(), "_meta.json")
 def _load_meta():

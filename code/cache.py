@@ -31,7 +31,7 @@ if not os.environ.get("TZ"):
 
 class StepCache:
     def __init__(self, root, date_str=None, enabled=True, log=None,
-                 keep_days=7):
+                 keep_days=7, max_mb=750):
         from datetime import datetime
         self.root = root
         self.date = date_str or datetime.now().strftime("%Y%m%d")
@@ -41,6 +41,7 @@ class StepCache:
         self.misses = 0
         if self.enabled:
             self._prune_old(keep_days)
+            self._prune_size(max_mb)
 
     def _prune_old(self, keep_days):
         """Drop cache dirs older than keep_days to bound disk use."""
@@ -58,6 +59,30 @@ class StepCache:
                             self.log(f"cache: pruned old dir {d}")
                     except Exception:
                         pass
+        except Exception:
+            pass
+
+    def _prune_size(self, max_mb):
+        """Evict oldest date partitions until under max_mb."""
+        try:
+            if not os.path.isdir(self.root):
+                return
+            parts=[]
+            total=0
+            for d in os.listdir(self.root):
+                path=os.path.join(self.root,d)
+                if os.path.isdir(path) and len(d)==8 and d.isdigit():
+                    size=sum(os.path.getsize(os.path.join(dp,f)) for dp,_,fn in os.walk(path) for f in fn if os.path.exists(os.path.join(dp,f)))
+                    parts.append((d,path,size)); total+=size
+            for d,path,size in sorted(parts):
+                if total <= max_mb*1024*1024:
+                    break
+                if d == self.date:
+                    continue
+                import shutil
+                shutil.rmtree(path, ignore_errors=True)
+                total-=size
+                self.log(f"cache: pruned oversize dir {d}")
         except Exception:
             pass
 

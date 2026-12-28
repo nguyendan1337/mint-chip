@@ -240,6 +240,39 @@ def _write_json(path, data):
         with open(tmp, "w") as handle:
             json.dump(data, handle, indent=1, sort_keys=True)
         os.replace(tmp, path)
+        _prune_value_cache()
+        _prune_stale_tmp()
+    except Exception:
+        pass
+
+
+def _prune_stale_tmp(max_age_days=1):
+    try:
+        import time as _time, glob as _glob
+        cutoff=_time.time()-max_age_days*86400
+        for path in _glob.glob(os.path.join(_HERE, "*.tmp*")):
+            if os.path.isfile(path) and os.path.getmtime(path) < cutoff:
+                os.remove(path)
+    except Exception:
+        pass
+
+
+def _prune_value_cache(max_files=5000, max_age_days=14):
+    try:
+        import time as _time
+        entries=[]
+        cutoff=_time.time()-max_age_days*86400
+        for name in os.listdir(_VALUE_CACHE_DIR):
+            path=os.path.join(_VALUE_CACHE_DIR,name)
+            if not os.path.isfile(path):
+                continue
+            mtime=os.path.getmtime(path)
+            if mtime < cutoff:
+                os.remove(path)
+            else:
+                entries.append((mtime,path))
+        for _,path in sorted(entries)[:-max_files] if len(entries)>max_files else []:
+            os.remove(path)
     except Exception:
         pass
 
