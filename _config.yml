@@ -1,0 +1,7 @@
+exclude:
+  - frames
+  - manifests
+  - ledgers
+  - backups
+  - code
+  - audits
