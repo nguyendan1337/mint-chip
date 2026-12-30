@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Mint (Chip) Watchlist</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌱</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root { color-scheme: dark;
+  --green: #4ade80; --green-deep: #22c55e; --gold: #ffd54f; --gold-deep: #f59e0b;
+  --red: #f87171; }
+body { font-family: 'Jost', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+  max-width: 980px; margin: 24px auto; padding: 0 16px 40px; color: #f2f5f1;
+  background:
+    radial-gradient(1000px 420px at 50% -8%, rgba(125,211,252,0.10), transparent 60%),
+    radial-gradient(900px 500px at 12% -4%, rgba(34,197,94,0.14), transparent 60%),
+    radial-gradient(800px 520px at 88% 108%, rgba(245,158,11,0.12), transparent 60%),
+    radial-gradient(600px 400px at 55% 45%, rgba(74,222,128,0.05), transparent 65%),
+    #070b09; background-attachment: fixed; }
+h1 { font-size: 26px; font-weight: 700; letter-spacing: 0.05em;
+  color: #a7f3c7;
+  text-shadow: 0 2px 24px rgba(74,222,128,0.25); margin-bottom: 4px; }
+h1 span.chip { -webkit-text-fill-color: var(--gold); color: var(--gold); }
+.tagline { font-size: 15px; font-style: italic; letter-spacing: 0.06em;
+  color: var(--gold); margin: 2px 0 2px; text-shadow: 0 0 14px rgba(255,213,79,0.3); }
+.subhead { font-size: 16px; color: #8a938a; margin-bottom: 18px; letter-spacing: 0.04em; }
+h1 span { -webkit-text-fill-color: #8a938a; color: #8a938a; }
+h2 { font-size: 15px; font-weight: 600; letter-spacing: 0.14em;
+  text-transform: uppercase; margin: 30px 0 12px; color: var(--green);
+  text-shadow: 0 0 18px rgba(74,222,128,0.35); }
+.row { display: grid; grid-template-columns: 290px 160px 1fr 1fr 80px 70px;
+  gap: 10px; align-items: center; padding: 12px 16px; margin-bottom: 10px;
+  position: relative; overflow: hidden;
+  background: rgba(255,255,255,0.028);
+  -webkit-backdrop-filter: blur(8px) saturate(1.5);
+  backdrop-filter: blur(8px) saturate(1.5);
+  border: 1px solid rgba(255,255,255,0.14); border-radius: 16px;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.18); }
+.row::before { content: ""; position: absolute; inset: 0; border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(115deg, var(--sheen, rgba(255,255,255,0.08)) 0%,
+    var(--sheen2, rgba(255,255,255,0.03)) 30%, transparent 58%); }
+/* Fund rows drop the Confidence cell (2026-12-03, Dan: fund
+   confidence is pinned, so the column said nothing); they use
+   this five-track grid instead. */
+.row.nocf { grid-template-columns: 290px 160px 1fr 1fr 70px; }
+.row.head::before { display: none; }
+.row.k-stock { --sheen: rgba(125,211,252,0.22); --sheen2: rgba(125,211,252,0.07); }
+.row.k-etf { --sheen: rgba(196,181,253,0.22); --sheen2: rgba(196,181,253,0.07); }
+.row.head { background: none; border: none; box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.10em;
+  color: #93a093; padding: 4px 16px 8px; margin-bottom: 2px; }
+.row > div { min-width: 0; overflow: hidden; }
+.row.head > div { overflow: visible; }
+@media (hover: hover) {
+  .row { transition: border-color 0.25s ease, box-shadow 0.25s ease; }
+  .row:hover { border-color: rgba(255,255,255,0.22);
+    box-shadow: 0 8px 28px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.24); }
+}
+.id { display: flex; align-items: center; min-width: 0; }
+.id .nm { flex: 1 1 auto; min-width: 0; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; }
+.id .rank, .id .tick, .id .rchip, .id .chev { flex: 0 0 auto; }
+.sec { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.id .rank { display:inline-block; width:22px; color: var(--gold); font-weight: 600; }
+.id .tick { font-weight: 700; margin-right: 8px; letter-spacing: 0.03em; color: #ffffff; }
+.id .nm { color:#a8b3a8; font-size: 16px; }
+.sec { font-size: 16px; color:#a8b3a8; }
+.lbl { font-size: 16px; margin-bottom: 4px; color: #93a093; }
+.exp { font-size: 13px; margin-top: 5px; color: #a8b3a8; }
+.scorestat { font-size: 13px; margin-top: 5px; color: #a8b3a8; }
+.id .frank { display:inline-block; width:22px; color: var(--gold); font-weight: 600; flex: 0 0 auto; }
+.framing { font-size: 15px; color: #a8b3a8; line-height: 1.55; margin: 0 0 12px; }
+/* Fund rows on a prediction bake (2026-12-06 realign,
+   extended by the card-layout ship): top-align the cells so
+   both figure columns share one label line and one bar line,
+   and the rank sits on the first line. The swapped fund row
+   now carries the same six cells as a stock row (the ETF
+   Score sits in the Confidence slot, Stability last), so it
+   takes the stock cards' six-track grid outright; on mobile
+   the media query below collapses it with every other row,
+   and its four stat cells pair exactly like a stock's. */
+.row.err { grid-template-columns: 290px 160px 1fr 1fr 80px 70px;
+  align-items: start; }
+.lbl.r1y { color: var(--green); font-weight: 600; }
+.lbl.est { color: var(--gold); font-weight: 700; }
+.lbl.neg { color: var(--red) !important; }
+.track { background: rgba(255,255,255,0.07); height: 10px; border-radius: 6px;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.5); overflow: hidden; }
+.bar { height: 10px; border-radius: 6px; position: relative; overflow: hidden; }
+.bar::after { content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255,255,255,0.55) 0%,
+    rgba(255,255,255,0.14) 42%, rgba(255,255,255,0) 62%);
+  pointer-events: none; }
+.bar.pos { background: linear-gradient(90deg, var(--green-deep), var(--green));
+  box-shadow: 0 0 12px rgba(74,222,128,0.55); }
+.bar.est { background: linear-gradient(90deg, var(--gold-deep), var(--gold));
+  box-shadow: 0 0 12px rgba(255,213,79,0.55); }
+.bar.neg { background: linear-gradient(90deg, #dc2626, var(--red));
+  box-shadow: 0 0 12px rgba(248,113,113,0.5); }
+.stab { font-size: 16px; color:#a8b3a8; text-align: right; }
+.cf { font-size: 16px; font-weight: 600; text-align: right; color: var(--gold); }
+.nonus { display: inline-block; font-size: 10px; font-weight: 600; color: #ffd54f;
+  background: rgba(245,158,11,0.16); border: 1px solid rgba(255,213,79,0.35);
+  border-radius: 8px; padding: 1px 7px; margin-left: 6px; vertical-align: 1px; }
+.note { position: relative; overflow: hidden; margin-top: 26px; font-size: 16px;
+  color: #9aa79a; line-height: 1.6; padding: 16px 20px;
+  background: rgba(255,255,255,0.025);
+  -webkit-backdrop-filter: blur(8px) saturate(1.5);
+  backdrop-filter: blur(8px) saturate(1.5);
+  border: 1px solid rgba(255,255,255,0.14); border-radius: 16px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 8px 28px rgba(0,0,0,0.38); }
+.note::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, rgba(255,213,79,0.16) 0%,
+    rgba(255,213,79,0.05) 30%, transparent 58%); }
+.note b { color: var(--gold); }
+.note p { margin: 0 0 13px; }
+.note p:last-child { margin-bottom: 0; }
+.note .stages-head { font-weight: 700; color: #cfd6cf;
+  margin-top: 18px; }
+.note .fineprint { font-size: 11px; color: #7d887d; }
+
+.tledger a { color: #9aa79a; font-size: 16px;
+  text-decoration: underline; text-underline-offset: 2px; }
+.sortctl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 2px 0 10px;
+  font-size: 12px; color: #93a093; letter-spacing: 0.06em; }
+.sbtn { flex: 0 0 auto; font-family: inherit; font-size: 16px; letter-spacing: 0.04em;
+  color: #cfd6cf;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0.06) 52%,
+      rgba(255,255,255,0) 100%),
+    rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.16); border-radius: 999px;
+  padding: 4px 14px; cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 2px 10px rgba(0,0,0,0.4); }
+.sbtn.on { color: #0a0f0c; font-weight: 700;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0.10) 52%,
+      rgba(0,0,0,0.14) 100%),
+    linear-gradient(90deg, var(--gold-deep), var(--gold));
+  border-color: rgba(255,213,79,0.8);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 0 14px rgba(255,213,79,0.45); }
+.why { font-size: 16px; color: #a8b3a8; text-align: right; line-height: 1.4; }
+.row.hm { opacity: 0.88; }
+.hm-extra { display: none; }
+#pl2.showall .hm-extra { display: grid; }
+#pl3.showall .hm-extra { display: grid; }
+.hm-sub { font-size: 15px; font-weight: 600; letter-spacing: 0.14em;
+  text-transform: uppercase; margin: 24px 0 10px; color: #d9f2e2; }
+.hm-more { margin: 4px 0 6px; }
+.row.k-stock .tick { color: #7dd3fc; }
+.row.k-etf .tick { color: #c4b5fd; }
+.kchip { display: inline-block; font-size: 10px; font-weight: 700;
+  letter-spacing: 0.08em; border-radius: 8px; padding: 1px 7px;
+  margin-left: 6px; vertical-align: 1px; white-space: nowrap; }
+.kchip.stock { color: #7dd3fc; background: rgba(125,211,252,0.12);
+  border: 1px solid rgba(125,211,252,0.35); }
+.kchip.etf { color: #c4b5fd; background: rgba(196,181,253,0.12);
+  border: 1px solid rgba(196,181,253,0.35); }
+.mc-sec { position: relative; overflow: hidden; margin-bottom: 10px;
+  border: 1px solid rgba(255,255,255,0.14); border-radius: 16px;
+  background: rgba(255,255,255,0.028);
+  -webkit-backdrop-filter: blur(8px) saturate(1.5);
+  backdrop-filter: blur(8px) saturate(1.5);
+  box-shadow: 0 8px 28px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.18); }
+.mc-sec::before { content: ""; position: absolute; inset: 0; border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(115deg, rgba(255,255,255,0.07) 0%, transparent 48%); }
+.mc-sec > summary { position: relative; cursor: pointer; padding: 13px 18px;
+  font-size: 14px; font-weight: 600; letter-spacing: 0.08em; color: #cfd6cf;
+  list-style: none; }
+.mc-sec > summary::-webkit-details-marker { display: none; }
+.mc-sec > summary::before { content: "▸  "; color: var(--gold); }
+.mc-sec[open] > summary::before { content: "▾  "; }
+.mc-body { position: relative; padding: 0 18px 14px; font-size: 16px;
+  color: #a8b3a8; line-height: 1.65; }
+.mc-body p { margin: 0 0 12px; }
+.mc-item { margin: 12px 0; }
+.mc-tick { font-weight: 700; letter-spacing: 0.03em; }
+.mc-tick.stock { color: #7dd3fc; }
+.mc-tick.etf { color: #c4b5fd; }
+.note.mc-overview { font-size: 16px; margin-bottom: 14px; }
+.rchip { display: inline-block; font-size: 10px; font-weight: 700;
+  letter-spacing: 0.08em; padding: 2px 9px; border-radius: 999px;
+  border: 1px solid; vertical-align: 2px; margin-right: 7px; }
+.rchip.buy { color: #4ade80; border-color: rgba(74,222,128,0.40);
+  background: rgba(74,222,128,0.10); }
+.row.has-blurb { cursor: pointer; }
+.row .blurb { display: none; grid-column: 1 / -1;
+  font-size: 16px;
+  border-top: 1px solid rgba(255,255,255,0.07);
+  margin-top: 8px; padding: 8px 4px 6px 34px; }
+.row.open .blurb { display: block; }
+.row .blurb .mc-what { margin-bottom: 5px; }
+.row .blurb .mc-notpicked { margin-top: 6px; color: #a8b3a8; }
+.row .blurb .mc-notpicked b { color: #e6efe6; font-weight: 600; }
+.chev { display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px; font-size: 13px; line-height: 1; color: #cfd6cf;
+  border: 1px solid rgba(255,255,255,0.22); border-radius: 50%;
+  margin-left: 9px; vertical-align: 1px;
+  transition: transform 0.18s ease, background 0.18s ease; }
+.row.open .chev { transform: rotate(90deg);
+  background: rgba(255,255,255,0.09); }
+@media (min-width: 701px) {
+  /* EXPAND BUTTON AT THE CARD'S RIGHT END (2026-11-13, Dan's
+     directive): on desktop the chevron used to sit right after the
+     name, landing mid-card; the conventional trailing spot is the
+     far right edge, level with the row's first line. The extra
+     right padding keeps the last column clear of the button, and
+     the header rows share it so the columns stay aligned. */
+  .row { padding-right: 54px; }
+  .row .chev { position: absolute; right: 15px; top: 27px;
+    margin-left: 0; transform: translateY(-50%); }
+  .row.open .chev { transform: translateY(-50%) rotate(90deg); }
+}
+.rchip.hold { color: #ffd54f; border-color: rgba(255,213,79,0.40);
+  background: rgba(255,213,79,0.10); }
+.rchip.sell { color: #f87171; border-color: rgba(248,113,113,0.40);
+  background: rgba(248,113,113,0.10); }
+.wl-blurb { margin: 14px 0; }
+.wl-rate-why { color: #8a938a; font-style: italic; }
+.navwrap { text-align: center; margin: 2px 0 14px; }
+a.navbtn { display: inline-block; font-size: 16px; letter-spacing: 0.05em;
+  font-weight: 600; color: #ffd54f; text-decoration: none;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0.06) 52%,
+      rgba(255,255,255,0) 100%),
+    rgba(255,213,79,0.08);
+  border: 1px solid rgba(255,213,79,0.35); border-radius: 999px;
+  padding: 6px 18px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 2px 10px rgba(0,0,0,0.4); }
+a.navbtn:hover { background:
+    linear-gradient(180deg, rgba(255,255,255,0.32) 0%, rgba(255,255,255,0.10) 52%,
+      rgba(255,255,255,0) 100%),
+    rgba(255,213,79,0.14); }
+.mc-nm { color: #cfd6cf; font-weight: 600; }
+.mc-what { color: #8a938a; }
+.mc-why { color: #a8b3a8; }
+@media (max-width: 700px) {
+  h1 { font-size: 20px; }
+  .row { grid-template-columns: 1fr 1fr; row-gap: 10px; padding: 14px; }
+  /* .row.nocf outranks the plain .row rule above on specificity, so
+     fund rows need their own line here or they keep the desktop
+     five-track grid on phones (2026-12-04 fix). */
+  .row.nocf { grid-template-columns: 1fr 1fr; }
+  .row.err { grid-template-columns: 1fr 1fr; }
+  .row.head { display: none; }
+  .id, .sec { grid-column: 1 / -1; }
+  .cell::before, .cf::before, .stab::before {
+    content: attr(data-cap); display: block;
+    font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em;
+    color: #93a093; margin-bottom: 3px; }
+  /* The Confidence caption is a label, not the value: it must
+     not inherit the value's 600 weight (2026-12-06, Dan's
+     directive). Every other caption's cell is weight 400
+     already, so this one line unboldens only the .cf labels
+     (Confidence on stock cards, ETF score on fund cards). */
+  .cf::before { font-weight: 400; }
+  .cf, .stab { text-align: left; font-size: 16px; }
+}
+.mint-table th, .mint-table td { text-align: right !important; }
+.mint-table th { cursor: pointer; }
+.mint-table tr.pick { cursor: pointer; }
+.mint-table tr.pick:hover td { background: rgba(255,213,79,0.05); }
+.mint-table .c-rank { color: #ffd54f; font-weight: 600; }
+.mint-table.stock .c-tick { color: #7dd3fc; font-weight: 700; letter-spacing: 0.03em; }
+.mint-table.etf .c-tick { color: #c4b5fd; font-weight: 700; letter-spacing: 0.03em; }
+.mint-table .c-sec { color: #a8b3a8; }
+.mint-table td.c-name, .fuse-table td.c-name { color: #9ca3af; font-size: 13px;
+  font-weight: 400; text-align: right !important; white-space: normal;
+  min-width: 110px; max-width: 240px; }
+.mint-table th:nth-child(3), .fuse-table th:nth-child(2) {
+  text-align: right !important; }
+.mint-table .c-ev { color: #ffd54f; font-weight: 700; }
+.mint-table tr.detail td { text-align: left !important; white-space: normal;
+  line-height: 1.55; color: #cfd6cf; }
+.mint-table .detail-name { color: #ffd54f; }
+.mint-hint { margin: 10px 0 0; }
+.mint-table tr.hm-extra { display: none !important; }
+</style></head>
+<body>
+<h1>Mint <span class="chip">(Chip)</span> <span>Watchlist</span></h1>
+<div class="tagline">Straight from the Mint.</div>
+<div class="subhead">Watchlist: by rating, 2026-12-29 1:21pm PT</div>
+<div class="navwrap"><a class="navbtn" href="index.html">&larr; Mint picks</a></div>
+<style>
+.pf-wrap { margin-top: 6px; }
+.pf-card { position: relative; overflow: hidden; margin-bottom: 12px;
+  border: 1px solid rgba(255,255,255,0.14); border-radius: 16px;
+  background: rgba(255,255,255,0.028);
+  box-shadow: 0 8px 28px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.18);
+  padding: 16px 18px; }
+.pf-lead { font-size: 16px; color: #cfd6cf; line-height: 1.6; margin: 0 0 6px; }
+.pf-lead b { color: var(--gold); }
+.pf-sub { font-size: 14px; color: #93a093; line-height: 1.55; margin: 0 0 12px; }
+.pf-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.pf-table { width: 100%; border-collapse: collapse; font-size: 15px;
+  color: #cfd6cf; min-width: 560px; }
+.pf-table th { font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; color: #93a093; text-align: right;
+  padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,0.14);
+  white-space: nowrap; }
+.pf-table th:first-child { text-align: left; }
+.pf-table td { text-align: right; padding: 7px 8px; white-space: nowrap;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  font-variant-numeric: tabular-nums; }
+.pf-table td:first-child { text-align: left; font-weight: 600; }
+.pf-table tr.pf-rec td { background: rgba(255,213,79,0.07); }
+.pf-table tr.pf-rec td:first-child { color: var(--gold); }
+.pf-table tr.pf-current td { background: rgba(125,211,252,0.08);
+  box-shadow: inset 3px 0 0 #7dd3fc; }
+.pf-table tr.pf-current td:first-child { color: #7dd3fc; }
+.pf-sortable th { cursor: pointer; user-select: none; }
+.pf-sortable th:hover { color: var(--gold); }
+.pf-pos { color: #4ade80; }
+.pf-neg { color: #f87171; }
+.pf-moves { list-style: none; margin: 0; padding: 0; }
+.pf-moves li { padding: 8px 2px; font-size: 16px;
+  color: #cfd6cf; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.pf-moves li:last-child { border-bottom: none; }
+.pf-act { font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+  border-radius: 8px; padding: 2px 8px; white-space: nowrap; }
+.pf-act.sell { color: #f87171; background: rgba(248,113,113,0.10);
+  border: 1px solid rgba(248,113,113,0.35); }
+.pf-act.buy { color: #4ade80; background: rgba(74,222,128,0.10);
+  border: 1px solid rgba(74,222,128,0.35); }
+.pf-tick { font-weight: 700; letter-spacing: 0.03em; }
+.pf-amt { font-weight: 700; font-variant-numeric: tabular-nums; }
+.pf-move-main { display: flex; flex-wrap: wrap; gap: 4px 8px;
+  align-items: baseline; }
+.pf-position { color: #93a093; font-size: 14px; margin-top: 2px;
+  font-variant-numeric: tabular-nums; }
+.pf-tag { display: block; color: #93a093; font-size: 13px;
+  font-style: italic; margin-top: 2px; }
+.pf-hold { min-width: 430px; }
+@media (max-width: 700px) {
+  .pf-card { padding: 14px 12px; }
+  .pf-table, .pf-hold { min-width: 0; font-size: 12px; }
+  .pf-table th, .pf-table td { padding: 6px 3px; white-space: normal; }
+  .pf-table th { font-size: 9px; letter-spacing: 0.04em; }
+}
+</style><h2>Stocks: by rating</h2>
+<div class="pf-wrap"><div class="pf-card"><div class="pf-scroll"><table class="pf-table mint-table stock" id="pl0"><tr><th data-best="asc">Rank</th><th data-best="asc">Ticker</th><th data-best="asc">Name</th><th data-best="desc">Rating</th><th data-best="asc">Sector</th><th data-best="desc">Past year</th><th data-best="desc">Expected return</th><th data-best="desc">Confidence</th><th data-best="asc">Stability</th></tr>
+<tr class="pick"><td class="c-rank">1</td><td class="c-tick">MA</td><td class="c-name" data-sort="Mastercard Incorporated">Mastercard Incorporated</td><td><span class="rchip buy">BUY</span></td><td class="c-sec">Financial Services</td><td class="pf-pos">+19.2%</td><td class="c-ev">+13.3%</td><td>78%</td><td>A</td></tr>
+<tr class="detail" style="display:none"><td colspan="9"><b class="detail-name">Mastercard Incorporated</b><br>Mastercard runs a global payments network that lets people pay by card and helps banks, merchants, and businesses move money. Everyday spending keeps shifting from cash to cards, and holiday spending is holding up, which gives Mastercard a small cut of a growing stream. Sales rose 14% in the latest quarter and it raised its full-year growth outlook to the low teens, alongside a higher dividend and a large buyback. Regulation of card fees and a consumer slowdown are the risks to watch.<br>Buy: passes the pick test: durable thesis, trusted read, clean risk profile</td></tr>
+<tr class="pick"><td class="c-rank">2</td><td class="c-tick">V</td><td class="c-name" data-sort="Visa Inc.">Visa Inc.</td><td><span class="rchip buy">BUY</span></td><td class="c-sec">Financial Services</td><td class="pf-pos">+26.9%</td><td class="c-ev">+13.0%</td><td>74%</td><td>A</td></tr>
+<tr class="detail" style="display:none"><td colspan="9"><b class="detail-name">Visa Inc.</b><br>Visa runs the payment network that moves money between banks when people pay by card, in stores and online. Card payments keep taking share from cash, and Visa collects a small fee on a huge and growing stream of spending. Revenue rose 15 percent in its last fiscal year and the dividend was raised again. The open risk is the long running swipe fee court case, where a bad ruling could change what merchants pay.<br>Buy: passes the pick test: durable thesis, trusted read, clean risk profile</td></tr>
+<tr class="pick"><td class="c-rank">3</td><td class="c-tick">CON</td><td class="c-name" data-sort="Concentra Group Holdings Parent, Inc.">Concentra Group Holdings Parent, Inc.</td><td><span class="rchip buy">BUY</span></td><td class="c-sec">Healthcare</td><td class="pf-pos">+130.0%</td><td class="c-ev">+11.9%</td><td>62%</td><td>A</td></tr>
+<tr class="detail" style="display:none"><td colspan="9"><b class="detail-name">Concentra Group Holdings Parent, Inc.</b><br>Concentra runs occupational health clinics that treat workplace injuries and do employee health checks. Profit rose much faster than revenue last quarter and management raised its full-year outlook in November. Insiders sold some shares in December near the yearly high, with no new operating news since.<br>Buy: passes the pick test: durable thesis, trusted read, clean risk profile</td></tr>
+<tr class="pick"><td class="c-rank">4</td><td class="c-tick">AAPL</td><td class="c-name" data-sort="Apple Inc.">Apple Inc.</td><td><span class="rchip hold">HOLD</span></td><td class="c-sec">Technology</td><td class="pf-pos">+25.9%</td><td class="c-ev">+12.6%</td><td>70%</td><td>B</td></tr>
+<tr class="detail" style="display:none"><td colspan="9"><b class="detail-name">Apple Inc.</b><br>Apple sells iPhones, Macs and services such as the App Store and cloud storage. iPhone sales rose 17% in the September quarter and December quarter revenue is guided up 7% to 10%. Rising memory chip costs are squeezing margins and could delay some phone production into 2027.<br>Hold: story intact, but on watch, a warning flag is open</td></tr>
+<tr class="pick"><td class="c-rank">5</td><td class="c-tick">NVDA</td><td class="c-name" data-sort="NVIDIA Corporation">NVIDIA Corporation</td><td><span class="rchip hold">HOLD</span></td><td class="c-sec">Technology</td><td class="pf-neg">-25.5%</td><td class="c-ev">+11.8%</td><td>60%</td><td>D</td></tr>
+<tr class="detail" style="display:none"><td colspan="9"><b class="detail-name">NVIDIA Corporation</b><br>Nvidia makes the chips that power most AI computing. Tighter chip export controls become law on January 1 without the president&#x27;s signature, barring its top chips from China and adding location checks. Investigations tied to chip exports remain open, so policy is now the main risk to a still dominant business.<br>Hold: story intact, but it has shown it can fall hard and fast, hold, don&#x27;t add</td></tr>
+<tr class="pick"><td class="c-rank">6</td><td class="c-tick">WDC</td><td class="c-name" data-sort="Western Digital Corporation">Western Digital Corporation</td><td><span class="rchip hold">HOLD</span></td><td class="c-sec">Technology</td><td class="pf-pos">+97.3%</td><td class="c-ev">+8.4%</td><td>70%</td><td>D</td></tr>
+<tr class="detail" style="display:none"><td colspan="9"><b class="detail-name">Western Digital Corporation</b><br>Western Digital makes hard drives for data centers and computers. Management said in early December that customer demand has not slowed and pricing should keep rising for several more quarters. The shares still move with other storage and chip names when export headlines hit.<br>Hold: story intact, but it has shown it can fall hard and fast, hold, don&#x27;t add</td></tr>
+<tr class="pick"><td class="c-rank">7</td><td class="c-tick">MU</td><td class="c-name" data-sort="Micron Technology, Inc.">Micron Technology, Inc.</td><td><span class="rchip hold">HOLD</span></td><td class="c-sec">Technology</td><td class="pf-pos">+142.5%</td><td class="c-ev">+8.1%</td><td>65%</td><td>D</td></tr>
+<tr class="detail" style="display:none"><td colspan="9"><b class="detail-name">Micron Technology, Inc.</b><br>Micron makes memory chips used in AI servers, phones and computers. It reported record quarterly sales on December 17 and guided to another record quarter. Chip stocks fell again on Tuesday as the new export controls approach their January 1 start, so Washington now sits on top of a strong demand story.<br>Hold: story intact, but it has shown it can fall hard and fast, hold, don&#x27;t add</td></tr>
+<tr class="pick"><td class="c-rank">8</td><td class="c-tick">PK</td><td class="c-name" data-sort="Park Hotels &amp; Resorts Inc.">Park Hotels &amp; Resorts Inc.</td><td><span class="rchip hold">HOLD</span></td><td class="c-sec">Real Estate</td><td class="pf-pos">+64.6%</td><td class="c-ev">+4.8%</td><td>66%</td><td>A</td></tr>
+<tr class="detail" style="display:none"><td colspan="9"><b class="detail-name">Park Hotels &amp; Resorts Inc.</b><br>Park Hotels owns large hotels and resorts. It raised its full-year outlook again on December 2 after room revenue grew about 10% in both October and November. No new fundamental break has appeared since, only analyst target raises.<br>Hold: story intact, but on watch, a warning flag is open</td></tr>
+<tr class="pick"><td class="c-rank">9</td><td class="c-tick">TTWO</td><td class="c-name" data-sort="Take-Two Interactive Software, Inc.">Take-Two Interactive Software, Inc.</td><td><span class="rchip hold">HOLD</span></td><td class="c-sec">Communication Services</td><td class="pf-neg">-19.0%</td><td class="c-ev">+4.8%</td><td>65%</td><td>B</td></tr>
+<tr class="detail" style="display:none"><td colspan="9"><b class="detail-name">Take-Two Interactive Software, Inc.</b><br>Take-Two makes video games, led by Grand Theft Auto. GTA VI launched in November with very large early sales and the company lifted its annual forecasts. Online play is still to come, so the next update on player spending matters more than launch headlines.<br>Hold: story intact, but the expected return sits below the system&#x27;s floor, too little upside to justify buying it</td></tr>
+<tr class="pick"><td class="c-rank">10</td><td class="c-tick">HNGE</td><td class="c-name" data-sort="Hinge Health, Inc.">Hinge Health, Inc.</td><td><span class="rchip hold">HOLD</span></td><td class="c-sec">Healthcare</td><td class="pf-pos">+179.1%</td><td class="c-ev">+4.6%</td><td>70%</td><td>C</td></tr>
+<tr class="detail" style="display:none"><td colspan="9"><b class="detail-name">Hinge Health, Inc.</b><br>Hinge Health sells digital physical therapy and care programs to employers. Revenue rose 52% last quarter, clients grew 28% to 3,270, and management raised its full-year outlook. The shares have run hard this year and already price in strong growth.<br>Hold: story intact, but the name is fragile, hold, don&#x27;t add</td></tr>
+<tr class="pick"><td class="c-rank">11</td><td class="c-tick">APLE</td><td class="c-name" data-sort="Apple Hospitality REIT, Inc.">Apple Hospitality REIT, Inc.</td><td><span class="rchip hold">HOLD</span></td><td class="c-sec">Real Estate</td><td class="pf-pos">+66.5%</td><td class="c-ev">+4.5%</td><td>58%</td><td>A</td></tr>
+<tr class="detail" style="display:none"><td colspan="9"><b class="detail-name">Apple Hospitality REIT, Inc.</b><br>Apple Hospitality owns more than 200 upscale hotels focused on rooms rather than big conferences. It declared another unchanged monthly distribution on December 18. Higher interest rates remain the headwind for hotel owners that borrow to buy properties.<br>Hold: story intact, but on watch, a warning flag is open</td></tr>
+<tr class="pick"><td class="c-rank">12</td><td class="c-tick">TSLA</td><td class="c-name" data-sort="Tesla, Inc.">Tesla, Inc.</td><td><span class="rchip hold">HOLD</span></td><td class="c-sec">Consumer Cyclical</td><td class="pf-neg">-16.5%</td><td class="c-ev">+4.5%</td><td>58%</td><td>C</td></tr>
+<tr class="detail" style="display:none"><td colspan="9"><b class="detail-name">Tesla, Inc.</b><br>Tesla makes electric cars and is pushing into robotaxis and energy storage. It delivered its first private Cybercab on December 23, restricted to approved robotaxi areas. Safety reviews and the year end delivery report keep demand and robotaxi questions in focus.<br>Hold: story intact, but the name is fragile, hold, don&#x27;t add</td></tr>
+<tr class="pick"><td class="c-rank">13</td><td class="c-tick">STX</td><td class="c-name" data-sort="Seagate Technology Holdings plc">Seagate Technology Holdings plc</td><td><span class="rchip hold">HOLD</span></td><td class="c-sec">Technology</td><td class="pf-pos">+116.6%</td><td class="c-ev">+4.4%</td><td>68%</td><td>D</td></tr>
+<tr class="detail" style="display:none"><td colspan="9"><b class="detail-name">Seagate Technology Holdings plc</b><br>Seagate makes hard drives that store data for cloud companies and businesses. Management said on December 9 that orders are fixed for the next four quarters, which supports near term sales. Storage names still trade with the chip group, so export worries can pull the shares around even when orders look locked in.<br>Hold: story intact, but it has shown it can fall hard and fast, hold, don&#x27;t add</td></tr>
+<tr class="pick"><td class="c-rank">14</td><td class="c-tick">CDNA</td><td class="c-name" data-sort="CareDx, Inc.">CareDx, Inc.</td><td><span class="rchip hold">HOLD</span></td><td class="c-sec">Healthcare</td><td class="pf-pos">+328.3%</td><td class="c-ev">+2.6%</td><td>62%</td><td>C</td></tr>
+<tr class="detail" style="display:none"><td colspan="9"><b class="detail-name">CareDx, Inc.</b><br>CareDx sells tests that help doctors monitor transplant patients. Revenue rose 39% last quarter and management raised its full-year outlook for the third time this year. Expectations are now high, and a recent sell rating questioned how large its market really is.<br>Hold: story intact, but the name is fragile, hold, don&#x27;t add</td></tr>
+<tr class="pick"><td class="c-rank">15</td><td class="c-tick">SPCX</td><td class="c-name" data-sort="Space Exploration Technologies Corp.">Space Exploration Technologies Corp.</td><td><span class="rchip hold">HOLD</span></td><td class="c-sec">Industrials</td><td class="pf-neg">-3.5%</td><td class="c-ev">-1.1%</td><td>55%</td><td>D</td></tr>
+<tr class="detail" style="display:none"><td colspan="9"><b class="detail-name">Space Exploration Technologies Corp.</b><br>SpaceX runs rockets and the Starlink satellite internet service. Starship caught its booster again around December 20. Regulators are still deciding on its large spectrum license deal, and the stock carries a lot of hope in its price.<br>Hold: story intact, but it has shown it can fall hard and fast, hold, don&#x27;t add</td></tr>
+</table></div><p class="pf-sub mint-hint">Tap a row to expand its thesis. Click a column name to sort.</p></div></div>
+<h2>ETFs: by rating</h2>
+<div class="pf-wrap"><div class="pf-card"><div class="pf-scroll"><table class="pf-table mint-table etf" id="pl1"><tr><th data-best="asc">Rank</th><th data-best="asc">Ticker</th><th data-best="asc">Name</th><th data-best="desc">Rating</th><th data-best="asc">Sector</th><th data-best="desc">Past year</th><th data-best="desc">ETF score</th><th data-best="asc">Stability</th></tr>
+<tr class="pick"><td class="c-rank">1</td><td class="c-tick">VTV</td><td class="c-name" data-sort="Vanguard Morningstar Value ETF">Vanguard Morningstar Value ETF</td><td><span class="rchip hold">HOLD</span></td><td class="c-sec">Large Value</td><td class="pf-pos">+18.0%</td><td class="c-ev">88.0</td><td>A</td></tr>
+<tr class="detail" style="display:none"><td colspan="8"><b class="detail-name">Vanguard Morningstar Value ETF</b><br>VTV holds large US value stocks, companies that look cheap compared with their earnings and assets. Value funds attracted heavy new money as investors rotated away from expensive growth names. That rotation supports this fund, though value can lag when tech rallies hard.<br>Hold: story intact, but money has been pouring in, and heavily bought funds have tended to stumble</td></tr>
+<tr class="pick"><td class="c-rank">2</td><td class="c-tick">DIVB</td><td class="c-name" data-sort="iShares Core Dividend ETF">iShares Core Dividend ETF</td><td><span class="rchip hold">HOLD</span></td><td class="c-sec">Large Value</td><td class="pf-pos">+33.7%</td><td class="c-ev">80.2</td><td>A</td></tr>
+<tr class="detail" style="display:none"><td colspan="8"><b class="detail-name">iShares Core Dividend ETF</b><br>DIVB selects U.S. companies that return cash to shareholders through dividends or share buybacks, with each company capped in size. Companies handing cash back tend to be mature and profitable, a useful trait when markets are nervous. It gained about 32% over the past year and drew about $467 million in the month to December 21. That popularity also means some buyers may be chasing a strong run.<br>Hold: story intact, but money has been pouring in, and heavily bought funds have tended to stumble</td></tr>
+<tr class="pick"><td class="c-rank">3</td><td class="c-tick">VGT</td><td class="c-name" data-sort="Vanguard Information Technology Index Fund ETF Shares">Vanguard Information Technology Index Fund ETF Shares</td><td><span class="rchip hold">HOLD</span></td><td class="c-sec">Technology</td><td class="pf-pos">+13.6%</td><td class="c-ev">60.7</td><td>B</td></tr>
+<tr class="detail" style="display:none"><td colspan="8"><b class="detail-name">Vanguard Information Technology Index Fund ETF Shares</b><br>VGT focuses on US technology stocks, led by Apple, Nvidia and Microsoft. It remains well below its October record after the chip export selloff. Its biggest holdings still drive the result, for better or worse.<br>Hold: story intact, but on watch, a warning flag is open</td></tr>
+<tr class="pick"><td class="c-rank">4</td><td class="c-tick">SPMO</td><td class="c-name" data-sort="Invesco S&amp;P 500 Momentum ETF">Invesco S&amp;P 500 Momentum ETF</td><td><span class="rchip hold">HOLD</span></td><td class="c-sec">Large Blend</td><td class="pf-pos">+7.1%</td><td class="c-ev">60.1</td><td>B</td></tr>
+<tr class="detail" style="display:none"><td colspan="8"><b class="detail-name">Invesco S&amp;P 500 Momentum ETF</b><br>SPMO picks about 100 large US stocks for strong recent momentum. That basket leaned heavily into AI and chip names and cannot refresh its holdings until March. Momentum can reverse quickly when leadership changes, as the chip selloff showed.<br>Hold: story intact, but on watch, a warning flag is open</td></tr>
+<tr class="pick"><td class="c-rank">5</td><td class="c-tick">IBBQ</td><td class="c-name" data-sort="Invesco Nasdaq Biotechnology ETF">Invesco Nasdaq Biotechnology ETF</td><td><span class="rchip hold">HOLD</span></td><td class="c-sec">Health</td><td class="pf-pos">+30.4%</td><td class="c-ev">57.0</td><td>A</td></tr>
+<tr class="detail" style="display:none"><td colspan="8"><b class="detail-name">Invesco Nasdaq Biotechnology ETF</b><br>IBBQ is a portfolio of roughly 250 Nasdaq listed biotech and drug companies, led by Gilead, Amgen and Vertex. New money kept arriving over the past month as biotech strength continued. The basket spreads single drug risk, but biotech still swings on FDA decisions and the fund is small.<br>Hold: story intact, but money has been pouring in, and heavily bought funds have tended to stumble</td></tr>
+<tr class="pick"><td class="c-rank">6</td><td class="c-tick">VFLO</td><td class="c-name" data-sort="Victoryshares Free Cash Flow ETF">Victoryshares Free Cash Flow ETF</td><td><span class="rchip hold">HOLD</span></td><td class="c-sec">Mid-Cap Value</td><td class="pf-pos">+26.6%</td><td class="c-ev">47.8</td><td>A</td></tr>
+<tr class="detail" style="display:none"><td colspan="8"><b class="detail-name">Victoryshares Free Cash Flow ETF</b><br>VFLO buys US companies chosen for strong free cash flow, the cash left after running the business. Investors put large amounts of new money into it in November, with no fee, manager or index change found since. Some buyers may be chasing a popular trade after a strong run.<br>Hold: story intact, but on watch, a warning flag is open</td></tr>
+<tr class="pick"><td class="c-rank">7</td><td class="c-tick">CIBR</td><td class="c-name" data-sort="First Trust NASDAQ Cybersecurity ETF">First Trust NASDAQ Cybersecurity ETF</td><td><span class="rchip hold">HOLD</span></td><td class="c-sec">Technology</td><td class="pf-pos">+66.1%</td><td class="c-ev">34.8</td><td>B</td></tr>
+<tr class="detail" style="display:none"><td colspan="8"><b class="detail-name">First Trust NASDAQ Cybersecurity ETF</b><br>CIBR tracks cybersecurity companies that sell protection against hacking and AI driven threats. Very large inflows arrived on December 18 and the fund reached record highs on December 21. That strength also leaves it priced for good news.<br>Hold: story intact, but on watch, a warning flag is open</td></tr>
+</table></div><p class="pf-sub mint-hint">Tap a row to expand its thesis. Click a column name to sort.</p></div></div>
+<style>
+.pf-wrap { margin-top: 6px; }
+.pf-card { position: relative; overflow: hidden; margin-bottom: 12px;
+  border: 1px solid rgba(255,255,255,0.14); border-radius: 16px;
+  background: rgba(255,255,255,0.028);
+  box-shadow: 0 8px 28px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.18);
+  padding: 16px 18px; }
+.pf-lead { font-size: 16px; color: #cfd6cf; line-height: 1.6; margin: 0 0 6px; }
+.pf-lead b { color: var(--gold); }
+.pf-sub { font-size: 14px; color: #93a093; line-height: 1.55; margin: 0 0 12px; }
+.pf-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.pf-table { width: 100%; border-collapse: collapse; font-size: 15px;
+  color: #cfd6cf; min-width: 560px; }
+.pf-table th { font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; color: #93a093; text-align: right;
+  padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,0.14);
+  white-space: nowrap; }
+.pf-table th:first-child { text-align: left; }
+.pf-table td { text-align: right; padding: 7px 8px; white-space: nowrap;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  font-variant-numeric: tabular-nums; }
+.pf-table td:first-child { text-align: left; font-weight: 600; }
+.pf-table tr.pf-rec td { background: rgba(255,213,79,0.07); }
+.pf-table tr.pf-rec td:first-child { color: var(--gold); }
+.pf-table tr.pf-current td { background: rgba(125,211,252,0.08);
+  box-shadow: inset 3px 0 0 #7dd3fc; }
+.pf-table tr.pf-current td:first-child { color: #7dd3fc; }
+.pf-sortable th { cursor: pointer; user-select: none; }
+.pf-sortable th:hover { color: var(--gold); }
+.pf-pos { color: #4ade80; }
+.pf-neg { color: #f87171; }
+.pf-moves { list-style: none; margin: 0; padding: 0; }
+.pf-moves li { padding: 8px 2px; font-size: 16px;
+  color: #cfd6cf; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.pf-moves li:last-child { border-bottom: none; }
+.pf-act { font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+  border-radius: 8px; padding: 2px 8px; white-space: nowrap; }
+.pf-act.sell { color: #f87171; background: rgba(248,113,113,0.10);
+  border: 1px solid rgba(248,113,113,0.35); }
+.pf-act.buy { color: #4ade80; background: rgba(74,222,128,0.10);
+  border: 1px solid rgba(74,222,128,0.35); }
+.pf-tick { font-weight: 700; letter-spacing: 0.03em; }
+.pf-amt { font-weight: 700; font-variant-numeric: tabular-nums; }
+.pf-move-main { display: flex; flex-wrap: wrap; gap: 4px 8px;
+  align-items: baseline; }
+.pf-position { color: #93a093; font-size: 14px; margin-top: 2px;
+  font-variant-numeric: tabular-nums; }
+.pf-tag { display: block; color: #93a093; font-size: 13px;
+  font-style: italic; margin-top: 2px; }
+.pf-hold { min-width: 430px; }
+@media (max-width: 700px) {
+  .pf-card { padding: 14px 12px; }
+  .pf-table, .pf-hold { min-width: 0; font-size: 12px; }
+  .pf-table th, .pf-table td { padding: 6px 3px; white-space: normal; }
+  .pf-table th { font-size: 9px; letter-spacing: 0.04em; }
+}
+</style>
+<h2>Your portfolio</h2>
+<div class="pf-wrap">
+<div class="pf-card">
+<p class="pf-lead"><b>$137,839</b> in total, $137,826 invested across 22 names and $13 in cash, as of 2026-12-14.</p>
+<p class="pf-sub">The table tests other ways of spreading the same money across these same names. Each line was formed on past dates and held for a year, so it compares the spreads with each other. It is not a forecast, and the names are the ones held today, which flatters every line alike. A blowup year means the whole portfolio fell more than 15%. The current portfolio line is today's spread, and the after suggested moves line is the spread after the moves below, both compared on the same past formations. Tap a column heading to sort. Only spreads that beat the current portfolio on average year and five years, without much worse downside, are shown. The max expected return line holds only the eight names with the strongest expected return and momentum signals today, capped at 15% each. Past expected-return lines use momentum-based stand-ins, because past expected returns for these names were not recorded. Tech-heavy names are the technology funds and stocks, plus the momentum fund, Tesla and Take-Two.</p>
+<div class="pf-scroll"><table class="pf-table pf-sortable pf-alloc">
+<thead><tr><th data-best="asc">Spread</th><th data-best="desc">Average year</th><th data-best="desc">Worst year</th><th data-best="asc">Blowup years</th><th data-best="desc">Five years</th><th data-best="asc">Bumpiness</th></tr></thead><tbody>
+<tr class="pf-current"><td data-sort="Current portfolio">Current portfolio</td><td class="pf-pos" data-sort="0.270319767">+27.0%</td><td class="pf-neg" data-sort="-0.2461880591">-24.6%</td><td data-sort="0.15">15.0%</td><td data-sort="2.87740434">2.88x</td><td data-sort="0.2032206339">20.3%</td></tr>
+<tr class="pf-rec"><td data-sort="After suggested moves">After suggested moves</td><td class="pf-pos" data-sort="0.2783149241">+27.8%</td><td class="pf-neg" data-sort="-0.2443115944">-24.4%</td><td data-sort="0.15">15.0%</td><td data-sort="2.962164077">2.96x</td><td data-sort="0.2033852319">20.3%</td></tr>
+<tr><td data-sort="Cap every name at 6%">Cap every name at 6%</td><td class="pf-pos" data-sort="0.3040378507">+30.4%</td><td class="pf-neg" data-sort="-0.2553271411">-25.5%</td><td data-sort="0.15">15.0%</td><td data-sort="3.217602511">3.22x</td><td data-sort="0.2074767062">20.7%</td></tr>
+<tr class="pf-rec"><td data-sort="Mint/Fuse balanced: 80% moves, 10% Mint, 10% Fuse">Mint/Fuse balanced: 80% moves, 10% Mint, 10% Fuse</td><td class="pf-pos" data-sort="0.2993305874">+29.9%</td><td class="pf-neg" data-sort="-0.2700286933">-27.0%</td><td data-sort="0.15">15.0%</td><td data-sort="3.101568662">3.10x</td><td data-sort="0.2076840621">20.8%</td></tr>
+<tr><td data-sort="Mint/Fuse safer: 85% moves, 10% Mint, 5% Fuse">Mint/Fuse safer: 85% moves, 10% Mint, 5% Fuse</td><td class="pf-pos" data-sort="0.2869761118">+28.7%</td><td class="pf-neg" data-sort="-0.2536869201">-25.4%</td><td data-sort="0.15">15.0%</td><td data-sort="3.024463004">3.02x</td><td data-sort="0.2027133471">20.3%</td></tr>
+</tbody></table></div></div>
+<div class="pf-card">
+<p class="pf-lead"><b>Suggested moves.</b> A half-step toward capping every name at 6% and tech-heavy names at 50%, keeping the trading small and skipping sales that would trigger a large tax bill. Sells first, then buys with the same money.</p>
+<ul class="pf-moves">
+<li><div class="pf-move-main"><span class="pf-act sell">SELL</span><span class="pf-amt">$3,300</span><span>of</span><span class="pf-tick">VGT</span></div><div class="pf-position">Position: $14,871 → $11,570</div><span class="pf-tag">at a loss, so the sale also banks a tax loss</span></li>
+<li><div class="pf-move-main"><span class="pf-act sell">SELL</span><span class="pf-amt">$1,104</span><span>of</span><span class="pf-tick">DIVB</span></div><div class="pf-position">Position: $10,477 → $9,373</div></li>
+<li><div class="pf-move-main"><span class="pf-act buy">BUY</span><span class="pf-amt">$1,255</span><span>of</span><span class="pf-tick">WDC</span></div><div class="pf-position">Position: $6,352 → $7,606</div></li>
+<li><div class="pf-move-main"><span class="pf-act buy">BUY</span><span class="pf-amt">$1,080</span><span>of</span><span class="pf-tick">CON</span></div><div class="pf-position">Position: $5,467 → $6,547</div></li>
+<li><div class="pf-move-main"><span class="pf-act buy">BUY</span><span class="pf-amt">$1,046</span><span>of</span><span class="pf-tick">V</span></div><div class="pf-position">Position: $5,296 → $6,342</div></li>
+<li><div class="pf-move-main"><span class="pf-act buy">BUY</span><span class="pf-amt">$1,024</span><span>of</span><span class="pf-tick">MA</span></div><div class="pf-position">Position: $5,186 → $6,210</div></li>
+</ul></div>
+<div class="pf-card">
+<p class="pf-lead"><b>What you hold.</b> Tap a column heading to sort.</p>
+<div class="pf-scroll"><table class="pf-table pf-hold pf-sortable">
+<thead><tr><th data-best="asc">Name</th><th data-best="desc">Value</th><th data-best="desc">Share</th><th data-best="desc">Gain since buying</th></tr></thead><tbody>
+<tr><td data-sort="VGT">VGT</td><td data-sort="14870.51706">$14,871</td><td data-sort="0.107883224">10.8%</td><td class="pf-neg" data-sort="-8.250124418">-8.3%</td></tr>
+<tr><td data-sort="SPMO">SPMO</td><td data-sort="13802.65139">$13,803</td><td data-sort="0.1001360293">10.0%</td><td class="pf-pos" data-sort="37.43814124">+37.4%</td></tr>
+<tr><td data-sort="DIVB">DIVB</td><td data-sort="10477.34687">$10,477</td><td data-sort="0.07601147661">7.6%</td><td class="pf-pos" data-sort="4.773992567">+4.8%</td></tr>
+<tr><td data-sort="VFLO">VFLO</td><td data-sort="9251.821686">$9,252</td><td data-sort="0.06712048731">6.7%</td><td class="pf-neg" data-sort="-10.71178435">-10.7%</td></tr>
+<tr><td data-sort="TSLA">TSLA</td><td data-sort="8727.627138">$8,728</td><td data-sort="0.06331753967">6.3%</td><td class="pf-pos" data-sort="74.55882688">+74.6%</td></tr>
+<tr><td data-sort="VTV">VTV</td><td data-sort="7079.890018">$7,080</td><td data-sort="0.05136347027">5.1%</td><td class="pf-pos" data-sort="1.145042789">+1.1%</td></tr>
+<tr><td data-sort="WDC">WDC</td><td data-sort="6351.980728">$6,352</td><td data-sort="0.04608260474">4.6%</td><td class="pf-pos" data-sort="80.40889574">+80.4%</td></tr>
+<tr><td data-sort="CON">CON</td><td data-sort="5466.921517">$5,467</td><td data-sort="0.03966164165">4.0%</td><td class="pf-pos" data-sort="14.87783978">+14.9%</td></tr>
+<tr><td data-sort="STX">STX</td><td data-sort="5374.208247">$5,374</td><td data-sort="0.0389890217">3.9%</td><td class="pf-pos" data-sort="58.29027931">+58.3%</td></tr>
+<tr><td data-sort="MU">MU</td><td data-sort="5373.255866">$5,373</td><td data-sort="0.03898211233">3.9%</td><td class="pf-pos" data-sort="19.77699459">+19.8%</td></tr>
+<tr><td data-sort="V">V</td><td data-sort="5295.646674">$5,296</td><td data-sort="0.03841907004">3.8%</td><td class="pf-pos" data-sort="5.934544119">+5.9%</td></tr>
+<tr><td data-sort="MA">MA</td><td data-sort="5186.019324">$5,186</td><td data-sort="0.03762374115">3.8%</td><td class="pf-pos" data-sort="3.729722163">+3.7%</td></tr>
+<tr><td data-sort="AAPL">AAPL</td><td data-sort="5158.211308">$5,158</td><td data-sort="0.03742199844">3.7%</td><td class="pf-neg" data-sort="-0.5041845493">-0.5%</td></tr>
+<tr><td data-sort="NVDA">NVDA</td><td data-sort="5126.905142">$5,127</td><td data-sort="0.03719487721">3.7%</td><td class="pf-pos" data-sort="2.662735407">+2.7%</td></tr>
+<tr><td data-sort="CDNA">CDNA</td><td data-sort="5076.279368">$5,076</td><td data-sort="0.03682759531">3.7%</td><td class="pf-pos" data-sort="26.90825328">+26.9%</td></tr>
+<tr><td data-sort="IBBQ">IBBQ</td><td data-sort="5060.708103">$5,061</td><td data-sort="0.03671462827">3.7%</td><td class="pf-pos" data-sort="1.21456691">+1.2%</td></tr>
+<tr><td data-sort="SPCX">SPCX</td><td data-sort="5039.0175">$5,039</td><td data-sort="0.03655726641">3.7%</td><td class="pf-pos" data-sort="0.7815593787">+0.8%</td></tr>
+<tr><td data-sort="TTWO">TTWO</td><td data-sort="4464.362937">$4,464</td><td data-sort="0.03238823942">3.2%</td><td class="pf-neg" data-sort="-10.70899105">-10.7%</td></tr>
+<tr><td data-sort="CIBR">CIBR</td><td data-sort="3413.991343">$3,414</td><td data-sort="0.02476796142">2.5%</td><td class="pf-pos" data-sort="13.80047009">+13.8%</td></tr>
+<tr><td data-sort="HNGE">HNGE</td><td data-sort="2767.749839">$2,768</td><td data-sort="0.02007958263">2.0%</td><td class="pf-pos" data-sort="37.41732565">+37.4%</td></tr>
+<tr><td data-sort="APLE">APLE</td><td data-sort="2293.480692">$2,293</td><td data-sort="0.01663883578">1.7%</td><td class="pf-pos" data-sort="14.67460799">+14.7%</td></tr>
+<tr><td data-sort="PK">PK</td><td data-sort="2167.789691">$2,168</td><td data-sort="0.01572696766">1.6%</td><td class="pf-pos" data-sort="8.390026484">+8.4%</td></tr>
+<tr><td data-sort="Cash">Cash</td><td data-sort="12.63">$13</td><td data-sort="9.162863094e-05">0.0%</td><td>n/a</td></tr>
+</tbody></table></div></div>
+</div>
+<script>(function(){
+document.querySelectorAll(".pf-sortable").forEach(function(tbl){
+var ths=tbl.querySelectorAll("thead th");
+ths.forEach(function(th,ci){
+th.addEventListener("click",function(){
+var bestAsc=th.getAttribute("data-best")==="asc";
+var asc=th.dataset.asc===undefined?bestAsc:th.dataset.asc==="0";
+ths.forEach(function(o){delete o.dataset.asc;
+o.textContent=o.textContent.replace(/ [▲▼]$/,"");});
+th.dataset.asc=asc?"1":"0";
+th.textContent+=asc?" ▲":" ▼";
+var body=tbl.querySelector("tbody");
+var rows=Array.prototype.slice.call(body.querySelectorAll("tr"));
+function val(r){var c=r.children[ci];
+var t=c.getAttribute("data-sort");
+if(t===null)return null;
+var n=parseFloat(t);
+return isNaN(n)?String(t).toLowerCase():n;}
+rows.sort(function(a,b){
+var x=val(a),y=val(b);
+if(x===null&&y===null)return 0;
+if(x===null)return 1;
+if(y===null)return -1;
+var c=(typeof x==="number"&&typeof y==="number")
+?x-y:String(x).localeCompare(String(y));
+return asc?c:-c;});
+rows.forEach(function(r){body.appendChild(r);});
+});});
+});
+})();</script>
+<div class="note"><p><b>Closing funds.</b> A fund that has announced it is closing is marked terminating instead of a buy: it will hand its cash back to holders within about a month, and holders usually do at least as well waiting for that payout as selling right away.</p></div>
+
+<h2>Watchlist today</h2>
+<div class="note wl-today">
+<p><b style="color:#4ade80">The payment twins are carrying the list</b> MA at +13.3% and V at +13.0% are BUYs again, with CON at +11.9% right behind them. AAPL and NVDA post bigger numbers than most HOLDs ever dream of, +12.6% and +11.8%, even if warning flags keep them from the top shelf. VTV at 88.0 and DIVB at 80.2 lead the funds, boring in the best possible way.</p>
+<p><b style="color:#f87171">The chip corner is getting slapped around</b> Export controls become law January 1 and MU, WDC, STX and NVDA all felt it again Tuesday. SPCX sits alone at -1.1%, CDNA manages only +2.6%, and CIBR at 34.8 is the fund equivalent of showing up to the party after everyone left. VFLO at 47.8 is not far ahead.</p>
+<p><b style="color:#ffd54f">Bottom line</b> Three BUYs, nineteen HOLDs, no SELLs, same as yesterday. The list is solid where it is boring and shaky where it is exciting, which is exactly the trade Dan signed up for.</p>
+<p class="fineprint">As of 2026-12-29 1:24pm PT.</p></div>
+
+
+<h2>Fresh Off the Mint</h2>
+<div class="note sm-moves">
+<p><b style="color:#4ade80">MA and V are both</b> Fresh Mint picks and BUYs on your list, MA at +13.3% expected and V at +13.0%. That is the highest conviction overlap on the page today. DIVB is also a Mint fund pick at an ETF Score of 80.2, but heavy inflows cap it at HOLD here, so it is worth a look only if you are comfortable adding after money has already piled in.</p>
+<p><b style="color:#f87171">No SELLs, but the soft spots are clear</b> SPCX is the only negative expected return at -1.1%, with CDNA at +2.6% and a cluster around +4.4% to +4.8% in STX, TSLA, APLE, HNGE, TTWO and PK. CIBR at 34.8 and VFLO at 47.8 are the weakest funds by score. Chip names also face export controls becoming law Jan 1, with the Fed tight and the 10 year above 5%, so trims there are worth considering before adds.</p>
+<p><b style="color:#ffd54f">Bottom line</b> The list is in decent shape with three BUYs and no SELLs. If you move money, MA and V are the cleanest cases, and the low end above is where the room would come from.</p>
+<p class="fineprint">Ideas, not orders &mdash; Mint suggests, Dan decides.</p></div>
+
+<script>
+document.querySelectorAll('.sortctl').forEach(function(ctl){
+  var pl = document.getElementById(ctl.getAttribute('data-pl'));
+  if(!pl) return;
+  ctl.querySelectorAll('.sbtn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      ctl.querySelectorAll('.sbtn').forEach(function(b){ b.classList.remove('on'); });
+      btn.classList.add('on');
+      var k = btn.getAttribute('data-k');
+      var rows = Array.prototype.slice.call(pl.querySelectorAll('.row'));
+      rows.sort(function(a, b){
+        var va = parseFloat(a.getAttribute('data-' + k));
+        var vb = parseFloat(b.getAttribute('data-' + k));
+        va = isNaN(va) ? -Infinity : va;
+        vb = isNaN(vb) ? -Infinity : vb;
+        return vb - va;
+      });
+      rows.forEach(function(r, i){
+        pl.appendChild(r);
+        var rk = r.querySelector('.rank');
+        if(rk) rk.textContent = i + 1;
+      });
+      if(pl.id === 'pl2' || pl.id === 'pl3'){ applyHmLimit(); }
+    });
+  });
+});
+// Watchlist default sort: Rating, via the manual-tap path.
+document.querySelectorAll('.sortctl-none').forEach(function(ctl){
+  var b = ctl.querySelector('[data-k="rate"]');
+  if(b) b.click();
+});
+function applyHmLimit(){
+  ['pl2', 'pl3'].forEach(function(pid){
+    var pl = document.getElementById(pid);
+    if(!pl) return;
+    var open = pl.classList.contains('showall');
+    Array.prototype.forEach.call(pl.querySelectorAll('tr.pick'), function(r, i){
+      var hide = !open && i >= 5;
+      r.classList.toggle('hm-extra', hide);
+      var d = r.nextElementSibling;
+      if(d && d.classList.contains('detail')){
+        d.classList.toggle('hm-extra', hide);
+        if(hide) d.style.display = 'none';
+      }
+    });
+  });
+}
+applyHmLimit();
+document.querySelectorAll('.hm-toggle').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var pl = document.getElementById(btn.getAttribute('data-pl'));
+    if(!pl) return;
+    var open = pl.classList.toggle('showall');
+    applyHmLimit();
+    btn.textContent = open ? 'Show fewer ↑'
+      : 'Show all ' + btn.getAttribute('data-n') + ' ↓';
+  });
+});
+// Expandable pick rows: tap a row to reveal its blurb (delegated, so it
+// survives re-sorting). Only rows with a story get the affordance.
+document.querySelectorAll('.picklist').forEach(function(pl){
+  pl.addEventListener('click', function(e){
+    var row = e.target.closest ? e.target.closest('.row.has-blurb') : null;
+    if(!row || !pl.contains(row)) return;
+    row.classList.toggle('open');
+  });
+});
+// Picks tables (2026-12-18): tap row expands thesis; header click
+// sorts best-first, second click flips; detail rows travel.
+document.querySelectorAll('table.mint-table').forEach(function(tbl){
+  tbl.addEventListener('click', function(e){
+    var row = e.target.closest ? e.target.closest('tr.pick') : null;
+    if(!row || !tbl.contains(row)) return;
+    var d = row.nextElementSibling;
+    if(d && d.classList.contains('detail')){
+      d.style.display = d.style.display === 'table-row' ? 'none' : 'table-row';
+    }
+  });
+  var ths = tbl.querySelectorAll('tr:first-child th');
+  ths.forEach(function(th, ci){
+    th.addEventListener('click', function(){
+      var bestAsc = th.getAttribute('data-best') === 'asc';
+      var asc = th.dataset.asc === undefined ? bestAsc : th.dataset.asc === '0';
+      ths.forEach(function(o){ delete o.dataset.asc;
+        o.textContent = o.textContent.replace(/ [▲▼]$/, ''); });
+      th.dataset.asc = asc ? '1' : '0';
+      th.textContent += asc ? ' ▲' : ' ▼';
+      var pairs = [];
+      tbl.querySelectorAll('tr.pick').forEach(function(r){
+        var d = r.nextElementSibling;
+        pairs.push([r, d && d.classList.contains('detail') ? d : null]);
+      });
+      function val(r){
+        var t = r.children[ci].textContent.trim();
+        var rates = {BUY: 3, HOLD: 2, SELL: 1, TERMINATING: 0};
+        if(t in rates) return rates[t];
+        var n = parseFloat(t.replace(/[%$,+]/g, ''));
+        return isNaN(n) ? t.toLowerCase() : n;
+      }
+      pairs.sort(function(a, b){
+        var x = val(a[0]), y = val(b[0]);
+        var c = (typeof x === 'number' && typeof y === 'number')
+          ? x - y : String(x).localeCompare(String(y));
+        return asc ? c : -c;
+      });
+      pairs.forEach(function(p){
+        tbl.appendChild(p[0]);
+        if(p[1]) tbl.appendChild(p[1]);
+      });
+      if(tbl.id === 'pl2' || tbl.id === 'pl3') applyHmLimit();
+    });
+  });
+});
+
+</script>
+</body></html>

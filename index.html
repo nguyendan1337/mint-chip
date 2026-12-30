@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Mint (Chip)</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌱</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root { color-scheme: dark;
+  --green: #4ade80; --green-deep: #22c55e; --gold: #ffd54f; --gold-deep: #f59e0b;
+  --red: #f87171; }
+body { font-family: 'Jost', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+  max-width: 980px; margin: 24px auto; padding: 0 16px 40px; color: #f2f5f1;
+  background:
+    radial-gradient(1000px 420px at 50% -8%, rgba(125,211,252,0.10), transparent 60%),
+    radial-gradient(900px 500px at 12% -4%, rgba(34,197,94,0.14), transparent 60%),
+    radial-gradient(800px 520px at 88% 108%, rgba(245,158,11,0.12), transparent 60%),
+    radial-gradient(600px 400px at 55% 45%, rgba(74,222,128,0.05), transparent 65%),
+    #070b09; background-attachment: fixed; }
+h1 { font-size: 26px; font-weight: 700; letter-spacing: 0.05em;
+  color: #a7f3c7;
+  text-shadow: 0 2px 24px rgba(74,222,128,0.25); margin-bottom: 4px; }
+h1 span.chip { -webkit-text-fill-color: var(--gold); color: var(--gold); }
+.tagline { font-size: 15px; font-style: italic; letter-spacing: 0.06em;
+  color: var(--gold); margin: 2px 0 2px; text-shadow: 0 0 14px rgba(255,213,79,0.3); }
+.subhead { font-size: 16px; color: #8a938a; margin-bottom: 18px; letter-spacing: 0.04em; }
+h1 span { -webkit-text-fill-color: #8a938a; color: #8a938a; }
+h2 { font-size: 15px; font-weight: 600; letter-spacing: 0.14em;
+  text-transform: uppercase; margin: 30px 0 12px; color: var(--green);
+  text-shadow: 0 0 18px rgba(74,222,128,0.35); }
+.row { display: grid; grid-template-columns: 290px 160px 1fr 1fr 80px 70px;
+  gap: 10px; align-items: center; padding: 12px 16px; margin-bottom: 10px;
+  position: relative; overflow: hidden;
+  background: rgba(255,255,255,0.028);
+  -webkit-backdrop-filter: blur(8px) saturate(1.5);
+  backdrop-filter: blur(8px) saturate(1.5);
+  border: 1px solid rgba(255,255,255,0.14); border-radius: 16px;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.18); }
+.row::before { content: ""; position: absolute; inset: 0; border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(115deg, var(--sheen, rgba(255,255,255,0.08)) 0%,
+    var(--sheen2, rgba(255,255,255,0.03)) 30%, transparent 58%); }
+/* Fund rows drop the Confidence cell (2026-12-03, Dan: fund
+   confidence is pinned, so the column said nothing); they use
+   this five-track grid instead. */
+.row.nocf { grid-template-columns: 290px 160px 1fr 1fr 70px; }
+.row.head::before { display: none; }
+.row.k-stock { --sheen: rgba(125,211,252,0.22); --sheen2: rgba(125,211,252,0.07); }
+.row.k-etf { --sheen: rgba(196,181,253,0.22); --sheen2: rgba(196,181,253,0.07); }
+.row.head { background: none; border: none; box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.10em;
+  color: #93a093; padding: 4px 16px 8px; margin-bottom: 2px; }
+.row > div { min-width: 0; overflow: hidden; }
+.row.head > div { overflow: visible; }
+@media (hover: hover) {
+  .row { transition: border-color 0.25s ease, box-shadow 0.25s ease; }
+  .row:hover { border-color: rgba(255,255,255,0.22);
+    box-shadow: 0 8px 28px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.24); }
+}
+.id { display: flex; align-items: center; min-width: 0; }
+.id .nm { flex: 1 1 auto; min-width: 0; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; }
+.id .rank, .id .tick, .id .rchip, .id .chev { flex: 0 0 auto; }
+.sec { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.id .rank { display:inline-block; width:22px; color: var(--gold); font-weight: 600; }
+.id .tick { font-weight: 700; margin-right: 8px; letter-spacing: 0.03em; color: #ffffff; }
+.id .nm { color:#a8b3a8; font-size: 16px; }
+.sec { font-size: 16px; color:#a8b3a8; }
+.lbl { font-size: 16px; margin-bottom: 4px; color: #93a093; }
+.exp { font-size: 13px; margin-top: 5px; color: #a8b3a8; }
+.scorestat { font-size: 13px; margin-top: 5px; color: #a8b3a8; }
+.id .frank { display:inline-block; width:22px; color: var(--gold); font-weight: 600; flex: 0 0 auto; }
+.framing { font-size: 15px; color: #a8b3a8; line-height: 1.55; margin: 0 0 12px; }
+/* Fund rows on a prediction bake (2026-12-06 realign,
+   extended by the card-layout ship): top-align the cells so
+   both figure columns share one label line and one bar line,
+   and the rank sits on the first line. The swapped fund row
+   now carries the same six cells as a stock row (the ETF
+   Score sits in the Confidence slot, Stability last), so it
+   takes the stock cards' six-track grid outright; on mobile
+   the media query below collapses it with every other row,
+   and its four stat cells pair exactly like a stock's. */
+.row.err { grid-template-columns: 290px 160px 1fr 1fr 80px 70px;
+  align-items: start; }
+.lbl.r1y { color: var(--green); font-weight: 600; }
+.lbl.est { color: var(--gold); font-weight: 700; }
+.lbl.neg { color: var(--red) !important; }
+.track { background: rgba(255,255,255,0.07); height: 10px; border-radius: 6px;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.5); overflow: hidden; }
+.bar { height: 10px; border-radius: 6px; position: relative; overflow: hidden; }
+.bar::after { content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255,255,255,0.55) 0%,
+    rgba(255,255,255,0.14) 42%, rgba(255,255,255,0) 62%);
+  pointer-events: none; }
+.bar.pos { background: linear-gradient(90deg, var(--green-deep), var(--green));
+  box-shadow: 0 0 12px rgba(74,222,128,0.55); }
+.bar.est { background: linear-gradient(90deg, var(--gold-deep), var(--gold));
+  box-shadow: 0 0 12px rgba(255,213,79,0.55); }
+.bar.neg { background: linear-gradient(90deg, #dc2626, var(--red));
+  box-shadow: 0 0 12px rgba(248,113,113,0.5); }
+.stab { font-size: 16px; color:#a8b3a8; text-align: right; }
+.cf { font-size: 16px; font-weight: 600; text-align: right; color: var(--gold); }
+.nonus { display: inline-block; font-size: 10px; font-weight: 600; color: #ffd54f;
+  background: rgba(245,158,11,0.16); border: 1px solid rgba(255,213,79,0.35);
+  border-radius: 8px; padding: 1px 7px; margin-left: 6px; vertical-align: 1px; }
+.note { position: relative; overflow: hidden; margin-top: 26px; font-size: 16px;
+  color: #9aa79a; line-height: 1.6; padding: 16px 20px;
+  background: rgba(255,255,255,0.025);
+  -webkit-backdrop-filter: blur(8px) saturate(1.5);
+  backdrop-filter: blur(8px) saturate(1.5);
+  border: 1px solid rgba(255,255,255,0.14); border-radius: 16px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 8px 28px rgba(0,0,0,0.38); }
+.note::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, rgba(255,213,79,0.16) 0%,
+    rgba(255,213,79,0.05) 30%, transparent 58%); }
+.note b { color: var(--gold); }
+.note p { margin: 0 0 13px; }
+.note p:last-child { margin-bottom: 0; }
+.note .stages-head { font-weight: 700; color: #cfd6cf;
+  margin-top: 18px; }
+.note .fineprint { font-size: 11px; color: #7d887d; }
+
+.tledger a { color: #9aa79a; font-size: 16px;
+  text-decoration: underline; text-underline-offset: 2px; }
+.sortctl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 2px 0 10px;
+  font-size: 12px; color: #93a093; letter-spacing: 0.06em; }
+.sbtn { flex: 0 0 auto; font-family: inherit; font-size: 16px; letter-spacing: 0.04em;
+  color: #cfd6cf;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0.06) 52%,
+      rgba(255,255,255,0) 100%),
+    rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.16); border-radius: 999px;
+  padding: 4px 14px; cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 2px 10px rgba(0,0,0,0.4); }
+.sbtn.on { color: #0a0f0c; font-weight: 700;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0.10) 52%,
+      rgba(0,0,0,0.14) 100%),
+    linear-gradient(90deg, var(--gold-deep), var(--gold));
+  border-color: rgba(255,213,79,0.8);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 0 14px rgba(255,213,79,0.45); }
+.why { font-size: 16px; color: #a8b3a8; text-align: right; line-height: 1.4; }
+.row.hm { opacity: 0.88; }
+.hm-extra { display: none; }
+#pl2.showall .hm-extra { display: grid; }
+#pl3.showall .hm-extra { display: grid; }
+.hm-sub { font-size: 15px; font-weight: 600; letter-spacing: 0.14em;
+  text-transform: uppercase; margin: 24px 0 10px; color: #d9f2e2; }
+.hm-more { margin: 4px 0 6px; }
+.row.k-stock .tick { color: #7dd3fc; }
+.row.k-etf .tick { color: #c4b5fd; }
+.kchip { display: inline-block; font-size: 10px; font-weight: 700;
+  letter-spacing: 0.08em; border-radius: 8px; padding: 1px 7px;
+  margin-left: 6px; vertical-align: 1px; white-space: nowrap; }
+.kchip.stock { color: #7dd3fc; background: rgba(125,211,252,0.12);
+  border: 1px solid rgba(125,211,252,0.35); }
+.kchip.etf { color: #c4b5fd; background: rgba(196,181,253,0.12);
+  border: 1px solid rgba(196,181,253,0.35); }
+.mc-sec { position: relative; overflow: hidden; margin-bottom: 10px;
+  border: 1px solid rgba(255,255,255,0.14); border-radius: 16px;
+  background: rgba(255,255,255,0.028);
+  -webkit-backdrop-filter: blur(8px) saturate(1.5);
+  backdrop-filter: blur(8px) saturate(1.5);
+  box-shadow: 0 8px 28px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.18); }
+.mc-sec::before { content: ""; position: absolute; inset: 0; border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(115deg, rgba(255,255,255,0.07) 0%, transparent 48%); }
+.mc-sec > summary { position: relative; cursor: pointer; padding: 13px 18px;
+  font-size: 14px; font-weight: 600; letter-spacing: 0.08em; color: #cfd6cf;
+  list-style: none; }
+.mc-sec > summary::-webkit-details-marker { display: none; }
+.mc-sec > summary::before { content: "▸  "; color: var(--gold); }
+.mc-sec[open] > summary::before { content: "▾  "; }
+.mc-body { position: relative; padding: 0 18px 14px; font-size: 16px;
+  color: #a8b3a8; line-height: 1.65; }
+.mc-body p { margin: 0 0 12px; }
+.mc-item { margin: 12px 0; }
+.mc-tick { font-weight: 700; letter-spacing: 0.03em; }
+.mc-tick.stock { color: #7dd3fc; }
+.mc-tick.etf { color: #c4b5fd; }
+.note.mc-overview { font-size: 16px; margin-bottom: 14px; }
+.rchip { display: inline-block; font-size: 10px; font-weight: 700;
+  letter-spacing: 0.08em; padding: 2px 9px; border-radius: 999px;
+  border: 1px solid; vertical-align: 2px; margin-right: 7px; }
+.rchip.buy { color: #4ade80; border-color: rgba(74,222,128,0.40);
+  background: rgba(74,222,128,0.10); }
+.row.has-blurb { cursor: pointer; }
+.row .blurb { display: none; grid-column: 1 / -1;
+  font-size: 16px;
+  border-top: 1px solid rgba(255,255,255,0.07);
+  margin-top: 8px; padding: 8px 4px 6px 34px; }
+.row.open .blurb { display: block; }
+.row .blurb .mc-what { margin-bottom: 5px; }
+.row .blurb .mc-notpicked { margin-top: 6px; color: #a8b3a8; }
+.row .blurb .mc-notpicked b { color: #e6efe6; font-weight: 600; }
+.chev { display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px; font-size: 13px; line-height: 1; color: #cfd6cf;
+  border: 1px solid rgba(255,255,255,0.22); border-radius: 50%;
+  margin-left: 9px; vertical-align: 1px;
+  transition: transform 0.18s ease, background 0.18s ease; }
+.row.open .chev { transform: rotate(90deg);
+  background: rgba(255,255,255,0.09); }
+@media (min-width: 701px) {
+  /* EXPAND BUTTON AT THE CARD'S RIGHT END (2026-11-13, Dan's
+     directive): on desktop the chevron used to sit right after the
+     name, landing mid-card; the conventional trailing spot is the
+     far right edge, level with the row's first line. The extra
+     right padding keeps the last column clear of the button, and
+     the header rows share it so the columns stay aligned. */
+  .row { padding-right: 54px; }
+  .row .chev { position: absolute; right: 15px; top: 27px;
+    margin-left: 0; transform: translateY(-50%); }
+  .row.open .chev { transform: translateY(-50%) rotate(90deg); }
+}
+.rchip.hold { color: #ffd54f; border-color: rgba(255,213,79,0.40);
+  background: rgba(255,213,79,0.10); }
+.rchip.sell { color: #f87171; border-color: rgba(248,113,113,0.40);
+  background: rgba(248,113,113,0.10); }
+.wl-blurb { margin: 14px 0; }
+.wl-rate-why { color: #8a938a; font-style: italic; }
+.navwrap { text-align: center; margin: 2px 0 14px; }
+a.navbtn { display: inline-block; font-size: 16px; letter-spacing: 0.05em;
+  font-weight: 600; color: #ffd54f; text-decoration: none;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0.06) 52%,
+      rgba(255,255,255,0) 100%),
+    rgba(255,213,79,0.08);
+  border: 1px solid rgba(255,213,79,0.35); border-radius: 999px;
+  padding: 6px 18px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 2px 10px rgba(0,0,0,0.4); }
+a.navbtn:hover { background:
+    linear-gradient(180deg, rgba(255,255,255,0.32) 0%, rgba(255,255,255,0.10) 52%,
+      rgba(255,255,255,0) 100%),
+    rgba(255,213,79,0.14); }
+.mc-nm { color: #cfd6cf; font-weight: 600; }
+.mc-what { color: #8a938a; }
+.mc-why { color: #a8b3a8; }
+@media (max-width: 700px) {
+  h1 { font-size: 20px; }
+  .row { grid-template-columns: 1fr 1fr; row-gap: 10px; padding: 14px; }
+  /* .row.nocf outranks the plain .row rule above on specificity, so
+     fund rows need their own line here or they keep the desktop
+     five-track grid on phones (2026-12-04 fix). */
+  .row.nocf { grid-template-columns: 1fr 1fr; }
+  .row.err { grid-template-columns: 1fr 1fr; }
+  .row.head { display: none; }
+  .id, .sec { grid-column: 1 / -1; }
+  .cell::before, .cf::before, .stab::before {
+    content: attr(data-cap); display: block;
+    font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em;
+    color: #93a093; margin-bottom: 3px; }
+  /* The Confidence caption is a label, not the value: it must
+     not inherit the value's 600 weight (2026-12-06, Dan's
+     directive). Every other caption's cell is weight 400
+     already, so this one line unboldens only the .cf labels
+     (Confidence on stock cards, ETF score on fund cards). */
+  .cf::before { font-weight: 400; }
+  .cf, .stab { text-align: left; font-size: 16px; }
+}
+.mint-table th, .mint-table td { text-align: right !important; }
+.mint-table th { cursor: pointer; }
+.mint-table tr.pick { cursor: pointer; }
+.mint-table tr.pick:hover td { background: rgba(255,213,79,0.05); }
+.mint-table .c-rank { color: #ffd54f; font-weight: 600; }
+.mint-table.stock .c-tick { color: #7dd3fc; font-weight: 700; letter-spacing: 0.03em; }
+.mint-table.etf .c-tick { color: #c4b5fd; font-weight: 700; letter-spacing: 0.03em; }
+.mint-table .c-sec { color: #a8b3a8; }
+.mint-table td.c-name, .fuse-table td.c-name { color: #9ca3af; font-size: 13px;
+  font-weight: 400; text-align: right !important; white-space: normal;
+  min-width: 110px; max-width: 240px; }
+.mint-table th:nth-child(3), .fuse-table th:nth-child(2) {
+  text-align: right !important; }
+.mint-table .c-ev { color: #ffd54f; font-weight: 700; }
+.mint-table tr.detail td { text-align: left !important; white-space: normal;
+  line-height: 1.55; color: #cfd6cf; }
+.mint-table .detail-name { color: #ffd54f; }
+.mint-hint { margin: 10px 0 0; }
+.mint-table tr.hm-extra { display: none !important; }
+</style></head>
+<body>
+<h1>Mint <span class="chip">(Chip)</span></h1>
+<div class="tagline">Straight from the Mint.</div>
+<div class="subhead">Top picks, 2026-12-30 1:15pm PT</div>
+<div class="navwrap"><a class="navbtn" href="watchlist.html">Dan&apos;s watchlist &rarr;</a></div>
+<style>
+.pf-wrap { margin-top: 6px; }
+.pf-card { position: relative; overflow: hidden; margin-bottom: 12px;
+  border: 1px solid rgba(255,255,255,0.14); border-radius: 16px;
+  background: rgba(255,255,255,0.028);
+  box-shadow: 0 8px 28px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.18);
+  padding: 16px 18px; }
+.pf-lead { font-size: 16px; color: #cfd6cf; line-height: 1.6; margin: 0 0 6px; }
+.pf-lead b { color: var(--gold); }
+.pf-sub { font-size: 14px; color: #93a093; line-height: 1.55; margin: 0 0 12px; }
+.pf-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.pf-table { width: 100%; border-collapse: collapse; font-size: 15px;
+  color: #cfd6cf; min-width: 560px; }
+.pf-table th { font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; color: #93a093; text-align: right;
+  padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,0.14);
+  white-space: nowrap; }
+.pf-table th:first-child { text-align: left; }
+.pf-table td { text-align: right; padding: 7px 8px; white-space: nowrap;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  font-variant-numeric: tabular-nums; }
+.pf-table td:first-child { text-align: left; font-weight: 600; }
+.pf-table tr.pf-rec td { background: rgba(255,213,79,0.07); }
+.pf-table tr.pf-rec td:first-child { color: var(--gold); }
+.pf-table tr.pf-current td { background: rgba(125,211,252,0.08);
+  box-shadow: inset 3px 0 0 #7dd3fc; }
+.pf-table tr.pf-current td:first-child { color: #7dd3fc; }
+.pf-sortable th { cursor: pointer; user-select: none; }
+.pf-sortable th:hover { color: var(--gold); }
+.pf-pos { color: #4ade80; }
+.pf-neg { color: #f87171; }
+.pf-moves { list-style: none; margin: 0; padding: 0; }
+.pf-moves li { padding: 8px 2px; font-size: 16px;
+  color: #cfd6cf; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.pf-moves li:last-child { border-bottom: none; }
+.pf-act { font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+  border-radius: 8px; padding: 2px 8px; white-space: nowrap; }
+.pf-act.sell { color: #f87171; background: rgba(248,113,113,0.10);
+  border: 1px solid rgba(248,113,113,0.35); }
+.pf-act.buy { color: #4ade80; background: rgba(74,222,128,0.10);
+  border: 1px solid rgba(74,222,128,0.35); }
+.pf-tick { font-weight: 700; letter-spacing: 0.03em; }
+.pf-amt { font-weight: 700; font-variant-numeric: tabular-nums; }
+.pf-move-main { display: flex; flex-wrap: wrap; gap: 4px 8px;
+  align-items: baseline; }
+.pf-position { color: #93a093; font-size: 14px; margin-top: 2px;
+  font-variant-numeric: tabular-nums; }
+.pf-tag { display: block; color: #93a093; font-size: 13px;
+  font-style: italic; margin-top: 2px; }
+.pf-hold { min-width: 430px; }
+@media (max-width: 700px) {
+  .pf-card { padding: 14px 12px; }
+  .pf-table, .pf-hold { min-width: 0; font-size: 12px; }
+  .pf-table th, .pf-table td { padding: 6px 3px; white-space: normal; }
+  .pf-table th { font-size: 9px; letter-spacing: 0.04em; }
+}
+</style><h2>Top 10 stocks (most confident)</h2>
+<div class="pf-wrap"><div class="pf-card"><div class="pf-scroll"><table class="pf-table mint-table stock" id="pl0"><tr><th data-best="asc">Rank</th><th data-best="asc">Ticker</th><th data-best="asc">Name</th><th data-best="asc">Sector</th><th data-best="desc">Past year</th><th data-best="desc">Expected return</th><th data-best="desc">Confidence</th><th data-best="asc">Stability</th></tr>
+<tr class="pick"><td class="c-rank">1</td><td class="c-tick">RSG</td><td class="c-name" data-sort="Republic Services, Inc.">Republic Services, Inc.</td><td class="c-sec">Industrials</td><td class="pf-pos">+18.0%</td><td class="c-ev">+15.8%</td><td>72%</td><td>A</td></tr>
+<tr class="detail" style="display:none"><td colspan="8"><b class="detail-name">Republic Services, Inc.</b><br>Republic Services collects trash and recycling for homes and businesses and runs landfills and recycling plants across the United States.<br>Trash collection is a service people and businesses cannot skip, and Republic keeps raising prices on contracts that renew year after year. It raised its full-year revenue and profit outlook again this year, a sign the pricing power is real even in a slower economy. The risk is that higher costs or weaker construction volumes squeeze margins if price increases stop sticking.</td></tr>
+<tr class="pick"><td class="c-rank">2</td><td class="c-tick">URI</td><td class="c-name" data-sort="United Rentals, Inc.">United Rentals, Inc.</td><td class="c-sec">Industrials</td><td class="pf-pos">+37.7%</td><td class="c-ev">+15.4%</td><td>68%</td><td>B</td></tr>
+<tr class="detail" style="display:none"><td colspan="8"><b class="detail-name">United Rentals, Inc.</b><br>United Rentals rents construction and industrial equipment, from earthmovers and forklifts to lifts and specialty tools, across North America and beyond.<br>Large projects and infrastructure work keep contractors renting rather than buying fleets outright, and that demand is expected to extend into 2027. Specialty rental jumped about 35%, profit hit a record, and the company raised its sales outlook. The risk is a slowdown in big projects, which would leave expensive equipment sitting idle.</td></tr>
+<tr class="pick"><td class="c-rank">3</td><td class="c-tick">AMT</td><td class="c-name" data-sort="American Tower Corporation">American Tower Corporation</td><td class="c-sec">Real Estate</td><td class="pf-pos">+16.5%</td><td class="c-ev">+14.8%</td><td>62%</td><td>A</td></tr>
+<tr class="detail" style="display:none"><td colspan="8"><b class="detail-name">American Tower Corporation</b><br>American Tower owns and runs communications towers and related real estate that mobile carriers lease to carry phone and data traffic.<br>People keep using more mobile data, so carriers keep needing tower space even when the wider market is nervous. The company raised its outlook in the third quarter, added buyback room, and a large Dish settlement payment is due by year end. The risk is a carrier cutting spending or leaving leases early, which would leave empty space that is slow to refill.</td></tr>
+<tr class="pick"><td class="c-rank">4</td><td class="c-tick">MA</td><td class="c-name" data-sort="Mastercard Incorporated">Mastercard Incorporated</td><td class="c-sec">Financial Services</td><td class="pf-pos">+18.1%</td><td class="c-ev">+13.3%</td><td>78%</td><td>A</td></tr>
+<tr class="detail" style="display:none"><td colspan="8"><b class="detail-name">Mastercard Incorporated</b><br>Mastercard runs the payment network behind cards issued by banks, collecting a small fee each time a card is used.<br>People keep shifting spending from cash to cards and phone payments, and Mastercard takes a slice of that flow without lending money itself. Revenue grew 14 percent in the latest quarter with profit ahead of forecasts, even as holiday spending stayed resilient. The risk is regulatory pressure on card fees and new payment rivals taking share over time.</td></tr>
+<tr class="pick"><td class="c-rank">5</td><td class="c-tick">V</td><td class="c-name" data-sort="Visa Inc.">Visa Inc.</td><td class="c-sec">Financial Services</td><td class="pf-pos">+26.5%</td><td class="c-ev">+13.0%</td><td>74%</td><td>A</td></tr>
+<tr class="detail" style="display:none"><td colspan="8"><b class="detail-name">Visa Inc.</b><br>Visa runs the payment network that moves money between banks when people pay by card, in stores and online.<br>Card payments keep taking share from cash, and Visa collects a small fee on a huge and growing stream of spending. Revenue rose 15 percent in its last fiscal year and the dividend was raised again. The open risk is the long running swipe fee court case, where a bad ruling could change what merchants pay.</td></tr>
+<tr class="pick"><td class="c-rank">6</td><td class="c-tick">LLY</td><td class="c-name" data-sort="Eli Lilly and Company">Eli Lilly and Company</td><td class="c-sec">Healthcare</td><td class="pf-pos">+25.2%</td><td class="c-ev">+12.8%</td><td>72%</td><td>B</td></tr>
+<tr class="detail" style="display:none"><td colspan="8"><b class="detail-name">Eli Lilly and Company</b><br>Eli Lilly makes medicines for diabetes and obesity, including Mounjaro and Zepbound, along with cancer and other treatments.<br>Demand for its diabetes and weight treatments is still exceptional, with third-quarter revenue up about 39% and another approval added in December. A new competing drug from Novo Nordisk, approved December 17, is the first real test of that lead. Falling realized prices and heavy reliance on a few drugs are the risks to watch.</td></tr>
+<tr class="pick"><td class="c-rank">7</td><td class="c-tick">ROP</td><td class="c-name" data-sort="Roper Technologies, Inc.">Roper Technologies, Inc.</td><td class="c-sec">Technology</td><td class="pf-pos">+2.3%</td><td class="c-ev">+12.8%</td><td>72%</td><td>B</td></tr>
+<tr class="detail" style="display:none"><td colspan="8"><b class="detail-name">Roper Technologies, Inc.</b><br>Roper owns a collection of niche software and technology products sold to hospitals, schools, utilities and other steady customers.<br>These products are woven into daily work, so customers tend to renew rather than switch, which makes revenue steadier than most technology names. Guidance was raised in the third quarter and the dividend rose 10 percent, its 34th straight increase. The risk is paying too much for acquisitions that then grow more slowly than hoped.</td></tr>
+<tr class="pick"><td class="c-rank">8</td><td class="c-tick">REGN</td><td class="c-name" data-sort="Regeneron Pharmaceuticals, Inc.">Regeneron Pharmaceuticals, Inc.</td><td class="c-sec">Healthcare</td><td class="pf-pos">+34.9%</td><td class="c-ev">+12.8%</td><td>72%</td><td>B</td></tr>
+<tr class="detail" style="display:none"><td colspan="8"><b class="detail-name">Regeneron Pharmaceuticals, Inc.</b><br>Regeneron discovers and sells medicines for eye disease, allergies and inflammation, cancer, and rare diseases. Its best-known drugs include Dupixent for eczema and asthma and Eylea for serious eye conditions.<br>More people are staying on proven treatments for chronic conditions, and Regeneron keeps widening where its drugs can be used, including a new approval in Japan this month and a successful late-stage trial for a rare blood disease. Sales jumped 36% in the latest quarter, led by Dupixent growing 35%, which is exceptional for a company this size. The main risk is that so much growth still leans on Dupixent, so a safety, patent, or competition setback there would hurt.</td></tr>
+<tr class="pick"><td class="c-rank">9</td><td class="c-tick">AAPL</td><td class="c-name" data-sort="Apple Inc.">Apple Inc.</td><td class="c-sec">Technology</td><td class="pf-pos">+24.4%</td><td class="c-ev">+12.6%</td><td>70%</td><td>B</td></tr>
+<tr class="detail" style="display:none"><td colspan="8"><b class="detail-name">Apple Inc.</b><br>Apple sells iPhones, Macs, iPads and wearables, plus services like iCloud, Apple Music and the App Store.<br>Hundreds of millions of loyal users keep upgrading devices and paying monthly for services, which steadies revenue between product cycles. Analysts have been raising their targets even though memory chip costs are squeezing hardware margins near term. The risk is that higher component costs and slower iPhone growth eat into profits if prices cannot rise to match.</td></tr>
+<tr class="pick"><td class="c-rank">10</td><td class="c-tick">COST</td><td class="c-name" data-sort="Costco Wholesale Corporation">Costco Wholesale Corporation</td><td class="c-sec">Consumer Defensive</td><td class="pf-pos">+25.5%</td><td class="c-ev">+12.6%</td><td>70%</td><td>A</td></tr>
+<tr class="detail" style="display:none"><td colspan="8"><b class="detail-name">Costco Wholesale Corporation</b><br>Costco runs membership warehouses selling groceries, fresh food, electronics, clothing, and household goods in bulk.<br>Shoppers hunting for value keep renewing, with membership renewal above 92%, because bulk prices stretch tight budgets. Net sales rose about 13% in the latest quarter, even as membership fee growth slowed and one-time benefits flattered profit. The main risk is that the stock price already expects a lot, so any slowdown would hurt.</td></tr>
+</table></div><p class="pf-sub mint-hint">Tap a row to expand its thesis. Click a column name to sort.</p></div></div>
+<h2>Top 10 ETFs (most confident)</h2>
+<p class="framing">These funds are ranked by expected return over the next year, shown on each row as the Expected Ranked Return. The ETF Score is a quality grade: a fund needs 50 or more to be eligible, but the score does not set the order.</p>
+<div class="pf-wrap"><div class="pf-card"><div class="pf-scroll"><table class="pf-table mint-table etf" id="pl1"><tr><th data-best="asc">Rank</th><th data-best="asc">Ticker</th><th data-best="asc">Name</th><th data-best="asc">Sector</th><th data-best="desc">Past year</th><th data-best="desc">Expected ranked return</th><th data-best="desc">ETF score</th><th data-best="asc">Stability</th></tr>
+<tr class="pick"><td class="c-rank">1</td><td class="c-tick">IBBQ</td><td class="c-name" data-sort="Invesco Nasdaq Biotechnology ETF">Invesco Nasdaq Biotechnology ETF</td><td class="c-sec">Health</td><td class="pf-pos">+30.7%</td><td class="c-ev">101.3</td><td>53.9</td><td>A</td></tr>
+<tr class="detail" style="display:none"><td colspan="8"><b class="detail-name">Invesco Nasdaq Biotechnology ETF</b><br>IBBQ holds a broad basket of biotechnology companies, from large drug makers to smaller firms developing new treatments.<br>New medicines keep creating winners in biotech, and owning the whole group spreads the risk that any one drug trial fails. The fund has drawn fresh money in the past month as biotech shares strengthened into year end. The risk is that trial setbacks or tighter funding for small drug firms can pull the whole group down quickly.</td></tr>
+<tr class="pick"><td class="c-rank">2</td><td class="c-tick">VFVA</td><td class="c-name" data-sort="Vanguard U.S. Value Factor ETF Shares">Vanguard U.S. Value Factor ETF Shares</td><td class="c-sec">Mid-Cap Value</td><td class="pf-pos">+15.5%</td><td class="c-ev">100.2</td><td>60.7</td><td>A</td></tr>
+<tr class="detail" style="display:none"><td colspan="8"><b class="detail-name">Vanguard U.S. Value Factor ETF Shares</b><br>VFVA tracks U.S. stocks that look cheap compared with their underlying business value, with a mid and large company tilt.<br>Money has been rotating toward value stocks as investors look for sturdier prices after a choppy market, and this fund spreads that bet widely at very low cost. It has kept pace with a strong past year for value shares. If expensive growth stocks roar back or rates stay high, value can lag.</td></tr>
+<tr class="pick"><td class="c-rank">3</td><td class="c-tick">CVMC</td><td class="c-name" data-sort="Calvert US Mid-Cap Core Responsible Index ETF">Calvert US Mid-Cap Core Responsible Index ETF</td><td class="c-sec">Mid-Cap Blend</td><td class="pf-pos">+15.9%</td><td class="c-ev">100.1</td><td>60.0</td><td>A</td></tr>
+<tr class="detail" style="display:none"><td colspan="8"><b class="detail-name">Calvert US Mid-Cap Core Responsible Index ETF</b><br>Calvert&#x27;s mid-cap fund holds about 596 United States mid-sized companies chosen with responsible investing screens.<br>A broad basket of mid-sized companies spreads risk so no single company can sink the fund, and the top ten holdings are under 6 percent of assets. That balance helps in a market led by a few giant technology names. The risk is that mid-sized companies borrow more and feel high interest rates sooner than giants do.</td></tr>
+<tr class="pick"><td class="c-rank">4</td><td class="c-tick">XLB</td><td class="c-name" data-sort="State Street Materials Select Sector SPDR ETF">State Street Materials Select Sector SPDR ETF</td><td class="c-sec">Natural Resources</td><td class="pf-pos">+10.1%</td><td class="c-ev">100.0</td><td>67.8</td><td>A</td></tr>
+<tr class="detail" style="display:none"><td colspan="8"><b class="detail-name">State Street Materials Select Sector SPDR ETF</b><br>State Street&#x27;s materials fund holds United States companies that make chemicals, metals, packaging and other basic materials.<br>Building, packaging and manufacturing all need these inputs, and materials shares had already fallen about 12 percent from their November peak before money started returning. Recent weekly flows turned positive again after a record one day outflow. The risk is copper and chemical prices falling if growth slows, which hits these companies first.</td></tr>
+<tr class="pick"><td class="c-rank">5</td><td class="c-tick">VLUE</td><td class="c-name" data-sort="iShares MSCI USA Value Factor ETF">iShares MSCI USA Value Factor ETF</td><td class="c-sec">Large Value</td><td class="pf-pos">+32.7%</td><td class="c-ev">99.8</td><td>58.5</td><td>A</td></tr>
+<tr class="detail" style="display:none"><td colspan="8"><b class="detail-name">iShares MSCI USA Value Factor ETF</b><br>VLUE picks large and mid-sized U.S. value stocks, meaning shares that look cheap next to their fundamentals, from a broad market index.<br>Investors rotating into cheaper stocks helped it post a strong past year, and value shares tend to hold up better when expensive growth stocks wobble. Money has still been leaving, about $85 million in the last month. One holding near a fifth of the fund makes it a more concentrated bet than the label suggests.</td></tr>
+<tr class="pick"><td class="c-rank">6</td><td class="c-tick">VB</td><td class="c-name" data-sort="Vanguard Morningstar Small-Cap ETF">Vanguard Morningstar Small-Cap ETF</td><td class="c-sec">Small Blend</td><td class="pf-pos">+9.4%</td><td class="c-ev">99.8</td><td>80.1</td><td>A</td></tr>
+<tr class="detail" style="display:none"><td colspan="8"><b class="detail-name">Vanguard Morningstar Small-Cap ETF</b><br>VB is a portfolio of small U.S. companies, held in roughly the same proportions as a broad small-company index.<br>Smaller companies can grow faster when the economy holds up, and money flowed into the small-cap category earlier in December. The basket is very wide, so no single company can sink it. Small balance sheets feel high interest rates first, and rates are still rising.</td></tr>
+<tr class="pick"><td class="c-rank">7</td><td class="c-tick">FREL</td><td class="c-name" data-sort="Fidelity MSCI Real Estate Index ETF">Fidelity MSCI Real Estate Index ETF</td><td class="c-sec">Real Estate</td><td class="pf-pos">+10.9%</td><td class="c-ev">99.8</td><td>68.8</td><td>A</td></tr>
+<tr class="detail" style="display:none"><td colspan="8"><b class="detail-name">Fidelity MSCI Real Estate Index ETF</b><br>Fidelity&#x27;s real estate fund holds about 124 United States property companies, from warehouses and apartments to shopping centers.<br>Rents from many kinds of property give steadier income than a single landlord, and the fund charges very little to hold that basket. No large money flows or fund changes showed up in recent checks. The risk is interest rates staying near 5 percent, which makes property borrowing dearer and property values harder to lift.</td></tr>
+<tr class="pick"><td class="c-rank">8</td><td class="c-tick">VBR</td><td class="c-name" data-sort="Vanguard Morningstar Small-Cap Value ETF">Vanguard Morningstar Small-Cap Value ETF</td><td class="c-sec">Small Value</td><td class="pf-pos">+11.2%</td><td class="c-ev">99.6</td><td>75.2</td><td>A</td></tr>
+<tr class="detail" style="display:none"><td colspan="8"><b class="detail-name">Vanguard Morningstar Small-Cap Value ETF</b><br>VBR holds hundreds of smaller American companies that look cheap relative to their earnings and assets.<br>Smaller value stocks have lagged the giant growth names, so this fund buys profitable businesses at lower prices with more room to recover. It spreads money across about 800 stocks, so no single company can sink it. The risk is that smaller companies feel high interest rates more, and money has been leaving the fund in recent weeks.</td></tr>
+<tr class="pick"><td class="c-rank">9</td><td class="c-tick">FHLC</td><td class="c-name" data-sort="Fidelity MSCI Health Care Index ETF">Fidelity MSCI Health Care Index ETF</td><td class="c-sec">Health</td><td class="pf-pos">+17.2%</td><td class="c-ev">99.4</td><td>69.7</td><td>A</td></tr>
+<tr class="detail" style="display:none"><td colspan="8"><b class="detail-name">Fidelity MSCI Health Care Index ETF</b><br>FHLC gathers U.S. health care companies, from drugmakers to insurers and equipment firms.<br>People need medicine and care in every economy, which makes health care steadier when markets fall. It has had a solid past year with no fund-specific trouble. Heavy weight in large drug companies means drug pricing and trial news can still move it.</td></tr>
+<tr class="pick"><td class="c-rank">10</td><td class="c-tick">DIVB</td><td class="c-name" data-sort="iShares Core Dividend ETF">iShares Core Dividend ETF</td><td class="c-sec">Large Value</td><td class="pf-pos">+33.0%</td><td class="c-ev">99.4</td><td>79.0</td><td>A</td></tr>
+<tr class="detail" style="display:none"><td colspan="8"><b class="detail-name">iShares Core Dividend ETF</b><br>DIVB selects U.S. companies that return cash to shareholders through dividends or share buybacks, with each company capped in size.<br>Companies handing cash back tend to be mature and profitable, a useful trait when markets are nervous. It gained about 32% over the past year and drew about $467 million in the month to December 21. That popularity also means some buyers may be chasing a strong run.</td></tr>
+</table></div><p class="pf-sub mint-hint">Tap a row to expand its thesis. Click a column name to sort.</p></div></div>
+<h2>Light the Fuse</h2><style>
+.pf-wrap { margin-top: 6px; }
+.pf-card { position: relative; overflow: hidden; margin-bottom: 12px;
+  border: 1px solid rgba(255,255,255,0.14); border-radius: 16px;
+  background: rgba(255,255,255,0.028);
+  box-shadow: 0 8px 28px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.18);
+  padding: 16px 18px; }
+.pf-lead { font-size: 16px; color: #cfd6cf; line-height: 1.6; margin: 0 0 6px; }
+.pf-lead b { color: var(--gold); }
+.pf-sub { font-size: 14px; color: #93a093; line-height: 1.55; margin: 0 0 12px; }
+.pf-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.pf-table { width: 100%; border-collapse: collapse; font-size: 15px;
+  color: #cfd6cf; min-width: 560px; }
+.pf-table th { font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; color: #93a093; text-align: right;
+  padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,0.14);
+  white-space: nowrap; }
+.pf-table th:first-child { text-align: left; }
+.pf-table td { text-align: right; padding: 7px 8px; white-space: nowrap;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  font-variant-numeric: tabular-nums; }
+.pf-table td:first-child { text-align: left; font-weight: 600; }
+.pf-table tr.pf-rec td { background: rgba(255,213,79,0.07); }
+.pf-table tr.pf-rec td:first-child { color: var(--gold); }
+.pf-table tr.pf-current td { background: rgba(125,211,252,0.08);
+  box-shadow: inset 3px 0 0 #7dd3fc; }
+.pf-table tr.pf-current td:first-child { color: #7dd3fc; }
+.pf-sortable th { cursor: pointer; user-select: none; }
+.pf-sortable th:hover { color: var(--gold); }
+.pf-pos { color: #4ade80; }
+.pf-neg { color: #f87171; }
+.pf-moves { list-style: none; margin: 0; padding: 0; }
+.pf-moves li { padding: 8px 2px; font-size: 16px;
+  color: #cfd6cf; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.pf-moves li:last-child { border-bottom: none; }
+.pf-act { font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+  border-radius: 8px; padding: 2px 8px; white-space: nowrap; }
+.pf-act.sell { color: #f87171; background: rgba(248,113,113,0.10);
+  border: 1px solid rgba(248,113,113,0.35); }
+.pf-act.buy { color: #4ade80; background: rgba(74,222,128,0.10);
+  border: 1px solid rgba(74,222,128,0.35); }
+.pf-tick { font-weight: 700; letter-spacing: 0.03em; }
+.pf-amt { font-weight: 700; font-variant-numeric: tabular-nums; }
+.pf-move-main { display: flex; flex-wrap: wrap; gap: 4px 8px;
+  align-items: baseline; }
+.pf-position { color: #93a093; font-size: 14px; margin-top: 2px;
+  font-variant-numeric: tabular-nums; }
+.pf-tag { display: block; color: #93a093; font-size: 13px;
+  font-style: italic; margin-top: 2px; }
+.pf-hold { min-width: 430px; }
+@media (max-width: 700px) {
+  .pf-card { padding: 14px 12px; }
+  .pf-table, .pf-hold { min-width: 0; font-size: 12px; }
+  .pf-table th, .pf-table td { padding: 6px 3px; white-space: normal; }
+  .pf-table th { font-size: 9px; letter-spacing: 0.04em; }
+}
+.fuse-pick{cursor:pointer}.fuse-table th{cursor:pointer}.fuse-pick:hover td{background:rgba(255,213,79,0.05)}</style><div class="pf-wrap"><div class="pf-card"><p class="pf-sub">An experiment separate from Mint, chasing explosive returns: earnings more than doubled, three straight quarters of earnings gains, strongest price run. A shortlist of ten to choose from; the top two are the shadow record, held a year on paper. Far riskier than Mint picks; shadow record started Dec 17, 2026, not a recommendation. A green row and badge mark names that would also pass Mint stock gates today. Tap a row to expand its thesis.</p><div class="pf-scroll"><table class="pf-table fuse-table"><tr><th data-best="asc">Ticker</th><th data-best="asc">Name</th><th>Price</th><th>Earnings growth</th><th>Past year</th><th>Past 6 months</th></tr><tr class="fuse-pick"><td data-sort="CDNA">CDNA</td><td class="c-name" data-sort="CareDx, Inc.">CareDx, Inc.</td><td data-sort="81.19">$81.19</td><td class="pf-pos" data-sort="5.848">+585%</td><td class="pf-pos" data-sort="3.229">+323%</td><td class="pf-pos" data-sort="1.776">+178%</td></tr><tr class="fuse-detail" style="display:none"><td colspan="6" style="text-align:left;white-space:normal;line-height:1.55"><b style="color:#ffd54f">CDNA · CareDx, Inc.</b><br>CareDx, Inc. provides solutions for improving outcomes for transplant patients and advancing organ health in the United States and internationally.<br><br><span style="color:#9ca3af">Would not pass Mint&#x27;s gates today: earnings yield in Mint&#x27;s barred band; net income yield in Mint&#x27;s barred band.</span><br><br>CDNA is here because its earnings grew +585% over the past year, with three straight quarters of earnings gains, and its stock is up +323% over the past year and +178% over the past six months. Fuse looks for exactly that pairing: profits more than doubling while the price run is still strong, the pattern that has preceded the biggest next-year gains in testing. The risk is the flip side: runs this steep often reverse hard, most names like this do not double again, and nothing here promises it continues.</td></tr><tr class="fuse-pick"><td data-sort="BB">BB</td><td class="c-name" data-sort="BlackBerry Limited">BlackBerry Limited</td><td data-sort="14.45">$14.45</td><td class="pf-pos" data-sort="1.99">+199%</td><td class="pf-pos" data-sort="2.724">+272%</td><td class="pf-pos" data-sort="0.128">+13%</td></tr><tr class="fuse-detail" style="display:none"><td colspan="6" style="text-align:left;white-space:normal;line-height:1.55"><b style="color:#ffd54f">BB · BlackBerry Limited</b><br>BlackBerry Limited provides intelligent software and services to enterprises and governments worldwide. The company operates through three segments: Secure Communications, QNX, and Licensing.<br><br><span style="color:#9ca3af">Would not pass Mint&#x27;s gates today: analysts&#x27; average price target sits below the current price.</span><br><br>BB is here because its earnings grew +199% over the past year, with three straight quarters of earnings gains, and its stock is up +272% over the past year and +13% over the past six months. Fuse looks for exactly that pairing: profits more than doubling while the price run is still strong, the pattern that has preceded the biggest next-year gains in testing. The risk is the flip side: runs this steep often reverse hard, most names like this do not double again, and nothing here promises it continues.</td></tr><tr class="fuse-pick"><td data-sort="OKTA">OKTA</td><td class="c-name" data-sort="Okta, Inc.">Okta, Inc.</td><td data-sort="254.05">$254.05</td><td class="pf-pos" data-sort="1.034">+103%</td><td class="pf-pos" data-sort="1.884">+188%</td><td class="pf-pos" data-sort="0.809">+81%</td></tr><tr class="fuse-detail" style="display:none"><td colspan="6" style="text-align:left;white-space:normal;line-height:1.55"><b style="color:#ffd54f">OKTA · Okta, Inc.</b><br>Okta, Inc. operates as an identity partner in the United States and internationally.<br><br><span style="color:#9ca3af">Would not pass Mint&#x27;s gates today: analysts&#x27; average price target sits below the current price; debt is too small a share of assets; two or more price risk strikes.</span><br><br>OKTA is here because its earnings grew +103% over the past year, with three straight quarters of earnings gains, and its stock is up +188% over the past year and +81% over the past six months. Fuse looks for exactly that pairing: profits more than doubling while the price run is still strong, the pattern that has preceded the biggest next-year gains in testing. The risk is the flip side: runs this steep often reverse hard, most names like this do not double again, and nothing here promises it continues.</td></tr><tr class="fuse-pick" style="background:rgba(74,222,128,0.08);box-shadow:inset 3px 0 0 #4ade80"><td data-sort="INSW">INSW <span style="display:inline-block;background:rgba(74,222,128,0.15);border:1px solid #4ade80;border-radius:6px;color:#4ade80;font-size:11px;font-weight:600;padding:1px 6px;vertical-align:middle;white-space:nowrap">✓ Mint gates</span></td><td class="c-name" data-sort="International Seaways, Inc.">International Seaways, Inc.</td><td data-sort="116.58">$116.58</td><td class="pf-pos" data-sort="1.865">+186%</td><td class="pf-pos" data-sort="1.85">+185%</td><td class="pf-pos" data-sort="0.651">+65%</td></tr><tr class="fuse-detail" style="display:none"><td colspan="6" style="text-align:left;white-space:normal;line-height:1.55"><b style="color:#ffd54f">INSW · International Seaways, Inc.</b><br>International Seaways, Inc. owns and operates a fleet of oceangoing vessels for the transportation of crude oil and petroleum products in the international flag trade.<br><br><span style="color:#4ade80">Passes Mint&#x27;s mechanical gates today: past-year return beats the benchmark, analyst target above price, filing checks clear, fewer than two risk strikes. Mint research scores were not evaluated for this name.</span><br><br>INSW is here because its earnings grew +186% over the past year, with three straight quarters of earnings gains, and its stock is up +185% over the past year and +65% over the past six months. Fuse looks for exactly that pairing: profits more than doubling while the price run is still strong, the pattern that has preceded the biggest next-year gains in testing. The risk is the flip side: runs this steep often reverse hard, most names like this do not double again, and nothing here promises it continues.</td></tr><tr class="fuse-pick"><td data-sort="LIND">LIND</td><td class="c-name" data-sort="Lindblad Expeditions Holdings, Inc.">Lindblad Expeditions Holdings, Inc.</td><td data-sort="40.38">$40.38</td><td class="pf-pos" data-sort="4.21">+421%</td><td class="pf-pos" data-sort="1.828">+183%</td><td class="pf-pos" data-sort="0.51">+51%</td></tr><tr class="fuse-detail" style="display:none"><td colspan="6" style="text-align:left;white-space:normal;line-height:1.55"><b style="color:#ffd54f">LIND · Lindblad Expeditions Holdings, Inc.</b><br>Lindblad Expeditions Holdings, Inc. provides marine expedition adventures and travel experience worldwide. It operates through Lindblad and Land Experiences segments.<br><br><span style="color:#9ca3af">Would not pass Mint&#x27;s gates today: net income yield in Mint&#x27;s barred band.</span><br><br>LIND is here because its earnings grew +421% over the past year, with three straight quarters of earnings gains, and its stock is up +183% over the past year and +51% over the past six months. Fuse looks for exactly that pairing: profits more than doubling while the price run is still strong, the pattern that has preceded the biggest next-year gains in testing. The risk is the flip side: runs this steep often reverse hard, most names like this do not double again, and nothing here promises it continues.</td></tr><tr class="fuse-pick fuse-extra" style="display:none"><td data-sort="TENB">TENB</td><td class="c-name" data-sort="Tenable Holdings, Inc.">Tenable Holdings, Inc.</td><td data-sort="62.28">$62.28</td><td class="pf-pos" data-sort="1.306">+131%</td><td class="pf-pos" data-sort="1.6">+160%</td><td class="pf-pos" data-sort="0.643">+64%</td></tr><tr class="fuse-detail fuse-extra" style="display:none"><td colspan="6" style="text-align:left;white-space:normal;line-height:1.55"><b style="color:#ffd54f">TENB · Tenable Holdings, Inc.</b><br>Tenable Holdings, Inc. provides cyber exposure management solutions in the Americas, Europe, the Middle East, Africa, the Asia Pacific, and Japan.<br><br><span style="color:#9ca3af">Would not pass Mint&#x27;s gates today: analysts&#x27; average price target sits below the current price; earnings yield in Mint&#x27;s barred band; debt is too small a share of assets; net income yield in Mint&#x27;s barred band; two or more price risk strikes.</span><br><br>TENB is here because its earnings grew +131% over the past year, with three straight quarters of earnings gains, and its stock is up +160% over the past year and +64% over the past six months. Fuse looks for exactly that pairing: profits more than doubling while the price run is still strong, the pattern that has preceded the biggest next-year gains in testing. The risk is the flip side: runs this steep often reverse hard, most names like this do not double again, and nothing here promises it continues.</td></tr><tr class="fuse-pick fuse-extra" style="background:rgba(74,222,128,0.08);box-shadow:inset 3px 0 0 #4ade80;display:none"><td data-sort="RNG">RNG <span style="display:inline-block;background:rgba(74,222,128,0.15);border:1px solid #4ade80;border-radius:6px;color:#4ade80;font-size:11px;font-weight:600;padding:1px 6px;vertical-align:middle;white-space:nowrap">✓ Mint gates</span></td><td class="c-name" data-sort="RingCentral, Inc.">RingCentral, Inc.</td><td data-sort="71.75">$71.75</td><td class="pf-pos" data-sort="34.281">+3428%</td><td class="pf-pos" data-sort="1.445">+144%</td><td class="pf-pos" data-sort="0.757">+76%</td></tr><tr class="fuse-detail fuse-extra" style="display:none"><td colspan="6" style="text-align:left;white-space:normal;line-height:1.55"><b style="color:#ffd54f">RNG · RingCentral, Inc.</b><br>RingCentral, Inc., an agentic voice AI, powered cloud business communication services provider, delivering an integrated platform for business phone, SMS, contact center, workforce engagement management, video collaboration, and messaging.<br><br><span style="color:#4ade80">Passes Mint&#x27;s mechanical gates today: past-year return beats the benchmark, analyst target above price, filing checks clear, fewer than two risk strikes. In today&#x27;s Mint frame with stability B and expected return +11.8%; Technology cap full</span><br><br>RNG is here because its earnings grew +3428% over the past year, with three straight quarters of earnings gains, and its stock is up +145% over the past year and +76% over the past six months. Fuse looks for exactly that pairing: profits more than doubling while the price run is still strong, the pattern that has preceded the biggest next-year gains in testing. The risk is the flip side: runs this steep often reverse hard, most names like this do not double again, and nothing here promises it continues.</td></tr><tr class="fuse-pick fuse-extra" style="display:none"><td data-sort="KNSA">KNSA</td><td class="c-name" data-sort="Kiniksa Pharmaceuticals International, plc">Kiniksa Pharmaceuticals International, plc</td><td data-sort="103.72">$103.72</td><td class="pf-pos" data-sort="10.648">+1065%</td><td class="pf-pos" data-sort="1.53">+153%</td><td class="pf-pos" data-sort="0.649">+65%</td></tr><tr class="fuse-detail fuse-extra" style="display:none"><td colspan="6" style="text-align:left;white-space:normal;line-height:1.55"><b style="color:#ffd54f">KNSA · Kiniksa Pharmaceuticals International, plc</b><br>Kiniksa Pharmaceuticals International, plc, a biopharmaceutical company, develops and commercializes medical therapies in the United States, the United Kingdom, and internationally.<br><br><span style="color:#9ca3af">Would not pass Mint&#x27;s gates today: debt is too small a share of assets.</span><br><br>KNSA is here because its earnings grew +1065% over the past year, with three straight quarters of earnings gains, and its stock is up +153% over the past year and +65% over the past six months. Fuse looks for exactly that pairing: profits more than doubling while the price run is still strong, the pattern that has preceded the biggest next-year gains in testing. The risk is the flip side: runs this steep often reverse hard, most names like this do not double again, and nothing here promises it continues.</td></tr><tr class="fuse-pick fuse-extra" style="background:rgba(74,222,128,0.08);box-shadow:inset 3px 0 0 #4ade80;display:none"><td data-sort="LPG">LPG <span style="display:inline-block;background:rgba(74,222,128,0.15);border:1px solid #4ade80;border-radius:6px;color:#4ade80;font-size:11px;font-weight:600;padding:1px 6px;vertical-align:middle;white-space:nowrap">✓ Mint gates</span></td><td class="c-name" data-sort="Dorian LPG Ltd.">Dorian LPG Ltd.</td><td data-sort="50.4">$50.40</td><td class="pf-pos" data-sort="3.934">+393%</td><td class="pf-pos" data-sort="1.296">+130%</td><td class="pf-pos" data-sort="0.507">+51%</td></tr><tr class="fuse-detail fuse-extra" style="display:none"><td colspan="6" style="text-align:left;white-space:normal;line-height:1.55"><b style="color:#ffd54f">LPG · Dorian LPG Ltd.</b><br>Dorian LPG Ltd., together with its subsidiaries, engages in the transportation of liquefied petroleum gas through its LPG tankers worldwide. It owns and operates twenty-eight very large gas carriers.<br><br><span style="color:#4ade80">Passes Mint&#x27;s mechanical gates today: past-year return beats the benchmark, analyst target above price, filing checks clear, fewer than two risk strikes. In today&#x27;s Mint frame with stability B and expected return +3.5%; research exclusion: Foreign domicile: Dorian LPG Ltd. is incorporated under the laws of the Republic of the Marshall Islands (SEC filings), despite Stamford, Connecticut headquarters; US-domiciled only rule</span><br><br>LPG is here because its earnings grew +393% over the past year, with three straight quarters of earnings gains, and its stock is up +130% over the past year and +51% over the past six months. Fuse looks for exactly that pairing: profits more than doubling while the price run is still strong, the pattern that has preceded the biggest next-year gains in testing. The risk is the flip side: runs this steep often reverse hard, most names like this do not double again, and nothing here promises it continues.</td></tr><tr class="fuse-pick fuse-extra" style="background:rgba(74,222,128,0.08);box-shadow:inset 3px 0 0 #4ade80;display:none"><td data-sort="MPC">MPC <span style="display:inline-block;background:rgba(74,222,128,0.15);border:1px solid #4ade80;border-radius:6px;color:#4ade80;font-size:11px;font-weight:600;padding:1px 6px;vertical-align:middle;white-space:nowrap">✓ Mint gates</span></td><td class="c-name" data-sort="Marathon Petroleum Corporation">Marathon Petroleum Corporation</td><td data-sort="376.14">$376.14</td><td class="pf-pos" data-sort="3.412">+341%</td><td class="pf-pos" data-sort="1.332">+133%</td><td class="pf-pos" data-sort="0.428">+43%</td></tr><tr class="fuse-detail fuse-extra" style="display:none"><td colspan="6" style="text-align:left;white-space:normal;line-height:1.55"><b style="color:#ffd54f">MPC · Marathon Petroleum Corporation</b><br>Marathon Petroleum Corporation, together with its subsidiaries, operates as an integrated downstream energy company in the United States. The company operates through three segments: Refining &amp; Marketing; Midstream; and Renewable Diesel.<br><br><span style="color:#4ade80">Passes Mint&#x27;s mechanical gates today: past-year return beats the benchmark, analyst target above price, filing checks clear, fewer than two risk strikes. Mint research scores were not evaluated for this name.</span><br><br>MPC is here because its earnings grew +341% over the past year, with three straight quarters of earnings gains, and its stock is up +133% over the past year and +43% over the past six months. Fuse looks for exactly that pairing: profits more than doubling while the price run is still strong, the pattern that has preceded the biggest next-year gains in testing. The risk is the flip side: runs this steep often reverse hard, most names like this do not double again, and nothing here promises it continues.</td></tr></table></div><button class="fuse-toggle" type="button" style="margin-top:10px;background:none;border:1px solid rgba(255,255,255,0.25);border-radius:8px;color:#ffd54f;padding:6px 14px;font-size:13px;cursor:pointer">Show all 10 ↓</button></div></div>
+<script>(function(){var tbl=document.querySelector(".fuse-table");if(!tbl)return;tbl.addEventListener("click",function(e){var row=e.target.closest?e.target.closest("tr.fuse-pick"):null;if(!row||!tbl.contains(row))return;var d=row.nextElementSibling;if(d&&d.classList.contains("fuse-detail")){d.style.display=d.style.display==="table-row"?"none":"table-row";}});function applyFuseLimit(){var open=tbl.classList.contains("showall");tbl.querySelectorAll("tr.fuse-pick").forEach(function(r,i){var hide=!open&&i>=5;r.style.display=hide?"none":"table-row";var d=r.nextElementSibling;if(d&&d.classList.contains("fuse-detail")&&hide)d.style.display="none";});}var ths=tbl.querySelectorAll("tr:first-child th");ths.forEach(function(th,ci){th.addEventListener("click",function(){var bestAsc=th.getAttribute("data-best")==="asc";var asc=th.dataset.asc===undefined?bestAsc:th.dataset.asc==="0";ths.forEach(function(o){delete o.dataset.asc;o.textContent=o.textContent.replace(/ [▲▼]$/,"");});th.dataset.asc=asc?"1":"0";th.textContent+=asc?" ▲":" ▼";var pairs=[];tbl.querySelectorAll("tr.fuse-pick").forEach(function(r){var d=r.nextElementSibling;pairs.push([r,d&&d.classList.contains("fuse-detail")?d:null]);});function val(r){var c=r.children[ci];var t=c.getAttribute("data-sort");if(t===null)t=c.textContent.trim();var n=parseFloat(t);return isNaN(n)?String(t).toLowerCase():n;}pairs.sort(function(a,b){var x=val(a[0]),y=val(b[0]);var c=(typeof x==="number"&&typeof y==="number")?x-y:String(x).localeCompare(String(y));return asc?c:-c;});pairs.forEach(function(pr){tbl.appendChild(pr[0]);if(pr[1])tbl.appendChild(pr[1]);});applyFuseLimit();});});var btn=document.querySelector(".fuse-toggle");if(btn){btn.addEventListener("click",function(){var open=tbl.classList.toggle("showall");applyFuseLimit();btn.textContent=open?"Show fewer ↑":"Show all 10 ↓";});}})();</script>
+
+
+<h2>Market today</h2>
+<div class="note mc-today">
+<p><b style="color:#ffd54f">Market's mixed.</b> Stocks have slipped for two sessions as long-term bond yields moved above 5%, even though holiday spending and many company results stayed firm.</p>
+<p><b style="color:#f87171">High bond yields are the main drag.</b> Safe long-term bonds now pay about 5%, which competes with stocks and raises borrowing costs for companies and home buyers. That pressure has weighed most on rate-sensitive shares in the final sessions of the year.</p>
+<p><b style="color:#4ade80">Holiday spending held up.</b> Visa counted holiday retail spending up 5.0% and Mastercard counted 5.7%, with online shopping growing fastest. Steady consumer spending supports payment networks, stores and the companies that supply them.</p>
+<p><b style="color:#f87171">Oil and shipping worries have not gone away.</b> Attacks around key shipping routes kept oil prices elevated this month, which can lift fuel and food costs. If that pressure returns, it could keep inflation and interest rates higher for longer.</p>
+<p><b style="color:#ffd54f">Bottom line: steady earners over excitement.</b> With yields high and January bringing jobs, inflation and Federal Reserve news, the list leans on waste, payments, health care, value funds and other businesses with repeat demand rather than names that need perfect conditions.</p>
+<p class="fineprint">As of 2026-12-30 1:14pm PT.</p></div>
+<h2>Honorable mentions: strong names that didn’t make the cut</h2>
+<h3 class="hm-sub">Stocks, by expected return</h3>
+<div class="pf-wrap"><div class="pf-card"><div class="pf-scroll"><table class="pf-table mint-table stock" id="pl2"><tr><th data-best="asc">Rank</th><th data-best="asc">Ticker</th><th data-best="asc">Name</th><th data-best="asc">Sector</th><th data-best="desc">Past year</th><th data-best="desc">Expected return</th><th data-best="desc">Confidence</th><th data-best="asc">Stability</th></tr>
+<tr class="pick"><td class="c-rank">1</td><td class="c-tick">EXPO</td><td class="c-name">Exponent, Inc.</td><td class="c-sec">Industrials</td><td class="pf-pos">+33.3%</td><td class="c-ev">+15.2%</td><td>66%</td><td>C</td></tr>
+<tr class="detail" style="display:none"><td colspan="8"><b class="detail-name">Exponent, Inc.</b><br>Exponent is a science and engineering consultancy hired to investigate failures, test products and advise on safety.<br>Companies always need independent experts when products fail, lawsuits land or new technology needs proving safe, and that work does not depend on one industry. Exponent grew revenue about 12 percent last quarter and raised its full-year growth forecast. The honest risk is that project work can pause when clients cut discretionary spending.<br><b>Why not picked:</b> Its record is too uneven for a pick (stability grade C: volatility 25.9%, worst past slide 32.5%). Picks need a steadier record, grade B or better.</td></tr>
+<tr class="pick"><td class="c-rank">2</td><td class="c-tick">SUNB</td><td class="c-name">Sunbelt Rentals Holdings, Inc.</td><td class="c-sec">Industrials</td><td class="pf-pos">+10.7%</td><td class="c-ev">+15.0%</td><td>64%</td><td>B</td></tr>
+<tr class="detail" style="display:none"><td colspan="8"><b class="detail-name">Sunbelt Rentals Holdings, Inc.</b><br>Sunbelt Rentals rents construction and industrial equipment, including lifts, forklifts, excavators, pumps, and climate-control gear, mainly in North America.<br>Mega-projects and data centers keep equipment moving, and customers value having gear ready without owning it. Revenue rose about 13% in its latest quarter, specialty rental rose about 26%, and it raised its full-year outlook for a second straight quarter. Heavy spending on new fleet is squeezing cash flow, so a construction slowdown would hurt.<br><b>Why not picked:</b> The list already holds 2 picks in its group (Industrials): RSG (+15.82%) and URI (+15.40%), which is the limit.</td></tr>
+<tr class="pick"><td class="c-rank">3</td><td class="c-tick">PEP</td><td class="c-name">PepsiCo, Inc.</td><td class="c-sec">Consumer Defensive</td><td class="pf-pos">+1.1%</td><td class="c-ev">+14.6%</td><td>60%</td><td>B</td></tr>
+<tr class="detail" style="display:none"><td colspan="8"><b class="detail-name">PepsiCo, Inc.</b><br>PepsiCo sells drinks and convenient foods, from Pepsi and Gatorade to Lay&#x27;s, Doritos and Quaker products, in North America and abroad.<br>People keep buying familiar snacks and drinks even when budgets tighten, and PepsiCo can raise prices across a huge store network. Third quarter sales rose 5.6% and profit beat forecasts, though North America was soft. The risk is that weight-loss drugs and weaker snack demand keep North American growth slow.<br><b>Why not picked:</b> It cleared the return bar, but a pick also needs a minimum combined quality score, and this one scored -0.09, below the pick minimum.</td></tr>
+<tr class="pick"><td class="c-rank">4</td><td class="c-tick">SPGI</td><td class="c-name">S&amp;P Global Inc.</td><td class="c-sec">Financial Services</td><td class="pf-neg">-5.3%</td><td class="c-ev">+12.6%</td><td>70%</td><td>B</td></tr>
+<tr class="detail" style="display:none"><td colspan="8"><b class="detail-name">S&amp;P Global Inc.</b><br>S&amp;P Global sells credit ratings, market data, energy information and stock indexes that banks and investors use every day.<br>Rules and contracts make ratings and index data hard to replace, so much of its revenue repeats each year. Third quarter sales rose 7% and the company raised its outlook on ratings and index strength. The risk is that companies issue fewer bonds when borrowing costs stay high, which would slow the ratings business.<br><b>Why not picked:</b> The list already holds 2 picks in its group (Financial Services): MA (+13.33%) and V (+12.98%), which is the limit.</td></tr>
+<tr class="pick"><td class="c-rank">5</td><td class="c-tick">FDS</td><td class="c-name">FactSet Research Systems Inc.</td><td class="c-sec">Financial Services</td><td class="pf-pos">+7.7%</td><td class="c-ev">+12.6%</td><td>70%</td><td>C</td></tr>
+<tr class="detail" style="display:none"><td colspan="8"><b class="detail-name">FactSet Research Systems Inc.</b><br>FactSet sells financial data and analytics subscriptions to investors and banks worldwide.<br>Investment firms treat market data as a utility bill: they pay every month and rarely cancel. FactSet grew its subscription base about 7 percent last year and guided to steady growth again. The honest risk is cost-cutting at financial firms, which can slow new subscription sales.<br><b>Why not picked:</b> Its record is too uneven for a pick (stability grade C: volatility 37.7%, worst past slide 36.0%). Picks need a steadier record, grade B or better.</td></tr>
+<tr class="pick hm-extra"><td class="c-rank">6</td><td class="c-tick">CAH</td><td class="c-name">Cardinal Health, Inc.</td><td class="c-sec">Healthcare</td><td class="pf-pos">+37.5%</td><td class="c-ev">+12.6%</td><td>70%</td><td>B</td></tr>
+<tr class="detail hm-extra" style="display:none"><td colspan="8"><b class="detail-name">Cardinal Health, Inc.</b><br>Cardinal Health distributes medicines and medical products to hospitals, pharmacies, surgery centers, labs, and patients at home.<br>Hospitals and pharmacies need a steady flow of drugs and supplies in good times and bad, and weight-loss drug volumes are adding to that flow. Profit per share rose 28% in its latest quarter, it raised guidance, and a key CVS distribution deal now runs through 2032. A new antitrust suit against the big drug distributors is the fresh risk to watch.<br><b>Why not picked:</b> The list already holds 2 picks in its group (Healthcare): LLY (+12.81%) and REGN (+12.81%), which is the limit.</td></tr>
+<tr class="pick hm-extra"><td class="c-rank">7</td><td class="c-tick">TKO</td><td class="c-name">TKO Group Holdings, Inc.</td><td class="c-sec">Communication Services</td><td class="pf-pos">+5.7%</td><td class="c-ev">+12.5%</td><td>68%</td><td>B</td></tr>
+<tr class="detail hm-extra" style="display:none"><td colspan="8"><b class="detail-name">TKO Group Holdings, Inc.</b><br>TKO owns the UFC and WWE and runs IMG, which sells media rights and manages sports and entertainment events. It makes money from broadcast deals, ticket sales, sponsorships, and merchandise.<br>Live sports are one of the few things audiences still watch as they happen, so broadcasters keep paying more for the rights, and TKO&#x27;s deals lock in much of that income years ahead. Revenue rose 21% in the latest quarter and the company raised its full-year forecast for the second quarter in a row, helped by a much richer UFC broadcast deal. The risk is debt taken on to buy back stock and reliance on a few big media partners when deals come up for renewal.<br><b>Why not picked:</b> Passed every quality and risk check, but the pick slots go to the highest expected returns, and this one ranked 18 of 86 on that measure. Its expected return is +12.46%; the lowest pick, AAPL, came in at +12.64%.</td></tr>
+<tr class="pick hm-extra"><td class="c-rank">8</td><td class="c-tick">LNG</td><td class="c-name">Cheniere Energy, Inc.</td><td class="c-sec">Energy</td><td class="pf-pos">+65.9%</td><td class="c-ev">+12.5%</td><td>68%</td><td>B</td></tr>
+<tr class="detail hm-extra" style="display:none"><td colspan="8"><b class="detail-name">Cheniere Energy, Inc.</b><br>Cheniere Energy owns liquefied natural gas terminals in Louisiana and Texas, where natural gas is cooled for shipment overseas. It also owns pipelines that connect those terminals to major gas supply networks.<br>The war around the Strait of Hormuz has made secure gas supplies more valuable, and buyers keep signing long term contracts with United States terminals. Cheniere raised its 2026 profit forecast for a third time, extended a major European supply deal by ten years, and has about 95% of its capacity contracted into the 2030s. New global supply could soften gas prices in 2027, and an environmental lawsuit notice at its Texas plant is worth watching.<br><b>Why not picked:</b> Passed every quality and risk check, but the pick slots go to the highest expected returns, and this one ranked 17 of 86 on that measure. Its expected return is +12.46%; the lowest pick, AAPL, came in at +12.64%.</td></tr>
+<tr class="pick hm-extra"><td class="c-rank">9</td><td class="c-tick">HRB</td><td class="c-name">H&amp;R Block, Inc.</td><td class="c-sec">Consumer Cyclical</td><td class="pf-pos">+13.5%</td><td class="c-ev">+12.5%</td><td>68%</td><td>C</td></tr>
+<tr class="detail hm-extra" style="display:none"><td colspan="8"><b class="detail-name">H&amp;R Block, Inc.</b><br>H&amp;R Block prepares tax returns in offices and online, and offers refund and banking products tied to tax season.<br>Tax filing is required every year, and many people still want help with a complicated return. The company raised its fiscal 2027 profit outlook in December and first quarter sales rose about 10%. The risk is that free and automated filing keeps taking simpler returns.<br><b>Why not picked:</b> Its record is too uneven for a pick (stability grade C: volatility 42.4%, worst past slide 37.1%). Picks need a steadier record, grade B or better.</td></tr>
+<tr class="pick hm-extra"><td class="c-rank">10</td><td class="c-tick">DIS</td><td class="c-name">The Walt Disney Company</td><td class="c-sec">Communication Services</td><td class="pf-pos">+19.1%</td><td class="c-ev">+12.3%</td><td>66%</td><td>B</td></tr>
+<tr class="detail hm-extra" style="display:none"><td colspan="8"><b class="detail-name">The Walt Disney Company</b><br>Disney makes and distributes films and television through brands including ABC, Pixar, Marvel, Lucasfilm and National Geographic, and runs streaming services. It also operates sports networks and theme park and travel experiences.<br>Families still pay for familiar stories, live sports and park trips, giving Disney several ways to earn when one part of entertainment cools. Revenue rose 16% in the latest quarter, streaming profit nearly doubled, and its parks business set a record. A new chief executive and changing viewing habits are the risks, especially if households cut streaming or park spending.<br><b>Why not picked:</b> Passed every quality and risk check, but the pick slots go to the highest expected returns, and this one ranked 19 of 86 on that measure. Its expected return is +12.29%; the lowest pick, AAPL, came in at +12.64%.</td></tr>
+</table></div>
+<div class="hm-more"><button class="sbtn hm-toggle" id="hm-toggle" data-pl="pl2" data-n="10">Show all 10 ↓</button></div>
+<p class="pf-sub mint-hint">Tap a row to expand its thesis and why it was not picked. Click a column name to sort.</p></div></div>
+<h3 class="hm-sub">Funds</h3>
+<div class="pf-wrap"><div class="pf-card"><div class="pf-scroll"><table class="pf-table mint-table etf" id="pl3"><tr><th data-best="asc">Rank</th><th data-best="asc">Ticker</th><th data-best="asc">Name</th><th data-best="asc">Sector</th><th data-best="desc">Past year</th><th data-best="desc">Expected ranked return</th><th data-best="desc">ETF score</th><th data-best="asc">Stability</th></tr>
+<tr class="pick"><td class="c-rank">1</td><td class="c-tick">FENY</td><td class="c-name">Fidelity MSCI Energy Index ETF</td><td class="c-sec">Equity Energy</td><td class="pf-pos">+40.1%</td><td class="c-ev">101.5</td><td>64.5</td><td>B</td></tr>
+<tr class="detail" style="display:none"><td colspan="8"><b class="detail-name">Fidelity MSCI Energy Index ETF</b><br>FENY tracks US energy companies, with the biggest weight on large oil and gas producers such as Exxon Mobil and Chevron.<br>Oil near 91 dollars a barrel after a year of tanker attacks in the Strait of Hormuz keeps cash flowing to the big producers this fund holds. The fund is up about 36% over the past year on that strength. The risk is forecasters expecting too much oil supply in 2027, which would pull prices and energy shares down together.<br><b>Why not picked:</b> Barred by 3 risk flags (its outlook leans heavily on oil prices and Iran war de-escalation (dependence 0.45, above the 0.30 line); a past slide of 19.39%; deep slides happen often (frequency 0.05, above the 0.05 line)). A fund with two or more flags is not picked.</td></tr>
+<tr class="pick"><td class="c-rank">2</td><td class="c-tick">VDE</td><td class="c-name">Vanguard Energy Index Fund ETF Shares</td><td class="c-sec">Equity Energy</td><td class="pf-pos">+40.0%</td><td class="c-ev">101.1</td><td>63.3</td><td>A</td></tr>
+<tr class="detail" style="display:none"><td colspan="8"><b class="detail-name">Vanguard Energy Index Fund ETF Shares</b><br>VDE holds US energy companies of many sizes, led by the large oil and gas producers.<br>Energy companies earn more when oil prices stay high, and supply worries around shipping routes have supported prices. The fund rose about 40% over the past year, well ahead of the broad market. The risk is that a calmer oil market or weaker demand would remove that support quickly.<br><b>Why not picked:</b> Barred by 3 risk flags (its outlook leans heavily on oil prices (dependence 0.35, above the 0.30 line); a past slide of 19.35%; deep slides happen often (frequency 0.06, above the 0.05 line)). A fund with two or more flags is not picked.</td></tr>
+<tr class="pick"><td class="c-rank">3</td><td class="c-tick">PSCH</td><td class="c-name">Invesco S&amp;P SmallCap Health Care ETF</td><td class="c-sec">Health</td><td class="pf-pos">+27.0%</td><td class="c-ev">100.6</td><td>47.8</td><td>A</td></tr>
+<tr class="detail" style="display:none"><td colspan="8"><b class="detail-name">Invesco S&amp;P SmallCap Health Care ETF</b><br>PSCH owns small US health care companies, including drug developers and medical service firms.<br>An aging population keeps demand for new treatments growing, and small companies can gain a lot from one successful drug. The fund rose about 27% over the past year and recently took in money at a fast pace for its size. The risk is that small drug companies can fall hard when a trial or approval disappoints.<br><b>Why not picked:</b> Its ETF Score is 47.8, below the 50 a fund needs to be picked.</td></tr>
+<tr class="pick"><td class="c-rank">4</td><td class="c-tick">IDGT</td><td class="c-name">iShares U.S. Digital Infrastructure and Real Estate ETF</td><td class="c-sec">Technology</td><td class="pf-pos">+29.6%</td><td class="c-ev">100.5</td><td>42.8</td><td>B</td></tr>
+<tr class="detail" style="display:none"><td colspan="8"><b class="detail-name">iShares U.S. Digital Infrastructure and Real Estate ETF</b><br>IDGT holds companies that own data centers, cell towers and related digital buildings.<br>Businesses keep moving work online and building artificial intelligence systems, which needs more data center space. Recent coverage put US data center vacancy below 1%, with record leasing at large landlords. The risk is that high interest rates make these property-heavy companies more expensive to finance.<br><b>Why not picked:</b> Barred by 3 risk flags (its outlook leans heavily on AI data center spending and interest rates (dependence 0.35, above the 0.30 line); a past slide of 28.87%; deep slides happen often (frequency 0.06, above the 0.05 line)). A fund with two or more flags is not picked.</td></tr>
+<tr class="pick"><td class="c-rank">5</td><td class="c-tick">XPH</td><td class="c-name">State Street SPDR S&amp;P Pharmaceuticals ETF</td><td class="c-sec">Health</td><td class="pf-pos">+18.0%</td><td class="c-ev">100.1</td><td>44.3</td><td>A</td></tr>
+<tr class="detail" style="display:none"><td colspan="8"><b class="detail-name">State Street SPDR S&amp;P Pharmaceuticals ETF</b><br>XPH holds US pharmaceutical companies in roughly equal weights, so no single drug maker dominates.<br>Medicines for chronic illness sell in good times and bad, and equal weights spread the risk of one patent loss. The fund rose about 18% over the past year. The risk is government pressure on drug prices and competition when patents expire.<br><b>Why not picked:</b> Its ETF Score is 44.3, below the 50 a fund needs to be picked.</td></tr>
+<tr class="pick hm-extra"><td class="c-rank">6</td><td class="c-tick">IMCB</td><td class="c-name">iShares Morningstar Mid-Cap ETF</td><td class="c-sec">Mid-Cap Blend</td><td class="pf-pos">+16.9%</td><td class="c-ev">99.8</td><td>80.7</td><td>A</td></tr>
+<tr class="detail hm-extra" style="display:none"><td colspan="8"><b class="detail-name">iShares Morningstar Mid-Cap ETF</b><br>IMCB owns mid-sized U.S. companies, weighted by the value of shares available to the public, for a very low fee.<br>Mid-sized firms sit between giant and small, often established enough to endure a correction but still able to grow. Money has been drifting in, about $38 million over the last month, without any single story driving the fund. A deeper market fall would still pull it down with the rest.<br><b>Why not picked:</b> The list already holds 2 picks in its group (Mid-cap): VFVA (ETF Score 60.7) and CVMC (ETF Score 60.0), which is the limit.</td></tr>
+<tr class="pick hm-extra"><td class="c-rank">7</td><td class="c-tick">BBRE</td><td class="c-name">JPMorgan BetaBuilders MSCI U.S. REIT ETF</td><td class="c-sec">Real Estate</td><td class="pf-pos">+16.4%</td><td class="c-ev">99.7</td><td>64.1</td><td>A</td></tr>
+<tr class="detail hm-extra" style="display:none"><td colspan="8"><b class="detail-name">JPMorgan BetaBuilders MSCI U.S. REIT ETF</b><br>BBRE is a portfolio of about 100 US real estate investment trusts, the companies that own apartments, warehouses, stores and offices.<br>Rent from many property types is steadier than income from one building, and real estate can hold up when growth slows. The fund rose about 16% over the past year. The risk is that high interest rates raise borrowing costs and pressure property values.<br><b>Why not picked:</b> It holds much the same stocks as FREL (42% overlap), so the fund ranked ahead of it was kept.</td></tr>
+<tr class="pick hm-extra"><td class="c-rank">8</td><td class="c-tick">USRT</td><td class="c-name">iShares Core U.S. REIT ETF</td><td class="c-sec">Real Estate</td><td class="pf-pos">+16.9%</td><td class="c-ev">99.5</td><td>69.4</td><td>A</td></tr>
+<tr class="detail hm-extra" style="display:none"><td colspan="8"><b class="detail-name">iShares Core U.S. REIT ETF</b><br>iShares&#x27; REIT fund (USRT) holds US real estate investment trusts: landlords of apartments, warehouses, shops and offices that pay out most of their rent as income.<br>Warehouse and apartment landlords keep collecting rent through most downturns, and the fund is up about 17% over the past year as property income held up. Investors have added about 546 million dollars to the fund this year. The risk is interest rates: with safe bonds paying near 5%, property funds must compete hard for investors, and more Fed hikes would make that worse.<br><b>Why not picked:</b> Passed every quality and risk check, but the pick slots go to the funds ranked highest on expected return and blowup risk, and this one ranked 11 of 72 on that ranking. Its ranked-return index is 99.5; the lowest pick, DIVB, came in at 99.4.</td></tr>
+<tr class="pick hm-extra"><td class="c-rank">9</td><td class="c-tick">GRPM</td><td class="c-name">Invesco S&amp;P MidCap 400 GARP ETF</td><td class="c-sec">Small Blend</td><td class="pf-pos">+17.9%</td><td class="c-ev">99.5</td><td>45.3</td><td>A</td></tr>
+<tr class="detail hm-extra" style="display:none"><td colspan="8"><b class="detail-name">Invesco S&amp;P MidCap 400 GARP ETF</b><br>GRPM picks about 60 mid-size US companies that screen well on growth, quality and price.<br>Mid-size companies can grow faster than giants while already having proven businesses. The fund rose about 18% over the past year. The risk is that its growth tilt can fall more when investors turn cautious.<br><b>Why not picked:</b> Its ETF Score is 45.3, below the 50 a fund needs to be picked.</td></tr>
+<tr class="pick hm-extra"><td class="c-rank">10</td><td class="c-tick">IMCV</td><td class="c-name">iShares Morningstar Mid-Cap Value ETF</td><td class="c-sec">Mid-Cap Value</td><td class="pf-pos">+17.8%</td><td class="c-ev">99.5</td><td>75.9</td><td>A</td></tr>
+<tr class="detail hm-extra" style="display:none"><td colspan="8"><b class="detail-name">iShares Morningstar Mid-Cap Value ETF</b><br>IMCV holds mid-size American companies that score as undervalued on Morningstar&#x27;s measures, the value corner of the mid-cap market.<br>Mid-cap value sits where the current rotation toward cheaper stocks is landing, without the fragility that comes with the smallest companies. The risks are the group&#x27;s sensitivity to the economic cycle and its heavy weight in financial companies, plus the standing value risk: if growth stocks retake the lead, this style lags.<br><b>Why not picked:</b> The list already holds 2 picks in its group (Mid-cap): VFVA (ETF Score 60.7) and CVMC (ETF Score 60.0), which is the limit.</td></tr>
+</table></div>
+<div class="hm-more"><button class="sbtn hm-toggle" id="hm-toggle-3" data-pl="pl3" data-n="10">Show all 10 ↓</button></div>
+<p class="pf-sub mint-hint">Tap a row to expand its thesis and why it was not picked. Click a column name to sort.</p></div></div>
+
+
+<div class="note">
+<p><b>About Mint.</b> Mint looks for American stocks and funds that have
+already proven themselves over the past year and in the most recent
+months, then asks which are most likely to keep doing well over the next
+year, even if the market dips along the way. The philosophy: guard
+against big losses, judge each pick by the year ahead rather than a rough
+month, and look past recent gains to whether the business is built to
+last. If nothing clears the bar, the slot stays empty: every pick earns
+its place.</p>
+<p class="stages-head">How it works, in three stages:</p>
+<p><b>Find strength.</b> Hard checks on the raw numbers come first: names
+whose price has run past what analysts think they are worth, or whose own
+filings show warning patterns, are barred before research starts. The
+rest are screened for strength over the past year and recent months, and
+scored on the quality of the business and the steadiness of the ride.</p>
+<p><b>Question the story.</b> Survivors get researched: the news behind
+each name, not just the numbers. How much of the story depends on things
+outside the company&apos;s control, like wars, hype, or one-time
+windfalls? That dependence is researched and recorded for every name. Either
+way, how likely is the strength to continue, and how much do we
+trust our read?</p>
+<p><b>Weigh the odds.</b> Each stock gets one honest number: its expected
+return, what we think it might gain over the next year, good signs weighed
+against warning signs. It is a judgment, not a promise; its job is
+comparison, so only the best odds make the cut. Funds are ranked by
+their Expected Ranked Return, an index where 100 is the average fund
+in its group. Each fund also gets a grade, the ETF Score, based
+mostly on cost, and partly on how calmly and steadily the fund has
+behaved, and a fund needs a score of 50 or more to be eligible.</p>
+<p>Mint is built around a simple idea: find strength, question the story,
+weigh the odds, and only make room for what earns it.</p>
+<p class="fineprint">Not financial advice. Past performance doesn&apos;t
+predict future returns. Also: there are gremlins that have control over
+the markets. They hate you personally, and they do the exact opposite of
+your buys and sells purely to spite you. Invest accordingly.</p>
+</div>
+<script>
+document.querySelectorAll('.sortctl').forEach(function(ctl){
+  var pl = document.getElementById(ctl.getAttribute('data-pl'));
+  if(!pl) return;
+  ctl.querySelectorAll('.sbtn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      ctl.querySelectorAll('.sbtn').forEach(function(b){ b.classList.remove('on'); });
+      btn.classList.add('on');
+      var k = btn.getAttribute('data-k');
+      var rows = Array.prototype.slice.call(pl.querySelectorAll('.row'));
+      rows.sort(function(a, b){
+        var va = parseFloat(a.getAttribute('data-' + k));
+        var vb = parseFloat(b.getAttribute('data-' + k));
+        va = isNaN(va) ? -Infinity : va;
+        vb = isNaN(vb) ? -Infinity : vb;
+        return vb - va;
+      });
+      rows.forEach(function(r, i){
+        pl.appendChild(r);
+        var rk = r.querySelector('.rank');
+        if(rk) rk.textContent = i + 1;
+      });
+      if(pl.id === 'pl2' || pl.id === 'pl3'){ applyHmLimit(); }
+    });
+  });
+});
+function applyHmLimit(){
+  ['pl2', 'pl3'].forEach(function(pid){
+    var pl = document.getElementById(pid);
+    if(!pl) return;
+    var open = pl.classList.contains('showall');
+    Array.prototype.forEach.call(pl.querySelectorAll('tr.pick'), function(r, i){
+      var hide = !open && i >= 5;
+      r.classList.toggle('hm-extra', hide);
+      var d = r.nextElementSibling;
+      if(d && d.classList.contains('detail')){
+        d.classList.toggle('hm-extra', hide);
+        if(hide) d.style.display = 'none';
+      }
+    });
+  });
+}
+applyHmLimit();
+document.querySelectorAll('.hm-toggle').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var pl = document.getElementById(btn.getAttribute('data-pl'));
+    if(!pl) return;
+    var open = pl.classList.toggle('showall');
+    applyHmLimit();
+    btn.textContent = open ? 'Show fewer ↑'
+      : 'Show all ' + btn.getAttribute('data-n') + ' ↓';
+  });
+});
+// Expandable pick rows: tap a row to reveal its blurb (delegated, so it
+// survives re-sorting). Only rows with a story get the affordance.
+document.querySelectorAll('.picklist').forEach(function(pl){
+  pl.addEventListener('click', function(e){
+    var row = e.target.closest ? e.target.closest('.row.has-blurb') : null;
+    if(!row || !pl.contains(row)) return;
+    row.classList.toggle('open');
+  });
+});
+// Picks tables (2026-12-18): tap row expands thesis; header click
+// sorts best-first, second click flips; detail rows travel.
+document.querySelectorAll('table.mint-table').forEach(function(tbl){
+  tbl.addEventListener('click', function(e){
+    var row = e.target.closest ? e.target.closest('tr.pick') : null;
+    if(!row || !tbl.contains(row)) return;
+    var d = row.nextElementSibling;
+    if(d && d.classList.contains('detail')){
+      d.style.display = d.style.display === 'table-row' ? 'none' : 'table-row';
+    }
+  });
+  var ths = tbl.querySelectorAll('tr:first-child th');
+  ths.forEach(function(th, ci){
+    th.addEventListener('click', function(){
+      var bestAsc = th.getAttribute('data-best') === 'asc';
+      var asc = th.dataset.asc === undefined ? bestAsc : th.dataset.asc === '0';
+      ths.forEach(function(o){ delete o.dataset.asc;
+        o.textContent = o.textContent.replace(/ [▲▼]$/, ''); });
+      th.dataset.asc = asc ? '1' : '0';
+      th.textContent += asc ? ' ▲' : ' ▼';
+      var pairs = [];
+      tbl.querySelectorAll('tr.pick').forEach(function(r){
+        var d = r.nextElementSibling;
+        pairs.push([r, d && d.classList.contains('detail') ? d : null]);
+      });
+      function val(r){
+        var t = r.children[ci].textContent.trim();
+        var rates = {BUY: 3, HOLD: 2, SELL: 1, TERMINATING: 0};
+        if(t in rates) return rates[t];
+        var n = parseFloat(t.replace(/[%$,+]/g, ''));
+        return isNaN(n) ? t.toLowerCase() : n;
+      }
+      pairs.sort(function(a, b){
+        var x = val(a[0]), y = val(b[0]);
+        var c = (typeof x === 'number' && typeof y === 'number')
+          ? x - y : String(x).localeCompare(String(y));
+        return asc ? c : -c;
+      });
+      pairs.forEach(function(p){
+        tbl.appendChild(p[0]);
+        if(p[1]) tbl.appendChild(p[1]);
+      });
+      if(tbl.id === 'pl2' || tbl.id === 'pl3') applyHmLimit();
+    });
+  });
+});
+
+</script>
+</body></html>
