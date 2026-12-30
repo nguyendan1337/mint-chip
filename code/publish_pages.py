@@ -56,6 +56,18 @@ def ensure_deploy_clone():
 
 
 def sync_and_push(date):
+    lock = MAIN_CLONE / ".publish.lock"
+    lock.touch(exist_ok=True)
+    import fcntl
+    fh = open(lock, "w")
+    fcntl.flock(fh, fcntl.LOCK_EX)
+    try:
+        return _sync_and_push_locked(date)
+    finally:
+        fh.close()
+
+
+def _sync_and_push_locked(date):
     ensure_deploy_clone()
     for name in PAGE_FILES:
         src = MAIN_CLONE / name
@@ -185,23 +197,20 @@ def main():
     ap.add_argument("--wait-minutes", type=float, default=12)
     ap.add_argument("--retry-pending", action="store_true")
     args = ap.parse_args()
-    # Serialize with the archive publish lock used by the cron bodies.
-    lock = MAIN_CLONE / ".publish.lock"
-    lock.touch(exist_ok=True)
-    import fcntl
-    with open(lock, "w") as fh:
-        fcntl.flock(fh, fcntl.LOCK_EX)
-        try:
-            if args.retry_pending:
-                return retry_pending(args.wait_minutes)
-            if not args.page or not args.marker:
-                ap.error("--page and --marker are required unless --retry-pending")
-            return publish(args.page, args.marker, args.date,
-                           Path(args.html) if args.html else None,
-                           args.wait_minutes)
-        except Exception as e:
-            print(f"PUBLISH HARD FAILURE: {e}", file=sys.stderr)
-            return 1
+    # Locking lives inside sync_and_push: the publish lock is held only for
+    # the git sync/push, never during the Pages build poll, so a slow GitHub
+    # deploy cannot block archive pushes or the other page's publish.
+    try:
+        if args.retry_pending:
+            return retry_pending(args.wait_minutes)
+        if not args.page or not args.marker:
+            ap.error("--page and --marker are required unless --retry-pending")
+        return publish(args.page, args.marker, args.date,
+                       Path(args.html) if args.html else None,
+                       args.wait_minutes)
+    except Exception as e:
+        print(f"PUBLISH HARD FAILURE: {e}", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":
