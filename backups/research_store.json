@@ -1,7 +1,7 @@
 {
  "meta": {
   "version": 1,
-  "updated": "2026-12-29"
+  "updated": "2026-12-30"
  },
  "tickers": {
   "TWLO": {
@@ -868,16 +868,16 @@
   "NTAP": {
    "assessment": {
     "event_dependence": 0.35,
-    "continuation": 0.62,
+    "continuation": 0.58,
     "confidence": 0.7,
     "risks": [
      "Gross margin contraction 610bp",
      "AI storage order cyclicality",
      "Stock fell despite raise on margin line"
     ],
-    "rationale": "Record Q2 FY27: revenue up 35%, EPS beat, full-year guidance raised about $950M at midpoint on AI and all-flash demand, tempered by gross margin falling to 66.5%. Material news in the last 7 days: no material company news found after the Dec 1 earnings raise.",
-    "assessed_date": "2026-12-16",
-    "news_checked_through": "2026-12-16",
+    "rationale": "Material news in the last 7 days: no material company news found after the Dec 1 earnings raise. Record Q2 FY27 revenue rose 35 percent, EPS beat and full-year guidance was raised about $950M at the midpoint on AI and all-flash demand, with roughly 450 AI and data-lake deals won. Gross margin contraction and AI storage order cyclicality after a very large run cap continuation below the prior level.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -4521,7 +4521,7 @@
    "blurb": {
     "what": "VLUE picks large and mid-sized U.S. value stocks, meaning shares that look cheap next to their fundamentals, from a broad market index.",
     "why": "Investors rotating into cheaper stocks helped it post a strong past year, and value shares tend to hold up better when expensive growth stocks wobble. Money has still been leaving, about $85 million in the last month. One holding near a fifth of the fund makes it a more concentrated bet than the label suggests.",
-    "written_date": "2026-12-29",
+    "written_date": "2026-12-30",
     "based_on_assessment": "2026-12-24"
    }
   },
@@ -8937,16 +8937,16 @@
   "XLV": {
    "assessment": {
     "event_dependence": 0.18,
-    "continuation": 0.48,
+    "continuation": 0.47,
     "confidence": 0.65,
     "risks": [
-     "Concentration in top holdings",
+     "Top-10 concentration about 60%",
      "Healthcare policy risk",
-     "Persistent recent outflows"
+     "Two-way sector-rotation flows"
     ],
-    "rationale": "Material news in the last 7 days: flow coverage showed XLV among the bigger sector outflows again, about $222M in the week ended Dec 11 and about $1.8B out over the past month to Dec 17, after large inflows earlier in the fall. XLV is a large US healthcare sector fund with 61 holdings; defensive earnings support the case, concentration and policy risk temper it, and the two-way flow pattern is typical of sector rotation. No fee, manager, index, closure, sponsor or holdings-shock event was found in the trailing 12 months.",
-    "assessed_date": "2026-12-22",
-    "news_checked_through": "2026-12-22",
+    "rationale": "Material news in the last 7 days: XLV led sector inflows with $776.75M in the week ended Dec 25 after about $1.8B went out in the month to Dec 17, a two-way rotation pattern. XLV is a large US healthcare sector fund with about 62 holdings; defensive earnings support the case while concentration and policy risk temper it. No fee, manager, index, closure, sponsor or holdings-shock event was found in the trailing 12 months.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -8964,8 +8964,8 @@
     "facts_evidence": {
      "big_inflows": [
       {
-       "title": "Weekly ETFs: Health Care Select Sector SPDR Fund XLV recorded $430.81 million in inflows, among the biggest sector inflows, week ended Nov 6 2026",
-       "date": "2026-11-10"
+       "title": "Weekly ETFs: Health Care Select Sector SPDR Fund XLV recorded $776.75M in inflows, largest sector inflow, week ended Dec 25 2026",
+       "date": "2026-12-29"
       }
      ],
      "big_outflows": [
@@ -10269,16 +10269,16 @@
   "COP": {
    "assessment": {
     "event_dependence": 0.5,
-    "continuation": 0.52,
+    "continuation": 0.48,
     "confidence": 0.6,
     "risks": [
      "Earnings are geared to oil and gas prices inflated by the US-Iran war; a ceasefire or supply normalization cuts realized prices",
      "An unsolicited offer for the Norway assets is undecided",
      "Willow and other long-cycle projects keep capital intensity high until the 2029 free-cash-flow inflection"
     ],
-    "rationale": "Material news in the last 7 days: no new material company news found; crude has fallen sharply from October war-driven highs, with Brent near $90 in early December coverage. Q3 adjusted EPS beat on higher realized prices, the ordinary dividend was raised 11% to $0.93, and management targets returning 45% of 2026 operating cash flow, with the Norway and Teesside sale to Var Energi expected to close by Q1 2027. The machine is excellent, but half the thesis is the oil price, so dependence is high and continuation is trimmed as prices normalize. Buyback executions under the long-standing authorization do not count as a new program.",
-    "assessed_date": "2026-12-22",
-    "news_checked_through": "2026-12-22",
+    "rationale": "Material news in the last 7 days: no new material company news found; crude has fallen from October war-driven highs with WTI below $80 by Dec 18 in coverage. Q3 adjusted EPS beat on higher realized prices, the ordinary dividend was raised 11 percent to $0.93, and the Norway and Teesside sale to Var Energi is expected to close by Q1 2027. The operating machine is excellent but half the thesis is the oil price, so dependence is high and continuation sits below one half as prices normalize.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -10315,9 +10315,9 @@
     "news_sweep": null,
     "coder": "mint-chip-daily",
     "mech_prefill": {
-     "raw": "COP: dividend_up_mech=1 (div_ttm=3.3, prior=2.92, src=declared_q) big_acq_5pct=None (acq/assets=None, src=None) as filed 2026-11-05",
      "dividend_up_mech": 1,
-     "big_acq_5pct": null
+     "big_acq_5pct": null,
+     "raw": "COP: dividend_up_mech=1 (div_ttm=3.3, prior=2.92, src=declared_q) big_acq_5pct=None (acq/assets=None, src=None) as filed 2026-11-05"
     },
     "fact_retractions": null,
     "deal_details": null,
@@ -10495,15 +10495,14 @@
   "IUS": {
    "assessment": {
     "event_dependence": 0.09,
-    "continuation": 0.52,
+    "continuation": 0.53,
     "confidence": 0.65,
     "risks": [
-     "Fundamental weighting can lag when mega-cap growth leads",
-     "Broke below its 200-day moving average Dec 15-16 before rebounding"
+     "fundamental weighting can lag mega-cap growth leadership"
     ],
-    "rationale": "Material news in the last 7 days: the bad trigger found no thesis break as IUS crossed above its 50-day average Dec 24 paid its quarterly distribution Dec 28 and Dec 22 coverage showed assets up about 50% in 2026 past $1B. That asset growth now codes big_inflows for the diversified United States fundamental-weighted fund. No fee manager index closure sponsor or holdings-shock event was found.",
-    "assessed_date": "2026-12-28",
-    "news_checked_through": "2026-12-28",
+    "rationale": "Material news in the last 7 days: none fund-specific beyond routine distribution payment Dec 28; the bad news trigger headlines were broad market selloff coverage with no IUS thesis break found. Diversified US fundamental-weighted fund of about 532 names at 0.19% fee; Dec 22 coverage showed assets up about 50% in 2026 past $1B which codes big_inflows. No fee manager index closure sponsor or holdings-shock event was found.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -10521,29 +10520,14 @@
     "facts_evidence": {
      "big_inflows": [
       {
-       "title": "IUS assets rose 50.32% in 2026 through Dec 18 crossing $1 billion",
+       "title": "Five Fundamental ETFs Post Strong AUM Growth in 2026: IUS assets up 50.32% past $1 billion",
        "date": "2026-12-22"
       }
      ]
     },
     "news_sweep": "searched",
     "coder": "mint-chip-daily",
-    "mech_prefill": {
-     "ticker": "IUS",
-     "cik": null,
-     "as_of": "2026-12-28",
-     "dividend_up_mech": null,
-     "div_ttm": null,
-     "div_ttm_prior": null,
-     "div_source": null,
-     "big_acq_5pct": null,
-     "acq_assets_ratio": null,
-     "acq_ttm": null,
-     "acq_source": null,
-     "mech_filed": null,
-     "mech_period_end": null,
-     "note": "not in mechanical facts file"
-    },
+    "mech_prefill": null,
     "fact_retractions": null,
     "deal_details": null,
     "verified_event": null,
@@ -10780,16 +10764,16 @@
   "IYH": {
    "assessment": {
     "event_dependence": 0.22,
-    "continuation": 0.48,
+    "continuation": 0.47,
     "confidence": 0.65,
     "risks": [
-     "Eli Lilly about 15.6% of fund",
-     "crowded defensive rotation after November record",
-     "sector multiple near decade high"
+     "Eli Lilly about 15.7% of fund, top 10 about 58%",
+     "Crowded defensive rotation after record healthcare inflows",
+     "Sector multiple near decade high"
     ],
-    "rationale": "US healthcare sector fund, top-10 about 59% with Lilly the dominant weight, so single-theme and drug-policy sensitivity is real though diversified across 100-plus names. Healthcare was 2026's shelter with five straight months of US healthcare ETP inflows from June and IYH 6-month net flows near $981M, but the fund sits about 6% below its early-November peak and the sector trades near its richest multiple in a decade; base-rate discipline keeps continuation below one half. News check through 2026-12-22: no material fund-specific news in the last 7 days beyond routine distributions and flow reports.",
-    "assessed_date": "2026-12-22",
-    "news_checked_through": "2026-12-22",
+    "rationale": "Material news in the last 7 days: none fund-specific beyond continued inflows, about $413M net in the 30 days to Dec 29 (8.4% of fund size). IYH is a US healthcare sector fund where Lilly's dominant weight makes single-theme and drug-policy sensitivity real though diversified across about 106 names; healthcare was 2026's shelter and the fund sits about 4% below its November peak, so base-rate discipline keeps continuation below one half. No fee, manager, index, closure, sponsor or holdings-shock event was found in the trailing 12 months.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -10807,8 +10791,8 @@
     "facts_evidence": {
      "big_inflows": [
       {
-       "title": "The biggest health care ETF beat the S&P 500 by 13 percentage points in 2026 (BlackRock: five straight months of inflows into U.S. health care ETPs June-October)",
-       "date": "2026-12-14"
+       "title": "IYH had net inflows of $413M in the 30 days to Dec 29, 2026, 8.4% of fund size (etf.net)",
+       "date": "2026-12-29"
       }
      ]
     },
@@ -10920,7 +10904,7 @@
    "blurb": {
     "what": "Eli Lilly makes medicines for diabetes and obesity, including Mounjaro and Zepbound, along with cancer and other treatments.",
     "why": "Demand for its diabetes and weight treatments is still exceptional, with third-quarter revenue up about 39% and another approval added in December. A new competing drug from Novo Nordisk, approved December 17, is the first real test of that lead. Falling realized prices and heavy reliance on a few drugs are the risks to watch.",
-    "written_date": "2026-12-29",
+    "written_date": "2026-12-30",
     "based_on_assessment": "2026-12-24"
    }
   },
@@ -11018,22 +11002,22 @@
   "FDL": {
    "assessment": {
     "event_dependence": 0.1,
-    "continuation": 0.52,
+    "continuation": 0.5,
     "confidence": 0.65,
     "risks": [
      "0.43% fee",
-     "top-10 about 51% of assets",
-     "high-yield screen can hold value traps"
+     "Top 10 about 51% of assets; top holdings Pfizer, Chevron, Altria and Verizon all hit stock-specific problems in mid-December",
+     "High-yield screen can hold value traps"
     ],
-    "rationale": "Diversified US dividend-leaders fund; dividend ETFs took in $43B in the year to Oct 31 2026 and FDL itself added about $210M on Dec 18 alone with roughly $1.45B of 1-year net flows. Yield near 4% supports continuation, offset by a 0.43% fee and concentrated top holdings; scored near the base rate rather than extrapolating the dividend bid. News check through 2026-12-22: no material fund-specific news in the last 7 days beyond routine distributions and flow reports.",
-    "assessed_date": "2026-12-22",
-    "news_checked_through": "2026-12-22",
+    "rationale": "Material news in the last 7 days: no fund-level event; the bad news trigger traces to mid-December top-holding hits (Pfizer's soft 2027 guidance, Chevron sliding with crude, Altria's rejected Imperial Brands bid, a Verizon downgrade) rather than anything at the fund. Flows whipsawed: +$210M on Dec 18 then -$185M on Dec 21, with about $159M net in over 30 days. A diversified US dividend-leaders fund yielding near 4% supports continuation near the base rate, offset by the 0.43% fee and concentrated top holdings. No fee, manager, index, closure, sponsor or holdings-shock event was found in the trailing 12 months.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
     "facts": {
      "big_inflows": 1,
-     "big_outflows": 0,
+     "big_outflows": 1,
      "fee_cut": 0,
      "fee_hike": 0,
      "manager_change": 0,
@@ -11047,6 +11031,12 @@
       {
        "title": "Daily ETF Flows Report: Dec 18, 2026 (FDL +$210m, 2.6% of assets)",
        "date": "2026-12-18"
+      }
+     ],
+     "big_outflows": [
+      {
+       "title": "Daily ETF Flows Report: Dec 21, 2026 (FDL -$185m, -2.2% of assets)",
+       "date": "2026-12-21"
       }
      ]
     },
@@ -11490,7 +11480,7 @@
    "blurb": {
     "what": "DIVB selects U.S. companies that return cash to shareholders through dividends or share buybacks, with each company capped in size.",
     "why": "Companies handing cash back tend to be mature and profitable, a useful trait when markets are nervous. It gained about 32% over the past year and drew about $467 million in the month to December 21. That popularity also means some buyers may be chasing a strong run.",
-    "written_date": "2026-12-29",
+    "written_date": "2026-12-30",
     "based_on_assessment": "2026-12-24"
    }
   },
@@ -12581,10 +12571,10 @@
     "assessed_by": "mint-chip-daily"
    },
    "blurb": {
-    "what": "Apple designs and sells iPhones, Mac computers, iPads, watches, earbuds and accessories worldwide. It also runs services such as the App Store, cloud storage, support plans and advertising.",
-    "why": "Owners keep buying services and eventually replace phones they use every day, which gives Apple a steadier base than most technology names in a falling market. iPhone sales rose 17% in the September quarter, and December quarter revenue is guided up 7% to 10%. Rising memory chip costs are squeezing profit margins and could delay some phone production into 2027.",
-    "written_date": "2026-12-25",
-    "based_on_assessment": "2026-12-19"
+    "what": "Apple sells iPhones, Macs, iPads and wearables, plus services like iCloud, Apple Music and the App Store.",
+    "why": "Hundreds of millions of loyal users keep upgrading devices and paying monthly for services, which steadies revenue between product cycles. Analysts have been raising their targets even though memory chip costs are squeezing hardware margins near term. The risk is that higher component costs and slower iPhone growth eat into profits if prices cannot rise to match.",
+    "written_date": "2026-12-30",
+    "based_on_assessment": "2026-12-28"
    }
   },
   "RGA": {
@@ -12804,9 +12794,9 @@
      "Production growth fading; further gains depend on prices",
      "Incoming CFO transition"
     ],
-    "rationale": "Material news in the last 7 days: renewed Strait of Hormuz ship attacks lifted Brent to about $92 and WTI to about $83 on Dec 22, near two-week highs, after both benchmarks touched early-August lows last week. Q3 brought record volumes, a $4.87 adjusted EPS beat, $2.2B free cash flow, an 8% regular dividend raise to $1.10, and the board doubled the buyback authorization to $20B in May 2026. Operations are excellent but the run rate rests on war-elevated crude, so continuation stays below one half.",
-    "assessed_date": "2026-12-22",
-    "news_checked_through": "2026-12-22",
+    "rationale": "Material news in the last 7 days: no new EOG operating release; crude stayed war-elevated after the Dec 22 Hormuz-driven jump, with Brent settling at $90.80 and WTI at $80.93 on Dec 24, and the CFO handover to Jeffrey Hibbard takes effect Jan 1. Q3 brought record volumes, a $4.87 adjusted EPS beat, $2.2B free cash flow, an 8% regular dividend raise to $1.10, and the board doubled the buyback authorization to $20B in May 2026. Operations are excellent but the run rate rests on elevated crude against a forecast 2027 surplus, so continuation stays below one half.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -12840,7 +12830,7 @@
       },
       {
        "title": "MECH CHECK: mech=0 coded=1 - trailing declared comparison includes prior special dividends and predates the Nov 5 2026 8% regular dividend raise",
-       "date": "2026-12-22"
+       "date": "2026-12-30"
       }
      ],
      "sector_tailwind": [
@@ -12854,11 +12844,8 @@
     "coder": "mint-chip-daily",
     "mech_prefill": {
      "dividend_up_mech": 0,
-     "div_ttm": 3.06,
-     "prior": 3.88,
-     "src": "declared_q",
      "big_acq_5pct": 0,
-     "as_filed": "2026-11-05"
+     "raw": "EOG: dividend_up_mech=0 (div_ttm=3.06, prior=3.88, src=declared_q) big_acq_5pct=0 (acq/assets=-0.0002490469166075, src=ytd) as filed 2026-11-05"
     },
     "fact_retractions": [
      {
@@ -12914,16 +12901,16 @@
   "MAR": {
    "assessment": {
     "event_dependence": 0.26,
-    "continuation": 0.56,
+    "continuation": 0.55,
     "confidence": 0.68,
     "risks": [
      "Rich valuation after a strong run; analyst downgrade on valuation",
      "Planned leadership transitions in technology and commercial roles",
      "Travel demand sensitivity to a downturn"
     ],
-    "rationale": "Material news in the last 7 days: on Dec 16 Marriott announced Drew Pinto will retire as chief revenue and technology officer, splitting his role between Naveen Manga (technology) and Lucy Werner (commercial), both internal promotions with Pinto staying through February 2027; this is a planned transition, not upheaval. Q3 adjusted EPS beat, global RevPAR rose 6.5%, 2026 guidance was raised to 4.5-5% RevPAR growth and $12.07-$12.14 adjusted EPS with at least $4.8B of capital returns, and the quarterly dividend was raised 9% to $0.73. The Aug 2025 buyback expansion is outside the 12-month window so buyback stays 0.",
-    "assessed_date": "2026-12-22",
-    "news_checked_through": "2026-12-22",
+    "rationale": "Material news in the last 7 days: no new material company news found; coverage was routine hotel openings, a Dec 28 corporate-rate verification rollout and analyst target changes. On Dec 16 Marriott announced Drew Pinto will retire as chief revenue and technology officer, splitting his role between Naveen Manga and Lucy Werner, both internal promotions with Pinto staying through February 2027; this is a planned transition, not upheaval. Q3 adjusted EPS beat, global RevPAR rose 6.5%, 2026 guidance was raised to 4.5-5% RevPAR growth and $12.07-$12.14 adjusted EPS with at least $4.8B of capital returns, and the quarterly dividend was raised 9% to $0.73. The Aug 2025 buyback expansion is outside the 12-month window so buyback stays 0.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -12967,11 +12954,8 @@
     "coder": "mint-chip-daily",
     "mech_prefill": {
      "dividend_up_mech": 1,
-     "div_ttm": 2.64,
-     "prior": 2.41,
-     "src": "declared_fy_stale",
      "big_acq_5pct": null,
-     "as_filed": "2026-11-02"
+     "raw": "MAR: dividend_up_mech=1 (div_ttm=2.64, prior=2.41, src=declared_fy_stale) big_acq_5pct=None (acq/assets=None, src=None) as filed 2026-11-02"
     },
     "fact_retractions": null,
     "deal_details": null,
@@ -13368,12 +13352,11 @@
     "confidence": 0.65,
     "risks": [
      "0.59% fee",
-     "small-cap free-cash-flow screen turnover about 130%",
-     "net outflows over past year despite strong returns"
+     "small-cap drawdown risk"
     ],
-    "rationale": "US small-cap free-cash-flow screened fund, about 200 holdings, top-10 near 20%. Strong past-year return near 24% but money has left on net over the year (about $710M) with only small recent monthly inflows, so no big-flow fact is coded. Quality small-value tilt supports continuation modestly above base rate; fee and turnover cap it. News check through 2026-12-22: no material fund-specific news in the last 7 days beyond routine distributions and flow reports.",
-    "assessed_date": "2026-12-22",
-    "news_checked_through": "2026-12-22",
+    "rationale": "Material news in the last 7 days: Dec 28 Seeking Alpha review looked back on a big free-cash-flow year citing cheap valuation against recession risk in consumer-heavy holdings; no fund event. US small-cap free-cash-flow screened fund of about 200 names up roughly 24% in a year; recent monthly inflows are small relative to assets after earlier net outflows so no big-flow fact is coded. No fee manager index closure sponsor or holdings-shock event was found.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -13536,16 +13519,16 @@
   "TGTX": {
    "assessment": {
     "event_dependence": 0.5,
-    "continuation": 0.58,
+    "continuation": 0.55,
     "confidence": 0.63,
     "risks": [
      "Single marketed drug concentration in Briumvi",
      "Subcutaneous Briumvi Phase 3 topline due around year-end",
      "Raised guidance requires a sharp Q4 sales step-up"
     ],
-    "rationale": "Material news in the last 7 days: no material news found; December coverage recapped Briumvi momentum and the FDA-accepted single-infusion sBLA with a July 10 2027 PDUFA date. Briumvi US sales rose 52% in Q3, a 14th straight sequential gain, and full-year guidance was raised to about $1B global revenue. Commercial momentum is genuinely strong, but the thesis rests on one drug, a subcutaneous Phase 3 topline due around year-end or early 2027, and a sharp Q4 step-up, so dependence stays high and continuation is trimmed.",
-    "assessed_date": "2026-12-22",
-    "news_checked_through": "2026-12-22",
+    "rationale": "Material news in the last 7 days: no material news found and no subcutaneous Briumvi Phase 3 topline had been reported; December coverage recapped Briumvi momentum and the FDA-accepted single-infusion sBLA with a July 10 2027 PDUFA date. Briumvi US sales rose 52 percent in Q3, a 14th straight sequential gain, and full-year guidance was raised to about $1B global revenue. Commercial momentum is strong but the thesis rests on one drug and an imminent Phase 3 readout, so dependence stays high.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -13588,9 +13571,9 @@
     "news_sweep": null,
     "coder": "mint-chip-daily",
     "mech_prefill": {
-     "raw": "TGTX: dividend_up_mech=0 (div_ttm=0.0, prior=0.0, src=none) big_acq_5pct=None (acq/assets=None, src=None) as filed 2026-11-09",
      "dividend_up_mech": 0,
-     "big_acq_5pct": null
+     "big_acq_5pct": null,
+     "raw": "TGTX: dividend_up_mech=0 (div_ttm=0.0, prior=0.0, src=none) big_acq_5pct=None (acq/assets=None, src=None) as filed 2026-11-09"
     },
     "fact_retractions": null,
     "deal_details": null,
@@ -13770,7 +13753,7 @@
    "blurb": {
     "what": "FHLC gathers U.S. health care companies, from drugmakers to insurers and equipment firms.",
     "why": "People need medicine and care in every economy, which makes health care steadier when markets fall. It has had a solid past year with no fund-specific trouble. Heavy weight in large drug companies means drug pricing and trial news can still move it.",
-    "written_date": "2026-12-29",
+    "written_date": "2026-12-30",
     "based_on_assessment": "2026-12-24"
    }
   },
@@ -16230,17 +16213,18 @@
   },
   "PACS": {
    "assessment": {
-    "event_dependence": 0.38,
-    "continuation": 0.55,
-    "confidence": 0.55,
+    "event_dependence": 0.4,
+    "continuation": 0.53,
+    "confidence": 0.53,
     "risks": [
-     "Ongoing government investigations and internal-control material weaknesses",
-     "Integration of 78 recently acquired facilities",
+     "Ongoing DOJ and SEC investigations and internal-control material weaknesses",
+     "Proposed CMS CRUSH rule could restrict ownership-change enrollment",
+     "Integration of 70-plus facilities closed in 2026",
      "Medicare reimbursement and labor costs"
     ],
-    "rationale": "Material news in the last 7 days: no material company news found beyond insider sale filings by a director. Q3 revenue rose 11.5%, adjusted EPS beat, and management raised full-year guidance a third time while restarting acquisitions in Florida and Texas; GAAP EPS missed consensus. Occupancy and skilled mix are improving and leverage is low, but unresolved government investigations, control remediation due by year-end, and rapid deal integration cap confidence.",
-    "assessed_date": "2026-12-22",
-    "news_checked_through": "2026-12-22",
+    "rationale": "Material news in the last 7 days: law-firm investigation notices on Dec 28 and Dec 30 recycle the 2024 billing allegations and fiduciary-duty claims without new company facts, while the Dec 3 conference appearance addressed the proposed CMS CRUSH rule and ongoing DOJ and SEC investigations. Q3 revenue rose 11.5%, adjusted EPS beat, and management raised full-year guidance a third time while restarting acquisitions; GAAP EPS missed consensus. Occupancy and skilled mix are improving and leverage is low, but unresolved investigations, control remediation, CRUSH exposure given the acquisition cadence, and rapid deal integration cap confidence.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -16287,21 +16271,17 @@
      ],
      "dividend_up": [
       {
-       "title": "MECH CHECK: mech=None coded=0, mechanical series is totals-only and no recurring dividend was found",
-       "date": "2026-12-14"
-      },
-      {
-       "title": "MECH CHECK: mech=None coded=0 - mechanical series is totals-only and no recurring dividend was found",
-       "date": "2026-12-22"
+       "title": "MECH CHECK: mech=None coded=0 - mechanical file has totals only and no recurring dividend found",
+       "date": "2026-12-30"
       }
      ]
     },
     "news_sweep": null,
     "coder": "mint-chip-daily",
     "mech_prefill": {
-     "raw": "PACS: dividend_up_mech=None (div_ttm=None, prior=None, src=totals_only) big_acq_5pct=None (acq/assets=None, src=None) as filed 2026-11-03",
      "dividend_up_mech": null,
-     "big_acq_5pct": null
+     "big_acq_5pct": null,
+     "raw": "PACS: dividend_up_mech=None (div_ttm=None, prior=None, src=totals_only) big_acq_5pct=None (acq/assets=None, src=None) as filed 2026-11-03"
     },
     "fact_retractions": null,
     "deal_details": null,
@@ -17134,9 +17114,9 @@
      "cyberattack investigation and regulator inquiries",
      "rate filings cutting auto prices"
     ],
-    "rationale": "Material news in the last 7 days: on Dec 17 Allstate authorized a new $5B share repurchase program through Dec 31, 2028, starting after the current $4B program completes in December, and reported November gross catastrophe losses of $40M more than offset by $163M of Eaton wildfire subrogation for a $123M net benefit; the good news trigger is structural capital return plus a one-time subrogation gain, not a thesis change. The Dec 15 8-K on AI-driven cyberattacks disrupting service and sales from Nov 23, with regulators inquiring, keeps customer and regulatory facts coded. Underwriting and buybacks support continuation just above one half, capped by catastrophe and cyber uncertainty.",
-    "assessed_date": "2026-12-22",
-    "news_checked_through": "2026-12-22",
+    "rationale": "Material news in the last 7 days: none new found beyond follow-on coverage of the Dec 17 $5B buyback authorization and the Dec 15 disclosure of AI-driven cyberattacks that disrupted customer and agent systems from Nov 23, with a proposed class action filed Dec 18 and regulators inquiring. November catastrophe losses were more than offset by Eaton wildfire subrogation. Underwriting and capital return support continuation just above one half, capped by catastrophe volatility and the unresolved cyber investigation.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -17614,16 +17594,16 @@
   "DG": {
    "assessment": {
     "event_dependence": 0.34,
-    "continuation": 0.55,
+    "continuation": 0.52,
     "confidence": 0.64,
     "risks": [
      "FTC and 30 states sued Oct 26 over shelf-versus-register pricing, seeking injunction, monetary relief and penalties",
      "Guidance includes about $0.25 per share of one-off tariff refund benefit",
      "Planned CEO transition to JJ Fleeman on Jan 1, 2027"
     ],
-    "rationale": "Material news in the last 7 days: no new material company news found after the Dec 3 Q3 report; the FTC case page shows the pricing lawsuit pending with a Jan 19 2027 response deadline. Q3 EPS beat, full-year EPS guidance was raised and traffic rose for a sixth straight quarter, but the FTC and 30-state shelf-versus-register pricing lawsuit is a genuine regulatory overhang and part of guidance is a one-off tariff refund. The planned Jan 1 CEO transition to JJ Fleeman is orderly succession, not coded as management upheaval.",
-    "assessed_date": "2026-12-22",
-    "news_checked_through": "2026-12-22",
+    "rationale": "Material news in the last 7 days: no new material company news found; the FTC pricing lawsuit remains pending with a Jan 19 2027 response deadline and the planned Jan 1 CEO transition to JJ Fleeman is orderly succession. Q3 EPS beat, full-year EPS guidance was raised and traffic rose for a sixth straight quarter, but the FTC and 30-state shelf-versus-register pricing lawsuit is a genuine overhang and part of guidance is a one-off tariff refund. Continuation is only modestly above one half.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -17684,9 +17664,9 @@
     "news_sweep": null,
     "coder": "mint-chip-daily",
     "mech_prefill": {
-     "raw": "DG: dividend_up_mech=0 (div_ttm=2.36, prior=2.36, src=paid_q) big_acq_5pct=None (acq/assets=None, src=None) as filed 2026-12-03",
      "dividend_up_mech": 0,
-     "big_acq_5pct": null
+     "big_acq_5pct": null,
+     "raw": "DG: dividend_up_mech=0 (div_ttm=2.36, prior=2.36, src=paid_q) big_acq_5pct=None (acq/assets=None, src=None) as filed 2026-12-03"
     },
     "fact_retractions": null,
     "deal_details": null,
@@ -17698,7 +17678,7 @@
   "HALO": {
    "assessment": {
     "event_dependence": 0.42,
-    "continuation": 0.62,
+    "continuation": 0.6,
     "confidence": 0.6,
     "risks": [
      "Darzalex royalty step-down in 2029",
@@ -17706,9 +17686,9 @@
      "patent litigation with Merck",
      "debt up 51 percent year over year"
     ],
-    "rationale": "Material news in the last 7 days: no new material company news found; the latest material item is the Dec 7 global ENHANZE collaboration and license with AbbVie for multiple immunology targets on undisclosed terms. Q3 revenue rose 39 percent, royalty revenue rose 44 percent to a record, and FY26 guidance was raised Nov 5, with argenx, Incyte and J&J expanding collaborations. The royalty engine is exceptional but concentrated in partner products and patent outcomes, keeping dependence high despite strong continuation.",
-    "assessed_date": "2026-12-22",
-    "news_checked_through": "2026-12-22",
+    "rationale": "Material news in the last 7 days: no new material company news found; the latest material item remains the Dec 7 global ENHANZE collaboration and license with AbbVie for multiple immunology targets on undisclosed terms. Q3 revenue rose 39 percent, royalty revenue rose 44 percent and FY26 guidance was raised Nov 5, with argenx, Incyte and J&J expanding collaborations. The royalty engine is exceptional but concentrated in partner products and patent outcomes, keeping dependence high despite strong continuation.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -18512,21 +18492,21 @@
   "VBR": {
    "assessment": {
     "event_dependence": 0.1,
-    "continuation": 0.48,
+    "continuation": 0.46,
     "confidence": 0.65,
     "risks": [
      "High yields pressure smaller borrowers",
-     "Small-cap value has lagged and sits below its August high"
+     "Small-cap value gave back flows in late December and sits below its August high"
     ],
-    "rationale": "No material fund news in the last 7 days and no flow headline meeting the large or record standard in the trailing 6 months. VBR is a diversified small-cap value basket of about 813 stocks at a 0.05% expense ratio with no single-name event risk. The late-2026 value rotation supports unloved small value, though high yields remain a headwind for smaller borrowers. No fee, manager, index, closure, sponsor or holdings-shock event was found in the trailing 12 months. Continuation is slightly below average.",
-    "assessed_date": "2026-12-22",
-    "news_checked_through": "2026-12-22",
+    "rationale": "Material news in the last 7 days: flow coverage showed VBR losing about $658M in the Dec 21-24 week as growth, total-market and small-cap funds gave back the prior week's inflows. VBR is a diversified small-cap value basket of about 813 stocks at a 0.05% expense ratio with no single-name event risk; the value rotation supports it while high yields remain a headwind for smaller borrowers. No fee, manager, index, closure, sponsor or holdings-shock event was found in the trailing 12 months.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
     "facts": {
      "big_inflows": 0,
-     "big_outflows": 0,
+     "big_outflows": 1,
      "fee_cut": 0,
      "fee_hike": 0,
      "manager_change": 0,
@@ -18535,7 +18515,14 @@
      "sponsor_trouble": 0,
      "holdings_shock": 0
     },
-    "facts_evidence": {},
+    "facts_evidence": {
+     "big_outflows": [
+      {
+       "title": "Weekly net flows Dec 21-24 2026: VBR -$658M as small-cap funds gave back prior-week inflows (The Flow)",
+       "date": "2026-12-27"
+      }
+     ]
+    },
     "news_sweep": "searched",
     "coder": "mint-chip-daily",
     "mech_prefill": null,
@@ -18546,10 +18533,10 @@
     "assessed_by": "mint-chip-daily"
    },
    "blurb": {
-    "what": "VBR holds small U.S. value companies, about 810 stocks that look cheap relative to their fundamentals.",
-    "why": "Unloved small value stocks benefit when investors rotate away from expensive growth names, and that rotation has been running in late 2026. No single company dominates the fund, so one bad earnings report cannot sink it. High borrowing costs remain a headwind for smaller firms while rates stay near 5%.",
-    "written_date": "2026-12-29",
-    "based_on_assessment": "2026-12-22"
+    "what": "VBR holds hundreds of smaller American companies that look cheap relative to their earnings and assets.",
+    "why": "Smaller value stocks have lagged the giant growth names, so this fund buys profitable businesses at lower prices with more room to recover. It spreads money across about 800 stocks, so no single company can sink it. The risk is that smaller companies feel high interest rates more, and money has been leaving the fund in recent weeks.",
+    "written_date": "2026-12-30",
+    "based_on_assessment": "2026-12-30"
    }
   },
   "VYM": {
@@ -18679,7 +18666,7 @@
    "blurb": {
     "what": "State Street's materials fund holds United States companies that make chemicals, metals, packaging and other basic materials.",
     "why": "Building, packaging and manufacturing all need these inputs, and materials shares had already fallen about 12 percent from their November peak before money started returning. Recent weekly flows turned positive again after a record one day outflow. The risk is copper and chemical prices falling if growth slows, which hits these companies first.",
-    "written_date": "2026-12-29",
+    "written_date": "2026-12-30",
     "based_on_assessment": "2026-12-28"
    }
   },
@@ -18755,21 +18742,21 @@
   "IMCV": {
    "assessment": {
     "event_dependence": 0.08,
-    "continuation": 0.55,
+    "continuation": 0.53,
     "confidence": 0.65,
     "risks": [
-     "mid-cap value factor can lag for years",
-     "thin average daily volume"
+     "Mid-cap value factor can lag for years",
+     "Thin average daily volume; flows are lumpy in a $1.3B fund"
     ],
-    "rationale": "Broad US mid-cap value index fund, about 270 holdings, 0.06% fee, largest position under 2%. It took in $100.8M on Dec 17, its largest one-day inflow in 250 sessions at 8.3% of assets, with about $130M over the month. Cheap, diversified factor exposure earns a modestly above-base-rate continuation; no single-event dependence. News check through 2026-12-22: no material fund-specific news in the last 7 days beyond routine distributions and flow reports.",
-    "assessed_date": "2026-12-22",
-    "news_checked_through": "2026-12-22",
+    "rationale": "Material news in the last 7 days: none fund-specific; flows partly reversed, with about $85M out on Dec 21 after the record $100.8M inflow on Dec 17, leaving about $41.5M net in over 30 days. A broad US mid-cap value index fund of about 270 holdings at a 0.06% fee with the largest position under 2% earns a modestly above-base-rate continuation with no single-event dependence. No fee, manager, index, closure, sponsor or holdings-shock event was found in the trailing 12 months.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
     "facts": {
      "big_inflows": 1,
-     "big_outflows": 0,
+     "big_outflows": 1,
      "fee_cut": 0,
      "fee_hike": 0,
      "manager_change": 0,
@@ -18783,6 +18770,12 @@
       {
        "title": "IMCV took in $100.8 million on Dec 17, 2026, its largest one-day inflow in 250 trading days (ETFIQ)",
        "date": "2026-12-18"
+      }
+     ],
+     "big_outflows": [
+      {
+       "title": "IMCV net creations: -$85M on Dec 21, 2026, about 6.5% of assets (issuer daily shares data via Frenzy Capital)",
+       "date": "2026-12-21"
       }
      ]
     },
@@ -19396,12 +19389,12 @@
     "continuation": 0.52,
     "confidence": 0.65,
     "risks": [
-     "New value definition adds growth-like names such as Tesla",
+     "New value definition adds growth-like names such as Tesla at about 3.4%",
      "Value style can lag in growth-led markets"
     ],
-    "rationale": "Material news in the last 7 days: S&P Dow Jones Indices' new value methodology took effect Dec 21, and SPYV holdings now include Berkshire Hathaway at about 3.3% and a larger Tesla weight of about 3.4%, with top-10 concentration up to about 29%. The fund took in about $1.4B over the three months to Dec 10, a large inflow, and remains a diversified large-cap value basket with structurally low single-event dependence. No fee, manager, closure, sponsor or holdings-shock event was found in the trailing 12 months.",
-    "assessed_date": "2026-12-22",
-    "news_checked_through": "2026-12-22",
+    "rationale": "Material news in the last 7 days: none beyond routine trading after S&P Dow Jones Indices' new value methodology took effect Dec 21, putting Berkshire Hathaway at about 3.3% and Tesla at about 3.4% with top-10 concentration near 29%. The fund took in about $1.4B over the three months to Dec 10 and remains a diversified large-cap value basket with structurally low single-event dependence. No fee, manager, closure, sponsor or holdings-shock event was found in the trailing 12 months.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -19848,16 +19841,14 @@
   "GRPM": {
    "assessment": {
     "event_dependence": 0.12,
-    "continuation": 0.52,
+    "continuation": 0.53,
     "confidence": 0.65,
     "risks": [
-     "0.35% fee",
-     "small fund near $560M",
-     "concentrated GARP screen, top-10 about 37%"
+     "concentrated 60-name screen"
     ],
-    "rationale": "S&P MidCap 400 GARP fund, growth-at-a-reasonable-price screen with quality tilt. Flows are small and mixed (about $26M out over the last month, roughly flat over one year), so no big-flow fact. Sensible factor construction earns a near-base-rate continuation; size and fee keep it from scoring higher. News check through 2026-12-22: no material fund-specific news in the last 7 days beyond routine distributions and flow reports.",
-    "assessed_date": "2026-12-22",
-    "news_checked_through": "2026-12-22",
+    "rationale": "No material fund-specific news in the last 7 days beyond the Dec 28 distribution payment. S&P MidCap 400 GARP fund screening for growth at a reasonable price with quality tilt at 0.35% fee; flows are small and mixed with modest recent outflows so no big-flow fact. No fee manager index closure sponsor or holdings-shock event was found.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -20807,7 +20798,7 @@
   "KYN": {
    "assessment": {
     "event_dependence": 0.42,
-    "continuation": 0.44,
+    "continuation": 0.43,
     "confidence": 0.58,
     "risks": [
      "leveraged concentrated closed-end fund",
@@ -20815,9 +20806,9 @@
      "distribution largely return of capital",
      "14 percent discount to NAV can widen"
     ],
-    "rationale": "Material news in the last 7 days: none found beyond the Dec 15 ex-distribution date for the unchanged $0.095 monthly distribution declared Dec 1; NAV was $16.22 versus a $13.93 market price on Dec 21. KYN is a non-diversified leveraged closed-end fund (assessed as stock-kind per bundle) concentrated in energy infrastructure, so continuation is largely an energy and midstream cash-flow call rather than a single-company compounder. The recurring monthly distribution was raised three times in 2026 to $0.095, and insiders bought in the trailing six months, but the estimated 90 percent return-of-capital character and leverage cap the score below one half.",
-    "assessed_date": "2026-12-22",
-    "news_checked_through": "2026-12-22",
+    "rationale": "Material news in the last 7 days: none material found; the fund page showed NAV $16.63 versus $14.30 market price on Dec 29 and the unchanged $0.095 monthly distribution. KYN is a non-diversified leveraged closed-end fund concentrated in energy infrastructure, so continuation is an energy and midstream cash-flow call rather than a single-company compounder. The recurring monthly distribution was raised during 2026 to $0.095 and insiders bought in the trailing six months, but estimated 90 percent return-of-capital character, leverage and a roughly 14 percent NAV discount cap continuation below one half.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -20852,6 +20843,10 @@
       {
        "title": "MECH CHECK: mech=None coded=1 \u2014 mechanical file has no KYN dividend data; recurring monthly distribution raised from $0.080 to $0.095 during 2026",
        "date": "2026-12-22"
+      },
+      {
+       "title": "MECH CHECK: mech=None coded=1 \u2014 mechanical file has no KYN dividend data; recurring monthly distribution raised from $0.080 to $0.095 during 2026",
+       "date": "2026-12-30"
       }
      ]
     },
@@ -21286,16 +21281,15 @@
   "PWV": {
    "assessment": {
     "event_dependence": 0.1,
-    "continuation": 0.5,
+    "continuation": 0.51,
     "confidence": 0.65,
     "risks": [
-     "0.55% fee vs 0.03-0.04% plain value index funds",
-     "only about 53 holdings",
-     "financials about 30%"
+     "0.55% fee steep versus plain value funds",
+     "only about 51 names"
     ],
-    "rationale": "Rules-based large-cap value fund of about 53 names, financials-heavy. Monthly flows are modestly positive (about $29M) and not large enough for a flow fact. Solid past-year return near 17% is offset by a 0.55% fee that is a steep toll versus plain value index funds; continuation at the base rate. News check through 2026-12-22: no material fund-specific news in the last 7 days beyond routine distributions and flow reports.",
-    "assessed_date": "2026-12-22",
-    "news_checked_through": "2026-12-22",
+    "rationale": "No material fund-specific news in the last 7 days beyond the Dec 28 distribution payment. Rules-based US large-cap value fund of about 51 names; monthly flows are modestly positive and not large enough for a flow fact and the fee caps continuation near base rate despite a solid roughly 18% year. No fee manager index closure sponsor or holdings-shock event was found.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -22464,15 +22458,15 @@
   "VDC": {
    "assessment": {
     "event_dependence": 0.15,
-    "continuation": 0.5,
+    "continuation": 0.48,
     "confidence": 0.65,
     "risks": [
-     "Top-heavy in Walmart and Costco",
-     "Defensive staples have already run"
+     "Top-heavy: Walmart and Costco about 26% combined, top 10 about 62%",
+     "Defensive staples already ran about 18% in 2026 and pulled back in December"
     ],
-    "rationale": "No material fund news in the last 7 days; the Dec 18 summary prospectus shows the expense ratio unchanged at 0.09% and no flow headline met the large or record standard in the trailing 6 months (6-month net flows about -$296M on an roughly $8B fund, with recent 1-month inflows). VDC holds about 103 US consumer staples stocks, with Walmart and Costco about 26% combined, so dependence sits at the diversified ceiling for a sector basket. No fee, manager, index, closure, sponsor or holdings-shock event was found in the trailing 12 months. Continuation is around average.",
-    "assessed_date": "2026-12-22",
-    "news_checked_through": "2026-12-22",
+    "rationale": "No material fund news in the last 7 days; the expense ratio remains 0.09% and no flow headline met the large or record standard in the trailing 6 months. VDC holds about 104 US consumer staples stocks with Walmart and Costco about 26% combined, so dependence sits at the diversified ceiling for a sector basket, and after a strong 2026 the continuation score is slightly below average. No fee, manager, index, closure, sponsor or holdings-shock event was found in the trailing 12 months.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -23238,16 +23232,16 @@
   "SBUX": {
    "assessment": {
     "event_dependence": 0.25,
-    "continuation": 0.52,
+    "continuation": 0.53,
     "confidence": 0.62,
     "risks": [
      "Rich valuation near 20-month highs",
      "FY27 revenue guided down about 1% on China deconsolidation",
      "Labor and union uncertainty"
     ],
-    "rationale": "No material company news in the last 7 days; coverage remained valuation and turnaround commentary after the early-December 20-month high. Fiscal Q4 global comparable sales rose 7.2%, FY27 guidance calls for about 4% US comp growth and $3.15-$3.25 adjusted EPS, the quarterly dividend was raised to $0.63 and about $1B of buybacks are planned for FY27. The turnaround is real but much is priced in and reported revenue shrinks on the China joint venture, so continuation is only slightly above even.",
-    "assessed_date": "2026-12-22",
-    "news_checked_through": "2026-12-22",
+    "rationale": "Material news in the last 7 days: on Dec 29 Starbucks outlined a fiscal 2027 food strategy testing pizza-inspired bites, new egg bites and baked goods from January and revamped breakfast sandwiches later in 2027, targeting afternoon sales on a roughly $6B food business. Fiscal Q4 global comparable sales rose 7.2%, FY27 guidance calls for about 4% US comp growth and $3.15-$3.25 adjusted EPS, the quarterly dividend was raised to $0.63 and about $1B of buybacks are planned for FY27. The turnaround is real but much is priced in near highs and reported revenue shrinks on the China joint venture, so continuation is only slightly above even.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -23285,11 +23279,8 @@
     "coder": "mint-chip-daily",
     "mech_prefill": {
      "dividend_up_mech": 1,
-     "div_ttm": 2.49,
-     "prior": 2.45,
-     "src": "declared_fy",
      "big_acq_5pct": 0,
-     "as_filed": "2026-11-12"
+     "raw": "SBUX: dividend_up_mech=1 (div_ttm=2.49, prior=2.45, src=declared_fy) big_acq_5pct=0 (acq/assets=0.0, src=fy) as filed 2026-11-12"
     },
     "fact_retractions": null,
     "deal_details": null,
@@ -23657,7 +23648,7 @@
    "blurb": {
     "what": "VB is a portfolio of small U.S. companies, held in roughly the same proportions as a broad small-company index.",
     "why": "Smaller companies can grow faster when the economy holds up, and money flowed into the small-cap category earlier in December. The basket is very wide, so no single company can sink it. Small balance sheets feel high interest rates first, and rates are still rising.",
-    "written_date": "2026-12-29",
+    "written_date": "2026-12-30",
     "based_on_assessment": "2026-12-24"
    }
   },
@@ -24039,13 +24030,13 @@
     "continuation": 0.55,
     "confidence": 0.65,
     "risks": [
-     "Young fund launched June 2025",
-     "Call writing caps upside",
-     "Small asset base"
+     "0.70% fee",
+     "call writing caps upside",
+     "young fund"
     ],
-    "rationale": "Material news in the last 7 days: the broad market sold off Dec 14-15 (Dow down about 786 points Dec 15) after the Fed's Dec 9 quarter-point hike to 4.00-4.25%, then rebounded Dec 16-17 led by chips; no fund-specific fee, manager, index, closure or sponsor event was found. Horizon's actively managed dividend income ETF holds about 102 large US dividend payers with call writing for income and is up about 19% over one year with a positive three-month return, rare in this batch. Flow data show about $171.8M of net inflows over six months against a roughly $308M asset base, which is large for this fund, so big_inflows is coded; no fee, manager, index or closure event was found.",
-    "assessed_date": "2026-12-17",
-    "news_checked_through": "2026-12-17",
+    "rationale": "No material fund-specific news in the last 7 days beyond the Dec 24 ex-dividend monthly distribution. Actively managed US dividend income fund of about 100-plus large dividend payers with call writing up roughly 22% in a year; 2026 flow coverage showed very large net inflows relative to its small asset base coding big_inflows. No fee manager index closure sponsor or holdings-shock event was found.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -24063,29 +24054,14 @@
     "facts_evidence": {
      "big_inflows": [
       {
-       "title": "DIVN fund flows: 6-month net inflows $171.76M, 1-year $187.68M (ETF Database)",
+       "title": "DIVN fund flows coverage: 6-month net inflows about $172M on a roughly $360M fund",
        "date": "2026-12-02"
       }
      ]
     },
     "news_sweep": null,
     "coder": "mint-chip-daily",
-    "mech_prefill": {
-     "ticker": "DIVN",
-     "cik": null,
-     "as_of": "2026-12-17",
-     "dividend_up_mech": null,
-     "div_ttm": null,
-     "div_ttm_prior": null,
-     "div_source": null,
-     "big_acq_5pct": null,
-     "acq_assets_ratio": null,
-     "acq_ttm": null,
-     "acq_source": null,
-     "mech_filed": null,
-     "mech_period_end": null,
-     "note": "not in mechanical facts file"
-    },
+    "mech_prefill": null,
     "fact_retractions": null,
     "deal_details": null,
     "verified_event": null,
@@ -24435,16 +24411,16 @@
   "NDAQ": {
    "assessment": {
     "event_dependence": 0.31,
-    "continuation": 0.62,
+    "continuation": 0.6,
     "confidence": 0.66,
     "risks": [
      "SEC scrutiny of listing reviews",
      "index fees fall with tech stocks",
      "premium valuation"
     ],
-    "rationale": "Material news in the last 7 days: the bad trigger is entity noise from the Nasdaq index falling on the Cuba strike and chip-export legislation rather than Nasdaq Inc. news and no company thesis break was found. Record 2026 listings and index revenue strength plus the XP Calypso win support continuation while the December SEC microcap listing settlement keeps regulatory_overhang coded. Dividend increase agrees with mech 1.",
-    "assessed_date": "2026-12-28",
-    "news_checked_through": "2026-12-28",
+    "rationale": "Bad trigger re-examined: the trigger headlines were about the Nasdaq index and broad market, not Nasdaq Inc., and no company thesis break was found. Material news in the last 7 days: none material for Nasdaq Inc. found. Record 2026 listings with $264B raised, index strength and the XP Calypso contract win support continuation, while the December SEC microcap listing settlement keeps regulatory_overhang coded and valuation caps the score.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -24503,19 +24479,9 @@
     "news_sweep": "searched",
     "coder": "mint-chip-daily",
     "mech_prefill": {
-     "ticker": "NDAQ",
-     "cik": "0001120193",
-     "as_of": "2026-12-28",
      "dividend_up_mech": 1,
-     "div_ttm": 1.16,
-     "div_ttm_prior": 1.02,
-     "div_source": "declared_q",
      "big_acq_5pct": 0,
-     "acq_assets_ratio": 0.0018920858615515,
-     "acq_ttm": 58000000.0,
-     "acq_source": "ytd",
-     "mech_filed": "2026-10-22",
-     "mech_period_end": "2026-09-30"
+     "raw": "NDAQ: dividend_up_mech=1 (div_ttm=1.16, prior=1.02, src=declared_q) big_acq_5pct=0 (acq/assets=0.0018920858615515, src=ytd) as filed 2026-10-22"
     },
     "fact_retractions": null,
     "deal_details": null,
@@ -24813,7 +24779,7 @@
       }
      ]
     },
-    "news_sweep": "searched",
+    "news_sweep": "found",
     "coder": "mint-chip-daily",
     "mech_prefill": {
      "ticker": "V",
@@ -24839,7 +24805,7 @@
    "blurb": {
     "what": "Visa runs the payment network that moves money between banks when people pay by card, in stores and online.",
     "why": "Card payments keep taking share from cash, and Visa collects a small fee on a huge and growing stream of spending. Revenue rose 15 percent in its last fiscal year and the dividend was raised again. The open risk is the long running swipe fee court case, where a bad ruling could change what merchants pay.",
-    "written_date": "2026-12-29",
+    "written_date": "2026-12-30",
     "based_on_assessment": "2026-12-28"
    }
   },
@@ -24984,19 +24950,67 @@
   },
   "NSC": {
    "assessment": {
-    "event_dependence": 0.2,
-    "continuation": 0.5,
-    "confidence": 0.6,
+    "event_dependence": 0.62,
+    "continuation": 0.47,
+    "confidence": 0.62,
     "risks": [
-     "Freight volumes track industrial cycles",
-     "Operating-ratio execution"
+     "Outcome depends on Surface Transportation Board approval of the Union Pacific merger; 54 responsive applications from rivals and shippers accepted Dec 11",
+     "Shares trade at a double-digit discount to deal value (one Union Pacific share plus $88.82 cash), pricing real blockage or heavy-conditions risk",
+     "Adjusted operating ratio worsened to 65.4% in Q3 as fuel costs jumped; buybacks suspended while the deal is pending"
     ],
-    "rationale": "New assessment Nov 2: Norfolk Southern, the eastern US freight railroad, heads toward a $1.35 dividend record date with routine operating coverage (a Sharonville routing change as work starts) and no thesis-breaking development. Rail volumes track industrial activity, which is steady but not accelerating. No material news in the last 7 days.",
-    "assessed_date": "2026-11-02",
-    "news_checked_through": "2026-11-02",
+    "rationale": "Material news in the last 7 days: none new on the merger docket; US rail traffic rose 11.4% year over year in week 50 with intermodal up 9.8%, and Norfolk Southern intermodal rose just above 10%. The prior assessment understated the central fact: Norfolk Southern agreed in July 2025 to be acquired by Union Pacific, the STB accepted the revised application May 28, 2026 and 54 responsive applications on Dec 11, final briefs are due May 28, 2027 and closing is expected in the second half of 2027, so the thesis is a regulatory decision, not freight operations alone. Q3 adjusted EPS of $3.62 beat consensus with revenue up 13.6%, extending an earnings beat streak, which cushions the downside if the deal fails.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
+    "facts": {
+     "guidance_raised": 0,
+     "guidance_cut": 0,
+     "beat_streak": 1,
+     "miss_recent": 0,
+     "buyback": 0,
+     "insider_buying": 0,
+     "contract_win": 0,
+     "customer_problem": 0,
+     "regulatory_overhang": 1,
+     "management_upheaval": 0,
+     "debt_stress": 0,
+     "dividend_up": 0,
+     "sector_tailwind": 1,
+     "big_acquisition": 0
+    },
+    "facts_evidence": {
+     "beat_streak": [
+      {
+       "title": "Norfolk Southern adjusted EPS beat consensus in each of the last four quarters, Q3 2026 $3.62 vs $3.46 expected",
+       "date": "2026-10-22"
+      }
+     ],
+     "regulatory_overhang": [
+      {
+       "title": "Surface Transportation Board accepted 54 responsive applications in the Union Pacific-Norfolk Southern merger case; final briefs due May 28, 2027",
+       "date": "2026-12-11"
+      }
+     ],
+     "sector_tailwind": [
+      {
+       "title": "US rail traffic up 11.4% year over year in week 50, intermodal up 9.8% (Association of American Railroads via FreightWaves)",
+       "date": "2026-12-23"
+      }
+     ]
+    },
+    "news_sweep": null,
+    "coder": "mint-chip-daily",
+    "mech_prefill": {
+     "dividend_up_mech": 0,
+     "big_acq_5pct": null,
+     "raw": "NSC: dividend_up_mech=0 (div_ttm=5.4, prior=5.4, src=declared_q) big_acq_5pct=None (acq/assets=None, src=None) as filed 2026-10-22"
+    },
+    "fact_retractions": null,
+    "deal_details": null,
+    "verified_event": null,
+    "dep_event": "Surface Transportation Board decision on the Union Pacific merger",
     "assessed_by": "mint-chip-daily"
    }
   },
@@ -25390,13 +25404,13 @@
     "continuation": 0.42,
     "confidence": 0.65,
     "risks": [
-     "0.53% fee for 50-stock equal-weight basket",
-     "persistent net outflows",
-     "lagged large-blend peers over past year"
+     "0.53% fee for a 50-stock equal-weight basket",
+     "Persistent net outflows, about $1.04B over one year",
+     "Lagged large-blend peers over past year"
     ],
-    "rationale": "Equal-weighted US capital-strength basket of about 50 names. Flows are leaving: about $227M estimated net outflows in the month to Dec 8 and roughly $1.04B over one year, assets down from $8.05B at end-2025 to about $7.6B. A 0.53% fee against plain large-blend alternatives plus weak relative returns puts continuation below the base rate. News check through 2026-12-22: no material fund-specific news in the last 7 days beyond routine distributions and flow reports.",
-    "assessed_date": "2026-12-22",
-    "news_checked_through": "2026-12-22",
+    "rationale": "No material fund news in the last 7 days beyond routine distributions; outflows continued at a slower pace, about $44M net out in the 30 days to Dec 28 after roughly $227M in the month to Dec 8. An equal-weighted US capital-strength basket of about 50 names charging 0.53% against plain large-blend alternatives, with weak relative returns, puts continuation below the base rate. No fee, manager, index, closure, sponsor or holdings-shock event was found in the trailing 12 months.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -26745,13 +26759,13 @@
     "continuation": 0.42,
     "confidence": 0.65,
     "risks": [
-     "Fiscal 2027 guidance is flat",
-     "Residential volumes fell 3%",
-     "Housing demand soft"
+     "Fiscal 2027 guidance is flat revenue and adjusted EBITDA",
+     "Residential volumes fell 3% and housing demand is soft",
+     "Shares fell about 11.8% in the month after the fiscal Q4 report"
     ],
-    "rationale": "Material news in the last 7 days: none operating; David Stith was elected to the board Dec 7 filling the vacancy from director Kevin Sullivan's passing, which is not management upheaval. Fiscal 2026 results Nov 17: revenue $1.85B up 3%, debt cut $364M, buyback authorization raised $400M and dividend raised 14% to $0.25, but fiscal 2027 guidance is flat revenue and EBITDA, so continuation stays below average. Ledger dividend line is stale against the Nov 17 declaration; mech check recorded.",
-    "assessed_date": "2026-12-17",
-    "news_checked_through": "2026-12-17",
+    "rationale": "Material news in the last 7 days: none operating. Fiscal 2026 results (Nov 17): revenue $1.85B up 3%, adjusted EPS beat, debt cut $364M to 2.0x net leverage, buyback authorization raised $400M and the quarterly dividend raised 14% to $0.25, but fiscal 2027 guidance is flat, so continuation stays below average. Ledger dividend line is stale against the Nov 17 declaration; mech check recorded.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -26784,35 +26798,17 @@
        "date": "2026-11-17"
       },
       {
-       "title": "MECH CHECK: mech=0 coded=1 \u2014 mechanical snapshot stale; Nov 17 2026 release raised quarterly dividend 14% to $0.25",
-       "date": "2026-12-01"
-      },
-      {
-       "title": "MECH CHECK: mech=0 coded=1 \u2014 coded raise rests on headline/company declaration evidence in the prior assessment; mechanical declared-per-share series is stale (declared_fy_stale) and does not capture it",
-       "date": "2026-12-09"
-      },
-      {
-       "title": "MECH CHECK: mech=0 coded=1 \u2014 Nov 17 2026 release raised quarterly dividend 14% to $0.25; mechanical declared-per-share series does not capture it",
-       "date": "2026-12-17"
+       "title": "MECH CHECK: mech=0 coded=1 \u2014 Nov 17 2026 release raised quarterly dividend 14% to $0.25; mechanical declared-per-share series is stale (declared_fy_stale) and does not capture it",
+       "date": "2026-12-30"
       }
      ]
     },
     "news_sweep": "found",
     "coder": "mint-chip-daily",
     "mech_prefill": {
-     "ticker": "GFF",
-     "cik": "0000050725",
-     "as_of": "2026-12-17",
      "dividend_up_mech": 0,
-     "div_ttm": 0.72,
-     "div_ttm_prior": 0.72,
-     "div_source": "declared_fy_stale",
      "big_acq_5pct": null,
-     "acq_assets_ratio": null,
-     "acq_ttm": null,
-     "acq_source": null,
-     "mech_filed": "2026-11-17",
-     "mech_period_end": "2026-09-30"
+     "raw": "GFF: dividend_up_mech=0 (div_ttm=0.72, prior=0.72, src=declared_fy_stale) big_acq_5pct=None (acq/assets=None, src=None) as filed 2026-11-17"
     },
     "fact_retractions": null,
     "deal_details": null,
@@ -28150,7 +28146,7 @@
    "blurb": {
     "what": "VFVA tracks U.S. stocks that look cheap compared with their underlying business value, with a mid and large company tilt.",
     "why": "Money has been rotating toward value stocks as investors look for sturdier prices after a choppy market, and this fund spreads that bet widely at very low cost. It has kept pace with a strong past year for value shares. If expensive growth stocks roar back or rates stay high, value can lag.",
-    "written_date": "2026-12-29",
+    "written_date": "2026-12-30",
     "based_on_assessment": "2026-12-25"
    }
   },
@@ -28467,14 +28463,15 @@
   "XHS": {
    "assessment": {
     "event_dependence": 0.26,
-    "continuation": 0.47,
+    "continuation": 0.5,
     "confidence": 0.65,
     "risks": [
-     "Equal-weight healthcare services: policy exposure across insurers, hospitals and distributors"
+     "single healthcare-services theme",
+     "policy and utilization exposure"
     ],
-    "rationale": "No fund-specific material news in the last 7 days; recent coverage noted healthcare ETFs outperforming in 2026. The equal-weight services basket spreads single-name risk but the whole theme rides US healthcare policy and utilization, justifying thematic dep; continuation just below midpoint. No flow or event fact met the named-evidence bar.",
-    "assessed_date": "2026-12-09",
-    "news_checked_through": "2026-12-09",
+    "rationale": "No material fund-specific news in the last 7 days beyond a routine quarterly distribution. Equal-weight US healthcare services basket of about 62 names spreads single-name risk but the whole theme rides healthcare policy and utilization justifying thematic dependence; strong roughly 31% year with only small recent flows so no flow fact. No fee manager index closure sponsor or holdings-shock event was found.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -28492,22 +28489,7 @@
     "facts_evidence": {},
     "news_sweep": null,
     "coder": "mint-chip-daily",
-    "mech_prefill": {
-     "ticker": "XHS",
-     "cik": null,
-     "as_of": "2026-12-09",
-     "dividend_up_mech": null,
-     "div_ttm": null,
-     "div_ttm_prior": null,
-     "div_source": null,
-     "big_acq_5pct": null,
-     "acq_assets_ratio": null,
-     "acq_ttm": null,
-     "acq_source": null,
-     "mech_filed": null,
-     "mech_period_end": null,
-     "note": "not in mechanical facts file"
-    },
+    "mech_prefill": null,
     "fact_retractions": null,
     "deal_details": null,
     "verified_event": null,
@@ -28589,9 +28571,9 @@
      "consumer spending slowdown",
      "stablecoin competition"
     ],
-    "rationale": "Material news in the last 7 days: no new fundamental break found; coverage recapped the Dec 1 dividend raise and $16B buyback and resilient holiday spending. Q3 revenue rose 14 percent to $9.8B, adjusted EPS $5.31 beat estimates, and full-year guidance was raised Oct 29 to low-teens revenue growth; the BVNK stablecoin acquisition closed Aug 3 for up to $1.8B, material strategically but under 5 percent of market value and not transformational to earnings, so big_acquisition stays 0. Durable network and services growth plus capital return support a high continuation score, capped by valuation and regulation.",
-    "assessed_date": "2026-12-22",
-    "news_checked_through": "2026-12-22",
+    "rationale": "Material news in the last 7 days: no new fundamental break found; coverage recapped resilient holiday spending and the BVNK stablecoin deal, which at up to $1.8B is under 5 percent of market value and not transformational so big_acquisition stays 0. Q3 revenue rose 14 percent, adjusted EPS beat, full-year guidance was raised Oct 29, and Dec 1 brought a 15 percent dividend raise plus a $16B buyback program. Durable network and services growth plus capital return support high continuation, capped by premium valuation and card regulation.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -28657,25 +28639,25 @@
     "assessed_by": "mint-chip-daily"
    },
    "blurb": {
-    "what": "Mastercard runs a global payments network that lets people pay by card and helps banks, merchants, and businesses move money.",
-    "why": "Everyday spending keeps shifting from cash to cards, and holiday spending is holding up, which gives Mastercard a small cut of a growing stream. Sales rose 14% in the latest quarter and it raised its full-year growth outlook to the low teens, alongside a higher dividend and a large buyback. Regulation of card fees and a consumer slowdown are the risks to watch.",
-    "written_date": "2026-12-29",
-    "based_on_assessment": "2026-12-22"
+    "what": "Mastercard runs the payment network behind cards issued by banks, collecting a small fee each time a card is used.",
+    "why": "People keep shifting spending from cash to cards and phone payments, and Mastercard takes a slice of that flow without lending money itself. Revenue grew 14 percent in the latest quarter with profit ahead of forecasts, even as holiday spending stayed resilient. The risk is regulatory pressure on card fees and new payment rivals taking share over time.",
+    "written_date": "2026-12-30",
+    "based_on_assessment": "2026-12-30"
    }
   },
   "RSG": {
    "assessment": {
     "event_dependence": 0.12,
-    "continuation": 0.66,
+    "continuation": 0.64,
     "confidence": 0.72,
     "risks": [
      "Residential volumes fell 4.3% in Q3 on municipal contract losses",
      "Debt of $14.2B and heavy capital needs",
      "Valuation near highs with median target only about 6% above price"
     ],
-    "rationale": "Material news in the last 7 days: no new material company news found. Republic Services raised full-year revenue, EBITDA and free cash flow guidance at Q3, approved a $5B buyback effective Jan 1 2027 and a dividend increase to $0.67, has a 10% holder buying in the open market, and is compounding through pricing and environmental services growth. Waste collection is among the most durable businesses in the market; premium valuation and residential volume softness keep continuation below the strongest tier.",
-    "assessed_date": "2026-12-22",
-    "news_checked_through": "2026-12-22",
+    "rationale": "Material news in the last 7 days: no new material company news found; coverage was analyst target increases including UBS to $255 on Dec 24 and a Dec 20-21 plan to enter at least two new markets a year with no financial figures attached. Republic Services raised full-year revenue, EBITDA and free cash flow guidance at Q3, approved a $5B buyback effective Jan 1 2027 and a dividend increase to $0.67, has a 10% holder buying in the open market, and is compounding through pricing and environmental services growth. Waste collection is among the most durable businesses in the market; premium valuation near highs and residential volume softness keep continuation below the strongest tier.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -28730,9 +28712,9 @@
     "news_sweep": "searched",
     "coder": "mint-chip-daily",
     "mech_prefill": {
-     "raw": "RSG: dividend_up_mech=1 (div_ttm=2.545, prior=2.365, src=declared_q) big_acq_5pct=0 (acq/assets=0.0381189144396105, src=ytd) as filed 2026-10-30",
      "dividend_up_mech": 1,
-     "big_acq_5pct": 0
+     "big_acq_5pct": 0,
+     "raw": "RSG: dividend_up_mech=1 (div_ttm=2.545, prior=2.365, src=declared_q) big_acq_5pct=0 (acq/assets=0.0381189144396105, src=ytd) as filed 2026-10-30"
     },
     "fact_retractions": null,
     "deal_details": null,
@@ -28741,10 +28723,10 @@
     "assessed_by": "mint-chip-daily"
    },
    "blurb": {
-    "what": "Republic Services collects trash and recycling for homes, businesses and factories across the United States and Canada. It also runs landfills and handles industrial and hazardous waste.",
-    "why": "Trash pickup is about as steady as a business gets, since customers keep paying in good times and bad, which matters when markets are shaky. The company raised its full-year forecast last quarter, lifted its dividend, and approved a large new share buyback starting in January. The main risk is its premium price and softer residential volumes, which leave less room for disappointment.",
-    "written_date": "2026-12-29",
-    "based_on_assessment": "2026-12-22"
+    "what": "Republic Services collects trash and recycling for homes and businesses and runs landfills and recycling plants across the United States.",
+    "why": "Trash collection is a service people and businesses cannot skip, and Republic keeps raising prices on contracts that renew year after year. It raised its full-year revenue and profit outlook again this year, a sign the pricing power is real even in a slower economy. The risk is that higher costs or weaker construction volumes squeeze margins if price increases stop sticking.",
+    "written_date": "2026-12-30",
+    "based_on_assessment": "2026-12-30"
    }
   },
   "BIO": {
@@ -28757,9 +28739,9 @@
      "CEO estate share sale adds supply overhang",
      "Operating loss in Q3 despite EPS beat"
     ],
-    "rationale": "Bio-Rad Q3 adjusted EPS beat estimates and ddPCR and Clinical Diagnostics grew, but revenue rose only 0.5 percent, Life Science fell, there was an operating loss, and full year guidance was merely reaffirmed at low growth, so continuation stays below even. Material news in the last 7 days: CEO Norman Schwartz sold 940000 shares worth about $319M on Dec 14 tied to estate settlement disclosed Dec 8, a supply overhang rather than a business break.",
-    "assessed_date": "2026-12-18",
-    "news_checked_through": "2026-12-18",
+    "rationale": "Material news in the last 7 days: no new material company news found; the latest filing remains the Dec 8 estate-settlement disclosure followed by CEO Norman Schwartz selling 940,000 shares worth about $319M on Dec 14, a supply overhang rather than a business break. Q3 adjusted EPS beat estimates after a Q2 beat and ddPCR and Clinical Diagnostics grew, but revenue rose only 0.5 percent, Life Science fell, there was an operating loss including restructuring and impairment charges, and full year guidance was merely reaffirmed at -3 to +0.5 percent currency-neutral growth, so continuation stays below even.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -28782,8 +28764,12 @@
     "facts_evidence": {
      "beat_streak": [
       {
-       "title": "Bio-Rad Laboratories (BIO) Q3 Earnings Top Estimates",
+       "title": "Bio-Rad Laboratories Q3 2026 adjusted EPS $2.65 beats estimates",
        "date": "2026-11-04"
+      },
+      {
+       "title": "Bio-Rad Laboratories Q2 2026 adjusted EPS $2.62 beats Zacks consensus $2.34",
+       "date": "2026-08-04"
       }
      ]
     },
@@ -28791,7 +28777,8 @@
     "coder": "mint-chip-daily",
     "mech_prefill": {
      "dividend_up_mech": 0,
-     "big_acq_5pct": null
+     "big_acq_5pct": null,
+     "raw": "BIO: dividend_up_mech=0 (div_ttm=0.0, prior=0.0, src=none) big_acq_5pct=None (acq/assets=None, src=None) as filed 2026-11-04"
     },
     "fact_retractions": null,
     "deal_details": null,
@@ -30672,8 +30659,8 @@
   },
   "CMG": {
    "assessment": {
-    "event_dependence": 0.48,
-    "continuation": 0.42,
+    "event_dependence": 0.44,
+    "continuation": 0.43,
     "confidence": 0.6,
     "risks": [
      "customer trust after grill backlash",
@@ -30681,9 +30668,9 @@
      "margin pressure from beef and freight",
      "premium multiple"
     ],
-    "rationale": "Material news in the last 7 days: Chipotle shares slid about 13 percent in the week after the Dec 14 decision to remove the nonstick surface from dual-sided grills in about 2,000 restaurants following social-media backlash, partly rebounding Dec 18; a Dec 14 filing disclosed the board added $1.3B to the buyback on Dec 11. Traffic has risen three straight quarters and management sounded confident Dec 9, but Q3 missed estimates, Q4 comp guidance was cut Oct 28, and restaurant margin fell. The backlash is a customer-trust problem layered on a fragile recovery, so continuation stays below one half though less dire than at the Dec 14 assessment.",
-    "assessed_date": "2026-12-22",
-    "news_checked_through": "2026-12-22",
+    "rationale": "Material news in the last 7 days: no new material company development found; coverage continued to revisit the Dec 14 decision to remove the nonstick surface from dual-sided grills in about 2,000 restaurants after social-media backlash, with third-party testing finding no detectable PFAS in tested chicken and steak. Traffic has risen three straight quarters and the board added $1.3B to the buyback on Dec 11, but Q3 missed estimates, Q4 comp guidance was cut Oct 28, and restaurant margin fell. The backlash is a customer-trust problem layered on a fragile recovery, so continuation stays below one half.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -31700,7 +31687,7 @@
   "SAIC": {
    "assessment": {
     "event_dependence": 0.3,
-    "continuation": 0.57,
+    "continuation": 0.55,
     "confidence": 0.66,
     "risks": [
      "federal contract funding and procurement delays",
@@ -31708,9 +31695,9 @@
      "leadership transition",
      "slow FY28 growth"
     ],
-    "rationale": "Material news in the last 7 days: no new material company news found after the Dec 14 Vector partnership announcement; the latest material report remains fiscal Q3 on Dec 3. That report beat expectations, raised FY27 guidance, showed recompete win rates above 90 percent and a $22.2B backlog, with a $740M DHS recompete win, but trailing book-to-bill was 0.8 and FY28 organic growth is guided near 2 percent. Durable government services with a new CEO and CFO transition; continuation modestly above one half.",
-    "assessed_date": "2026-12-22",
-    "news_checked_through": "2026-12-22",
+    "rationale": "Material news in the last 7 days: no new material company news found; only routine small contract orders surfaced. Fiscal Q3 on Dec 3 beat expectations, raised FY27 guidance, showed recompete win rates above 90 percent and a $22.2B backlog with a $740M DHS recompete win, but trailing book-to-bill was 0.8 and FY28 organic growth is guided near 2 percent. Durable government services with CEO and CFO transitions support continuation modestly above one half.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -32397,7 +32384,7 @@
    "blurb": {
     "what": "Regeneron discovers and sells medicines for eye disease, allergies and inflammation, cancer, and rare diseases. Its best-known drugs include Dupixent for eczema and asthma and Eylea for serious eye conditions.",
     "why": "More people are staying on proven treatments for chronic conditions, and Regeneron keeps widening where its drugs can be used, including a new approval in Japan this month and a successful late-stage trial for a rare blood disease. Sales jumped 36% in the latest quarter, led by Dupixent growing 35%, which is exceptional for a company this size. The main risk is that so much growth still leans on Dupixent, so a safety, patent, or competition setback there would hurt.",
-    "written_date": "2026-12-25",
+    "written_date": "2026-12-30",
     "based_on_assessment": "2026-12-23"
    }
   },
@@ -33730,7 +33717,7 @@
    "blurb": {
     "what": "Roper owns a collection of niche software and technology products sold to hospitals, schools, utilities and other steady customers.",
     "why": "These products are woven into daily work, so customers tend to renew rather than switch, which makes revenue steadier than most technology names. Guidance was raised in the third quarter and the dividend rose 10 percent, its 34th straight increase. The risk is paying too much for acquisitions that then grow more slowly than hoped.",
-    "written_date": "2026-12-29",
+    "written_date": "2026-12-30",
     "based_on_assessment": "2026-12-28"
    }
   },
@@ -34481,9 +34468,9 @@
      "Chief Accounting Officer departed Oct 24 2026",
      "EBITDA guidance trimmed in Q3"
     ],
-    "rationale": "Bad trigger re-examined: thesis impaired, not broken. Material news in the last 7 days: none found; no new FTC or court development on AccuLynx since the Dec 24 assessment, and no company announcement. The Delaware Supreme Court affirmed Oct 23, 2026 that Verisk must pursue the $2.35B cash AccuLynx deal it tried to terminate, still subject to FTC second-request review, so regulatory_overhang and big_acquisition stay coded with deal status pending regulatory. Q3 revenue and EPS guidance was raised with EBITDA trimmed, the buyback authorization was raised in February and the dividend rose, but a forced purchase at a stale price dominates the next year, keeping continuation below the middle.",
-    "assessed_date": "2026-12-25",
-    "news_checked_through": "2026-12-25",
+    "rationale": "Bad trigger re-examined: thesis impaired, not broken. Material news in the last 7 days: none found; no new FTC or court development on AccuLynx and no company announcement. The Delaware Supreme Court affirmed Oct 23 2026 that Verisk must pursue the $2.35B cash AccuLynx deal it tried to terminate, still subject to FTC second-request review, so regulatory_overhang and big_acquisition stay coded with deal status pending regulatory. Q3 revenue and EPS guidance was raised with EBITDA trimmed, the buyback authorization was raised in February and the dividend rose, but a forced purchase at a stale price dominates the next year.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -34556,19 +34543,9 @@
     "news_sweep": null,
     "coder": "mint-chip-daily",
     "mech_prefill": {
-     "ticker": "VRSK",
-     "cik": "0001442145",
-     "as_of": "2026-12-25",
      "dividend_up_mech": 1,
-     "div_ttm": 1.95,
-     "div_ttm_prior": 1.74,
-     "div_source": "declared_q",
      "big_acq_5pct": null,
-     "acq_assets_ratio": null,
-     "acq_ttm": null,
-     "acq_source": null,
-     "mech_filed": "2026-11-05",
-     "mech_period_end": "2026-09-30"
+     "raw": "VRSK: dividend_up_mech=1 (div_ttm=1.95, prior=1.74, src=declared_q) big_acq_5pct=None (acq/assets=None, src=None) as filed 2026-11-05"
     },
     "fact_retractions": null,
     "deal_details": {
@@ -34941,10 +34918,10 @@
     "assessed_by": "mint-chip-daily"
    },
    "blurb": {
-    "what": "IBBQ tracks an index of biotechnology and pharmaceutical companies listed on the Nasdaq, from large drug makers to smaller firms. It holds roughly 250 names, led by companies such as Gilead, Amgen, and Vertex.",
-    "why": "Large biotech companies sell medicines people need regardless of the market mood, and they have carried this fund through the recent correction. The fund is up about 31% over the past year, with gains continuing over the last three months. It is still one theme, so a failed trial, a drug pricing fight, or higher rates can hit many holdings at once.",
-    "written_date": "2026-12-16",
-    "based_on_assessment": "2026-12-10"
+    "what": "IBBQ holds a broad basket of biotechnology companies, from large drug makers to smaller firms developing new treatments.",
+    "why": "New medicines keep creating winners in biotech, and owning the whole group spreads the risk that any one drug trial fails. The fund has drawn fresh money in the past month as biotech shares strengthened into year end. The risk is that trial setbacks or tighter funding for small drug firms can pull the whole group down quickly.",
+    "written_date": "2026-12-30",
+    "based_on_assessment": "2026-12-28"
    }
   },
   "BBLU": {
@@ -35467,15 +35444,16 @@
   "PSCT": {
    "assessment": {
     "event_dependence": 0.35,
-    "continuation": 0.38,
+    "continuation": 0.4,
     "confidence": 0.65,
     "risks": [
-     "Small-cap tech is rate and liquidity sensitive",
-     "AI de-rating hits smaller names hardest"
+     "single small-cap technology theme",
+     "very high volatility",
+     "large capital-gains distributions"
     ],
-    "rationale": "Material news in the last 7 days: chip and AI names whipsawed, falling hard into Dec 15 (Nvidia closed 50.2% below its Oct 6 record on Dec 15 after its Dec 9 filing disclosed material control weaknesses) then rebounding Dec 16-17 as the semiconductor index jumped about 6% on Micron's $8.5B Apple memory deal, with Micron reporting after the Dec 17 close. Invesco's S&P small-cap information technology fund is up about 31% over one year but down about 8% in three months as the November-December correction hit small tech. No flow or fund-event headline named PSCT and no top-5 holding collapse was verified, so facts are zero; single-sector small-cap exposure keeps dep elevated and continuation below neutral.",
-    "assessed_date": "2026-12-17",
-    "news_checked_through": "2026-12-17",
+    "rationale": "Material news in the last 7 days: none fund-specific beyond the Dec 21 ex-dividend capital-gains distribution of about 3% of NAV reported Dec 21; broad chip and AI whipsaw headlines do not change the fund case. S&P small-cap information technology fund up roughly 28% in a year but with vol60 near 38% and a single-theme mandate justifying high dependence; flows are not large enough for a flow fact. No fee manager index closure sponsor or holdings-shock event was found.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -35493,26 +35471,11 @@
     "facts_evidence": {},
     "news_sweep": null,
     "coder": "mint-chip-daily",
-    "mech_prefill": {
-     "ticker": "PSCT",
-     "cik": null,
-     "as_of": "2026-12-17",
-     "dividend_up_mech": null,
-     "div_ttm": null,
-     "div_ttm_prior": null,
-     "div_source": null,
-     "big_acq_5pct": null,
-     "acq_assets_ratio": null,
-     "acq_ttm": null,
-     "acq_source": null,
-     "mech_filed": null,
-     "mech_period_end": null,
-     "note": "not in mechanical facts file"
-    },
+    "mech_prefill": null,
     "fact_retractions": null,
     "deal_details": null,
     "verified_event": null,
-    "dep_event": "the AI chip selloff and interest rates",
+    "dep_event": "small-cap technology and AI sentiment",
     "assessed_by": "mint-chip-daily"
    }
   },
@@ -35630,21 +35593,20 @@
   "ENOR": {
    "assessment": {
     "event_dependence": 0.35,
-    "continuation": 0.45,
+    "continuation": 0.44,
     "confidence": 0.65,
     "risks": [
-     "single-country Norway exposure",
-     "energy and banks dominate",
-     "krone currency risk"
+     "foreign single-country mandate",
+     "energy about a third of assets"
     ],
-    "rationale": "MSCI Norway fund: about 99.8% Norwegian equities, DNB Bank and Equinor each about 11%, energy the largest sector. It is a foreign single-country mandate, which fails the US-only rule outright, so it is hard-excluded regardless of its strong roughly 28% past-year run. News check through 2026-12-22: no material fund-specific news in the last 7 days beyond routine distributions and flow reports.",
-    "assessed_date": "2026-12-22",
-    "news_checked_through": "2026-12-22",
+    "rationale": "No material fund-specific news in the last 7 days beyond routine flows; Dec 15 saw a very large one-day inflow of about $191M reported in flow coverage which codes big_inflows. MSCI Norway fund of Norwegian equities with energy the largest sector; it is a foreign single-country mandate failing the US-only rule outright so it is hard-excluded regardless of its strong year. No fee manager index closure sponsor or holdings-shock event was found.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": true,
-    "exclude_reason": "Foreign single-country mandate: iShares MSCI Norway ETF holds about 99.8% Norwegian equities; violates US-only rule",
+    "exclude_reason": "Foreign single-country Norway mandate; not US-focused under the US-only rule",
     "facts": {
-     "big_inflows": 0,
+     "big_inflows": 1,
      "big_outflows": 0,
      "fee_cut": 0,
      "fee_hike": 0,
@@ -35654,14 +35616,21 @@
      "sponsor_trouble": 0,
      "holdings_shock": 0
     },
-    "facts_evidence": {},
+    "facts_evidence": {
+     "big_inflows": [
+      {
+       "title": "Daily ETF Flows Report Dec 15 2026: ENOR inflow about $191M or 44.7% of assets",
+       "date": "2026-12-15"
+      }
+     ]
+    },
     "news_sweep": null,
     "coder": "mint-chip-daily",
     "mech_prefill": null,
     "fact_retractions": null,
     "deal_details": null,
     "verified_event": null,
-    "dep_event": "Norwegian energy and bank earnings",
+    "dep_event": "Norwegian equities and energy prices",
     "assessed_by": "mint-chip-daily"
    }
   },
@@ -37898,16 +37867,15 @@
   "PFM": {
    "assessment": {
     "event_dependence": 0.1,
-    "continuation": 0.45,
+    "continuation": 0.44,
     "confidence": 0.65,
     "risks": [
      "0.52% fee",
-     "lagged dividend peers badly in 2026",
-     "top weights are low-yield growth names"
+     "lagged dividend peers badly in 2026"
     ],
-    "rationale": "Broad US dividend-achievers fund, about 428 names, but top weights are token-dividend growth stocks and it returned only about 12-13% in 2026 against 28.7% for the largest dividend ETF. Flows are small and slightly negative on the year, no big-flow fact. News check through 2026-12-22: material item found, a record 2026 payout with the Dec 21 ex-dividend of $0.2145 reported Dec 21; distribution records do not change the continuation case.",
-    "assessed_date": "2026-12-22",
-    "news_checked_through": "2026-12-22",
+    "rationale": "No material fund-specific news in the last 7 days beyond the Dec 28 distribution payment. Broad US dividend-achievers fund of about 428 names whose top weights are token-dividend growth stocks; it returned only about 12% in a year against far stronger dividend peers and flows are small so no big-flow fact. No fee manager index closure sponsor or holdings-shock event was found.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -38006,12 +37974,12 @@
     "continuation": 0.5,
     "confidence": 0.65,
     "risks": [
-     "Equal-weight software basket is exposed to AI sentiment swings and high valuations",
-     "Small fund, about $550M, with volatile flows"
+     "single software theme",
+     "high volatility"
     ],
-    "rationale": "Material news in the last 7 days: software stocks lifted the market Dec 8 ahead of the expected Fed hike, though XSW has slipped since. The fund took in $45.7M in the month to Dec 10, about 8.9% of assets, a large inflow for its size; as a single-theme software fund its dependence sits above diversified-fund levels.",
-    "assessed_date": "2026-12-14",
-    "news_checked_through": "2026-12-14",
+    "rationale": "No material fund-specific news in the last 7 days. Equal-weight US software and services fund of about 131 names; flow coverage showed about $45.7M taken in during the month to Dec 10 about 8.9% of assets coding big_inflows while the single-theme mandate keeps dependence above diversified levels and continuation near base rate after a weak roughly 9% year. No fee manager index closure sponsor or holdings-shock event was found.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -38029,18 +37997,14 @@
     "facts_evidence": {
      "big_inflows": [
       {
-       "title": "XSW net flows: +$45.7 million in month to Dec 10, 2026, 8.9% of assets",
+       "title": "XSW inflows $45.7M in month to Dec 10 2026 about 8.9% of assets",
        "date": "2026-12-10"
       }
      ]
     },
     "news_sweep": null,
     "coder": "mint-chip-daily",
-    "mech_prefill": {
-     "dividend_up_mech": null,
-     "big_acq_5pct": null,
-     "source_line": "XSW: NOT COVERED (not in mechanical facts file)"
-    },
+    "mech_prefill": null,
     "fact_retractions": null,
     "deal_details": null,
     "verified_event": null,
@@ -38276,9 +38240,9 @@
      "AI disruption of tax preparation",
      "Seasonal losses outside filing season"
     ],
-    "rationale": "Material news in the last 7 days: no new material company news found after the Dec 3 Investor Day. That event raised fiscal 2027 adjusted EPS guidance to $6.08-$6.28, authorized a new $1.5B buyback replacing the old program, and set fiscal 2029 targets, while fiscal Q1 revenue rose 10.2% and the August dividend raise to $0.46 was the ninth straight increase. Continuation is only modestly above base rate given the year hinges on one tax season and AI disruption risk.",
-    "assessed_date": "2026-12-22",
-    "news_checked_through": "2026-12-22",
+    "rationale": "Material news in the last 7 days: no new material company news found; Dec 23 state announcements recycled the Dec 15 multistate settlement requiring a $5M consumer restitution fund over Free File marketing, small against earnings and now resolved with conduct restrictions. The Dec 3 Investor Day raised fiscal 2027 adjusted EPS guidance to $6.08-$6.28, authorized a new $1.5B buyback replacing the old program, and set fiscal 2029 targets, while fiscal Q1 revenue rose 10.2% and the August dividend raise to $0.46 was the ninth straight increase. Continuation is only modestly above base rate given the year hinges on one tax season and AI disruption risk.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -38321,9 +38285,9 @@
     "news_sweep": null,
     "coder": "mint-chip-daily",
     "mech_prefill": {
-     "raw": "HRB: dividend_up_mech=1 (div_ttm=1.68, prior=1.635, src=paid_fy_stale) big_acq_5pct=0 (acq/assets=0.0239692033256501, src=ytd) as filed 2026-11-09",
      "dividend_up_mech": 1,
-     "big_acq_5pct": 0
+     "big_acq_5pct": 0,
+     "raw": "HRB: dividend_up_mech=1 (div_ttm=1.68, prior=1.635, src=paid_fy_stale) big_acq_5pct=0 (acq/assets=0.0239692033256501, src=ytd) as filed 2026-11-09"
     },
     "fact_retractions": null,
     "deal_details": null,
@@ -44255,16 +44219,16 @@
   "KR": {
    "assessment": {
     "event_dependence": 0.34,
-    "continuation": 0.48,
+    "continuation": 0.47,
     "confidence": 0.66,
     "risks": [
      "Identical sales ex-fuel rose only 0.1% in Q3",
      "Giant Eagle deal needs regulatory clearance and faces consumer-group opposition",
      "Labor Department probe tied to corporate layoffs"
     ],
-    "rationale": "Material news in the last 7 days: no new material company news found; consumer-group opposition to the Giant Eagle deal, launched Dec 10, remains the live regulatory fight. Dec 3 Q3 adjusted EPS $1.23 beat consensus, full-year EPS guidance was raised and a new $2B buyback approved, but identical sales ex-fuel rose only 0.1% and sales guidance had been cut in September. Profit guidance up on cost and mix while the core grocery line stalls keeps continuation just below base rate.",
-    "assessed_date": "2026-12-22",
-    "news_checked_through": "2026-12-22",
+    "rationale": "Material news in the last 7 days: no new material company news found; consumer-group opposition to the Giant Eagle deal remains the live regulatory fight and late-December coverage only recapped the transaction. Dec 3 Q3 adjusted EPS beat, full-year EPS guidance was raised and a new $2B buyback approved, but identical sales ex-fuel rose only 0.1 percent and sales guidance had been cut in September. Profit guidance up on cost and mix while the core grocery line stalls keeps continuation below one half.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -44325,9 +44289,9 @@
     "news_sweep": null,
     "coder": "mint-chip-daily",
     "mech_prefill": {
-     "raw": "KR: dividend_up_mech=1 (div_ttm=1.44, prior=1.31, src=declared_q) big_acq_5pct=None (acq/assets=None, src=None) as filed 2026-09-18",
      "dividend_up_mech": 1,
-     "big_acq_5pct": null
+     "big_acq_5pct": null,
+     "raw": "KR: dividend_up_mech=1 (div_ttm=1.44, prior=1.31, src=declared_q) big_acq_5pct=None (acq/assets=None, src=None) as filed 2026-09-18"
     },
     "fact_retractions": null,
     "deal_details": {
@@ -44716,16 +44680,16 @@
   "MSCI": {
    "assessment": {
     "event_dependence": 0.32,
-    "continuation": 0.58,
+    "continuation": 0.56,
     "confidence": 0.68,
     "risks": [
      "index methodology disputes",
      "asset-based fees fall with market levels",
      "Indonesia classification demotion risk"
     ],
-    "rationale": "Material news in the last 7 days: MSCI warned Indonesia could be demoted from emerging-market to standalone status with a verdict scheduled June 2027, and published Dec 16 research on the AI sell-off; no earnings break. Q3 revenue rose 12.4 percent to $892M with adjusted EPS $5.11, high retention and record asset-based fees, while the Nov 30 deletion of Strategy under the new non-operating company rule keeps methodology disputes live. Recurring subscription quality supports continuation, capped by classification overhangs and market-level sensitivity.",
-    "assessed_date": "2026-12-22",
-    "news_checked_through": "2026-12-22",
+    "rationale": "Material news in the last 7 days: no new earnings break found; late-December coverage continued to focus on MSCI warning Indonesia could be demoted from emerging-market to standalone status with a verdict by June 2027. Q3 revenue rose 12.4 percent with high retention and record asset-based fees, while the Nov 30 deletion of Strategy under the non-operating company rule keeps methodology disputes live. Recurring subscription quality supports continuation, capped by classification overhangs and market-level sensitivity.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -48570,7 +48534,7 @@
   "ENSG": {
    "assessment": {
     "event_dependence": 0.38,
-    "continuation": 0.56,
+    "continuation": 0.54,
     "confidence": 0.62,
     "risks": [
      "securities class action lawsuits filed Nov 2026",
@@ -48578,9 +48542,9 @@
      "state licensure approvals for Texas facilities",
      "skilled nursing reimbursement and labor costs"
     ],
-    "rationale": "Material news in the last 7 days: Dec 18 Ensign raised its quarterly dividend to $0.0675, its 24th consecutive annual increase. The Dec 9 definitive agreement to acquire 38 Texas skilled nursing facilities from Cantex for about $1.06B, expected to close around March 1 2027 subject to state licensure, remains the central event; big_acquisition is coded 1 with deal_details, and the June 2026 expansion of the repurchase authorization to $100M is now coded as buyback. Q3 revenue rose about 14% and FY26 EPS guidance was raised, but securities class actions filed in November and deal integration cap continuation near base rate.",
-    "assessed_date": "2026-12-22",
-    "news_checked_through": "2026-12-22",
+    "rationale": "Material news in the last 7 days: no new material company news found after the Dec 18 dividend raise to $0.0675, its 24th consecutive annual increase. The Dec 9 definitive agreement to acquire 38 Texas skilled nursing facilities from Cantex for about $1.06B, expected to close around March 1 2027 subject to state licensure, remains the central event with big_acquisition coded 1 and deal_details recorded. Q3 guidance was raised and the repurchase authorization was expanded in June, but securities class actions and deal integration cap continuation near base rate.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -48647,9 +48611,9 @@
     "news_sweep": null,
     "coder": "mint-chip-daily",
     "mech_prefill": {
-     "raw": "ENSG: dividend_up_mech=1 (div_ttm=0.2575, prior=0.2475, src=declared_q) big_acq_5pct=None (acq/assets=None, src=None) as filed 2026-10-27",
      "dividend_up_mech": 1,
-     "big_acq_5pct": null
+     "big_acq_5pct": null,
+     "raw": "ENSG: dividend_up_mech=1 (div_ttm=0.2575, prior=0.2475, src=declared_q) big_acq_5pct=None (acq/assets=None, src=None) as filed 2026-10-27"
     },
     "fact_retractions": null,
     "deal_details": {
@@ -49325,7 +49289,7 @@
       }
      ]
     },
-    "news_sweep": "found",
+    "news_sweep": "searched",
     "coder": "mint-chip-daily",
     "mech_prefill": {
      "raw_line": "COST: dividend_up_mech=1 (div_ttm=5.54, prior=4.92, src=declared_fy) big_acq_5pct=None (acq/assets=None, src=None) as filed 2026-10-07",
@@ -49346,7 +49310,7 @@
    "blurb": {
     "what": "Costco runs membership warehouses selling groceries, fresh food, electronics, clothing, and household goods in bulk.",
     "why": "Shoppers hunting for value keep renewing, with membership renewal above 92%, because bulk prices stretch tight budgets. Net sales rose about 13% in the latest quarter, even as membership fee growth slowed and one-time benefits flattered profit. The main risk is that the stock price already expects a lot, so any slowdown would hurt.",
-    "written_date": "2026-12-29",
+    "written_date": "2026-12-30",
     "based_on_assessment": "2026-12-24"
    }
   },
@@ -49551,7 +49515,7 @@
    "blurb": {
     "what": "United Rentals rents construction and industrial equipment, from earthmovers and forklifts to lifts and specialty tools, across North America and beyond.",
     "why": "Large projects and infrastructure work keep contractors renting rather than buying fleets outright, and that demand is expected to extend into 2027. Specialty rental jumped about 35%, profit hit a record, and the company raised its sales outlook. The risk is a slowdown in big projects, which would leave expensive equipment sitting idle.",
-    "written_date": "2026-12-29",
+    "written_date": "2026-12-30",
     "based_on_assessment": "2026-12-29"
    }
   },
@@ -50210,9 +50174,9 @@
      "Debt up about 28% year over year after Trillium valves deal",
      "Backlog conversion and cash conversion still to prove"
     ],
-    "rationale": "No material company news in the last 7 days; the latest item was the Dec 10 declaration of the regular $0.22 quarterly dividend. Q3 adjusted EPS of $1.07 beat the $0.98 consensus after a Q2 beat, EPS guidance was raised to $4.10-$4.20 while organic sales guidance was cut on Middle East disruption, bookings rose 14% and backlog hit a record. The board added a $500M buyback authorization in October and the dividend was raised about 5% in February. The June 30 Trillium valves acquisition closed for $490M cash, under 5% of market value and under $1B, so big_acquisition stays 0 despite the mechanical attention flag.",
-    "assessed_date": "2026-12-22",
-    "news_checked_through": "2026-12-22",
+    "rationale": "Material news in the last 7 days: no material company news found; the latest items remain the Dec 10 declaration of the regular $0.22 quarterly dividend and the Dec 4 appointment of a chief accounting officer effective after the 2026 10-K. Q3 adjusted EPS of $1.07 beat the $0.98 consensus after a Q2 beat, EPS guidance was raised to $4.10-$4.20 while organic sales guidance was cut on Middle East disruption, bookings rose 14% and backlog hit a record. The board added a $500M buyback authorization in October and the dividend was raised about 5% in February. The June 30 Trillium valves acquisition closed for $490M cash, under 5% of market value and under $1B, so big_acquisition stays 0 despite the mechanical attention flag.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -50259,7 +50223,7 @@
      ],
      "management_upheaval": [
       {
-       "title": "Flowserve CFO Amy Schwetz left Sep 30, 2026; Brian Neuvel joined as CFO (8-K Item 5.02)",
+       "title": "Flowserve CFO Amy Schwetz left Sep 30 2026; Brian Ezzell named CFO effective October 1 2026",
        "date": "2026-09-30"
       }
      ],
@@ -50280,11 +50244,8 @@
     "coder": "mint-chip-daily",
     "mech_prefill": {
      "dividend_up_mech": 1,
-     "div_ttm": 0.87,
-     "prior": 0.84,
-     "src": "declared_q",
      "big_acq_5pct": 1,
-     "as_filed": "2026-10-28"
+     "raw": "FLS: dividend_up_mech=1 (div_ttm=0.87, prior=0.84, src=declared_q) big_acq_5pct=1 (acq/assets=0.1001002690421133, src=ytd) as filed 2026-10-28"
     },
     "fact_retractions": null,
     "deal_details": null,
@@ -50441,17 +50402,17 @@
   },
   "MCO": {
    "assessment": {
-    "event_dependence": 0.25,
-    "continuation": 0.62,
+    "event_dependence": 0.28,
+    "continuation": 0.56,
     "confidence": 0.62,
     "risks": [
-     "Ratings revenue is tied to debt issuance volumes; management expects Q4 rated issuance down a mid-teens percentage and ratings revenue up only low single digits",
-     "Q3 revenue grew only 1% (corporate finance down 8%, high-yield down 40%)",
-     "EU ESG ratings regulation brings ESMA supervision from July 2026, adding compliance cost and legal exposure"
+     "Ratings revenue tied to debt issuance; Q4 rated issuance guided down a mid-teens percentage with ratings revenue up only low single digits",
+     "Q3 adjusted EPS and revenue both missed consensus; corporate finance revenue down 8% and high-yield down 40%",
+     "EU ESG ratings regulation and a Florida attorney general subpoena over ESG in ratings add legal and compliance exposure"
     ],
-    "rationale": "First assessment. No material news in the last 7 days; the latest event is Q3 2026 (Oct 21): revenue $2.0B up 1% (3% organic constant currency), diluted EPS $4.24 up 18%, full-year guidance reaffirmed (adjusted EPS $16.50-17.00), and about $3.1B returned to shareholders year to date. The durable leg is Moody's Analytics subscriptions compounding at high-single-digit recurring growth plus private-credit rating demand (rated private credit up over 40%). Capital return facts are strong: a $4B repurchase authorization announced with the Feb 2026 results and a 10% dividend increase to $1.03 per quarter (ledger confirms declared dividends rose $3.67 to $4.03). Continuation is capped by the issuance cycle: Q4 is guided soft, so the near term depends on capital markets reopening. News checked through 2026-12-04.",
-    "assessed_date": "2026-12-04",
-    "news_checked_through": "2026-12-04",
+    "rationale": "Material news in the last 7 days: none company-specific; analyst targets were raised into late December while the 10-year yield sat near 5%. Q3 (Oct 21) revenue rose only 1% to $2.02B and adjusted EPS of $4.14 missed the $4.25 consensus, a miss the prior assessment had not coded; guidance was reaffirmed and first-time rating mandates rose 40% with a full-year outlook of 900-950 newly rated issuers. Moody's Analytics recurring revenue compounding near 8% and private-credit rating demand support continuation, capped by the issuance cycle and high rates.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -50459,7 +50420,7 @@
      "guidance_raised": 0,
      "guidance_cut": 0,
      "beat_streak": 0,
-     "miss_recent": 0,
+     "miss_recent": 1,
      "buyback": 1,
      "insider_buying": 0,
      "contract_win": 0,
@@ -50472,6 +50433,12 @@
      "big_acquisition": 0
     },
     "facts_evidence": {
+     "miss_recent": [
+      {
+       "title": "Moody's Q3 2026 adjusted EPS $4.14 missed $4.25 consensus; revenue $2.02B missed $2.08B estimate (Zacks)",
+       "date": "2026-10-21"
+      }
+     ],
      "buyback": [
       {
        "title": "Moody's Q4 2025 results (Feb 18, 2026): new $4 billion share repurchase authorization announced with 2026 capital plan",
@@ -50488,6 +50455,10 @@
       {
        "title": "EU ESG Rating Activities regulation, effective July 2026, subjects Moody's ESG ratings to formal ESMA supervision",
        "date": "2026-07-01"
+      },
+      {
+       "title": "Florida attorney general issued investigative subpoenas to Moody's, S&P Global and Fitch over possible use of ESG in ratings",
+       "date": "2026-12-01"
       }
      ]
     },
@@ -50495,25 +50466,29 @@
     "coder": "mint-chip-daily",
     "mech_prefill": {
      "dividend_up_mech": 1,
-     "big_acq_5pct": 0
+     "big_acq_5pct": 0,
+     "raw": "MCO: dividend_up_mech=1 (div_ttm=4.03, prior=3.67, src=declared_q) big_acq_5pct=0 (acq/assets=0.0014920531949399, src=ytd) as filed 2026-10-21"
     },
     "fact_retractions": null,
+    "deal_details": null,
+    "verified_event": null,
+    "dep_event": null,
     "assessed_by": "mint-chip-daily"
    }
   },
   "TXRH": {
    "assessment": {
     "event_dependence": 0.22,
-    "continuation": 0.52,
+    "continuation": 0.5,
     "confidence": 0.62,
     "risks": [
-     "Q3 EPS missed consensus and comparable sales slowed to +1.5% in first five weeks of Q4",
-     "Commodity inflation about 5% and wage inflation near 4% squeeze margins",
+     "Q3 EPS missed consensus and comparable sales slowed to +1.5% in first five weeks of Q4 after a September social-media hoax",
+     "Commodity and wage inflation squeeze restaurant margins",
      "Casual-dining traffic industry-wide is weak"
     ],
-    "rationale": "Material news in the last 7 days: no new material company news found after the Nov 5 Q3 report. Revenue rose 9.5% and comparable sales 4.3%, but EPS of $1.36 missed consensus near $1.46, a miss the prior assessment had not coded, and early Q4 comps slowed to 1.5%; unit growth and a raised dividend support a middling continuation score.",
-    "assessed_date": "2026-12-14",
-    "news_checked_through": "2026-12-14",
+    "rationale": "Material news in the last 7 days: none operating; Lloyd Paul Marshall was named chief operating officer effective Dec 21, a routine appointment rather than upheaval. Q3 (Nov 5) revenue rose 9.5% with comparable sales +4.3%, but EPS of $1.36 missed consensus near $1.46 and early Q4 comps slowed to +1.5%; about 35 openings planned for 2027 and a raised dividend support a middling continuation score. The $500M repurchase program dates to February 2025, outside the 12-month window, so buyback codes 0 despite executions.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -50544,10 +50519,6 @@
       {
        "title": "LEDGER: Dividends declared per share rose $2.650 to $2.930; quarterly dividend $0.75 vs $0.68 a year earlier",
        "date": "2026-11-06"
-      },
-      {
-       "title": "MECH CHECK: mech=1 coded=1 \u2014 mechanical snapshot agrees dividend rose",
-       "date": "2026-12-14"
       }
      ]
     },
@@ -50556,7 +50527,7 @@
     "mech_prefill": {
      "dividend_up_mech": 1,
      "big_acq_5pct": 0,
-     "source_line": "TXRH: dividend_up_mech=1 (div_ttm=2.93, prior=2.6500000000000004, src=declared_q) big_acq_5pct=0 (acq/assets=0.0260441013367668, src=ytd) as filed 2026-11-06"
+     "raw": "TXRH: dividend_up_mech=1 (div_ttm=2.93, prior=2.6500000000000004, src=declared_q) big_acq_5pct=0 (acq/assets=0.0260441013367668, src=ytd) as filed 2026-11-06"
     },
     "fact_retractions": null,
     "deal_details": null,
@@ -50627,16 +50598,16 @@
   "HQY": {
    "assessment": {
     "event_dependence": 0.22,
-    "continuation": 0.66,
+    "continuation": 0.64,
     "confidence": 0.66,
     "risks": [
      "HSA cash yield falls if rates drop",
      "policy changes to HSA expansion",
      "slowing HSA asset growth"
     ],
-    "rationale": "Material news in the last 7 days: no new material company news found; the latest material report is fiscal Q3 on Dec 1. Revenue rose 9 percent to $350.2M, net income rose 38 percent, non-GAAP EPS $1.28 beat consensus, new HSAs from sales rose 27 percent, HSA assets rose 11 percent to $38.3B, adjusted EBITDA margin was 48 percent, and FY27 guidance was raised again. Account growth, retention and the May 2026 $1.0B buyback increase support continuation, with rate sensitivity on custodial cash the main dependence.",
-    "assessed_date": "2026-12-22",
-    "news_checked_through": "2026-12-22",
+    "rationale": "Material news in the last 7 days: no new material company news found; the latest material report remains fiscal Q3 on Dec 1, with a Dec 17 consumer-affordability survey release the only company item since. Revenue rose 9 percent to $350.2M, net income rose 38 percent, non-GAAP EPS $1.28 beat consensus, new HSAs from sales rose 27 percent, HSA assets rose 11 percent to $38.3B, adjusted EBITDA margin was 48 percent, and FY27 guidance was raised again. Account growth, retention and the May 2026 $1.0B buyback increase support continuation, with rate sensitivity on custodial cash the main dependence.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -50687,8 +50658,8 @@
      ],
      "dividend_up": [
       {
-       "title": "MECH CHECK: mech=None coded=0 \u2014 mechanical file has totals only for HQY; no recurring dividend found",
-       "date": "2026-12-22"
+       "title": "MECH CHECK: mech=None coded=0 - mechanical file has totals only and no recurring dividend found",
+       "date": "2026-12-30"
       }
      ]
     },
@@ -50912,16 +50883,16 @@
     "continuation": 0.38,
     "confidence": 0.65,
     "risks": [
-     "currency trading fund, not an equity compounder",
-     "dollar near 52-week high",
+     "currency trading fund not equity compounder",
+     "dollar near highs",
      "0.51% fee"
     ],
-    "rationale": "Actively managed long-US-dollar fund using currency forwards against a basket of developed and emerging-market foreign currencies, collateral in Treasury bills. The entire thesis is the dollar's path, which sits near its 52-week high after a roughly 9.7% year; continuation is low and the mandate is a global currency basket rather than US-focused equity exposure, so it is hard-excluded under the US-only rule. News check through 2026-12-22: no material fund-specific news in the last 7 days beyond routine distributions and flow reports.",
-    "assessed_date": "2026-12-22",
-    "news_checked_through": "2026-12-22",
+    "rationale": "No material fund-specific news in the last 7 days beyond the Dec 28 annual distribution declaration. Actively managed long US dollar fund versus a basket of developed and emerging foreign currencies with Treasury collateral; the whole thesis is the dollar path after a roughly 11% year and the mandate is a global currency basket rather than US-focused equity exposure so it is hard-excluded under the US-only rule. No flow or event fact met the named-headline evidence bar.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": true,
-    "exclude_reason": "Global currency-basket mandate (long USD vs foreign currencies); not a US-focused equity ETF under the US-only rule",
+    "exclude_reason": "Global currency-basket mandate long USD versus foreign currencies; not a US-focused equity ETF under the US-only rule",
     "facts": {
      "big_inflows": 0,
      "big_outflows": 0,
@@ -50940,7 +50911,7 @@
     "fact_retractions": null,
     "deal_details": null,
     "verified_event": null,
-    "dep_event": "the path of the US dollar",
+    "dep_event": "US dollar direction versus foreign currency basket",
     "assessed_by": "mint-chip-daily"
    }
   },
@@ -51639,19 +51610,19 @@
   },
   "MDLN": {
    "assessment": {
-    "event_dependence": 0.38,
-    "continuation": 0.4,
-    "confidence": 0.58,
+    "event_dependence": 0.44,
+    "continuation": 0.36,
+    "confidence": 0.55,
     "risks": [
-     "FDA quality remediation and securities class action",
-     "Sponsor secondary overhang; large insider selling",
+     "Third FDA warning letter of 2026 and quality remediation",
+     "Securities class action lead-plaintiff deadline Jan 25 2027",
+     "Sponsor secondary overhang and large insider selling",
      "Beds product-line exit Oct 2026",
-     "Tariff refund benefit flattered Q3",
      "Premium valuation one year post-IPO"
     ],
-    "rationale": "Material news in the last 7 days: further law-firm notices Dec 21-24 on the securities class action with a Jan 25, 2027 lead-plaintiff deadline, recycling the June FDA warning letter and the August $200M cut to 2026 adjusted EBITDA guidance for quality remediation rather than adding new facts. Offsetting items remain Nasdaq-100 inclusion effective Dec 21, cooperative purchasing agreements Dec 9, raised Q3 organic guidance and a $1B buyback authorization, but dependence rests on FDA remediation and sponsor secondary overhang.",
-    "assessed_date": "2026-12-25",
-    "news_checked_through": "2026-12-25",
+    "rationale": "Material news in the last 7 days: on Dec 29 the FDA publicly posted a warning letter dated Dec 18, at least the third of 2026, citing significant quality violations at Medline's Mundelein contract testing laboratory, calling its written response insufficient and noting similar issues at other sites; shares fell about 3%. Further law-firm notices Dec 29 recycle the securities class action with a Jan 25, 2027 lead-plaintiff deadline. Raised Q3 organic guidance, a $1B buyback authorization and cooperative purchasing agreements are outweighed by widening FDA remediation, sponsor overhang and premium valuation, so continuation falls further below one half.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -51692,27 +51663,27 @@
      ],
      "regulatory_overhang": [
       {
+       "title": "FDA warning letter to Medline Inc dated December 18 2026 over Mundelein contract testing laboratory quality violations, publicly posted December 29",
+       "date": "2026-12-29"
+      },
+      {
        "title": "Medline refiling of medical device reports with FDA nearing completion",
        "date": "2026-12-03"
+      }
+     ],
+     "dividend_up": [
+      {
+       "title": "MECH CHECK: mech=None coded=0 - mechanical dividend history unavailable and no recurring dividend found",
+       "date": "2026-12-30"
       }
      ]
     },
     "news_sweep": null,
     "coder": "mint-chip-daily",
     "mech_prefill": {
-     "ticker": "MDLN",
-     "cik": "0002046386",
-     "as_of": "2026-12-25",
      "dividend_up_mech": null,
-     "div_ttm": null,
-     "div_ttm_prior": null,
-     "div_source": null,
      "big_acq_5pct": null,
-     "acq_assets_ratio": null,
-     "acq_ttm": null,
-     "acq_source": null,
-     "mech_filed": null,
-     "mech_period_end": null
+     "raw": "MDLN: dividend_up_mech=None (div_ttm=None, prior=None, src=None) big_acq_5pct=None (acq/assets=None, src=None) as filed None"
     },
     "fact_retractions": null,
     "deal_details": null,
@@ -52815,7 +52786,7 @@
    "blurb": {
     "what": "American Tower owns and runs communications towers and related real estate that mobile carriers lease to carry phone and data traffic.",
     "why": "People keep using more mobile data, so carriers keep needing tower space even when the wider market is nervous. The company raised its outlook in the third quarter, added buyback room, and a large Dish settlement payment is due by year end. The risk is a carrier cutting spending or leaving leases early, which would leave empty space that is slow to refill.",
-    "written_date": "2026-12-29",
+    "written_date": "2026-12-30",
     "based_on_assessment": "2026-12-28"
    }
   },
@@ -53046,7 +53017,7 @@
    "blurb": {
     "what": "Fidelity's real estate fund holds about 124 United States property companies, from warehouses and apartments to shopping centers.",
     "why": "Rents from many kinds of property give steadier income than a single landlord, and the fund charges very little to hold that basket. No large money flows or fund changes showed up in recent checks. The risk is interest rates staying near 5 percent, which makes property borrowing dearer and property values harder to lift.",
-    "written_date": "2026-12-29",
+    "written_date": "2026-12-30",
     "based_on_assessment": "2026-12-28"
    }
   },
@@ -53584,16 +53555,16 @@
   "QSR": {
    "assessment": {
     "event_dependence": 0.25,
-    "continuation": 0.48,
+    "continuation": 0.46,
     "confidence": 0.62,
     "risks": [
      "Canadian-domiciled (Toronto) franchisor: fails US-domiciled mandate",
-     "Net leverage 4.0x with about $15.6B total debt wide construction",
-     "Popeyes comparable sales declining while Burger King carries growth; cluster insider selling in December"
+     "Net leverage 4.0x; Popeyes US comparable sales fell 2.2% in Q3 while Burger King carries growth",
+     "US restaurant franchisee bankruptcies topped pandemic-era levels in 2026"
     ],
-    "rationale": "Material news in the last 7 days: Form 4 filings showed ten insiders selling about $13.1M between Dec 2 and Dec 16, largely RSU tax withholding, and Piper Sandler initiated at Neutral on Dec 17. Q3 (Oct 29): adjusted EPS $1.10 beat consensus, system-wide sales rose 6.2%, Burger King US comps rose 8.4% offset by Popeyes down 1.8%, and the 2026 outlook was reaffirmed at about 8% organic AOI growth. The quarterly dividend was raised to $0.65 from $0.62 in 2026 and the normal-course issuer bid was renewed Sep 11, 2026, so dividend_up and buyback code 1. Excluded regardless: Restaurant Brands International is domiciled and headquartered in Canada, violating the US-domiciled-only rule.",
-    "assessed_date": "2026-12-21",
-    "news_checked_through": "2026-12-21",
+    "rationale": "Material news in the last 7 days: a Bloomberg report that 2026 US restaurant franchisee bankruptcies topped pandemic-era levels, with Popeyes cited among brands facing uneven traffic, and downgrade-to-Hold commentary near $80. Q3 (Oct 29): adjusted EPS $1.10 beat consensus, Burger King US comps rose 8.4% offset by Popeyes down 2.2%, outlook reaffirmed near 8% organic AOI growth; dividend raised to $0.65 and the normal-course issuer bid renewed Sep 11, 2026. Excluded regardless: Restaurant Brands International is domiciled and headquartered in Canada, violating the US-domiciled-only rule.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": true,
     "exclude_reason": "Canadian-domiciled company (Restaurant Brands International, Toronto); violates US-domiciled-only mandate.",
@@ -53632,7 +53603,7 @@
     "mech_prefill": {
      "dividend_up_mech": 1,
      "big_acq_5pct": 0,
-     "source_line": "QSR: dividend_up_mech=1 (div_ttm=2.5700000000000003, prior=2.44, src=declared_q) big_acq_5pct=0 (acq/assets=0.0003895749737036, src=ytd) as filed 2026-10-29"
+     "raw": "QSR: dividend_up_mech=1 (div_ttm=2.5700000000000003, prior=2.44, src=declared_q) big_acq_5pct=0 (acq/assets=0.0003895749737036, src=ytd) as filed 2026-10-29"
     },
     "fact_retractions": null,
     "deal_details": null,
@@ -56438,7 +56409,7 @@
   "UHS": {
    "assessment": {
     "event_dependence": 0.36,
-    "continuation": 0.44,
+    "continuation": 0.45,
     "confidence": 0.6,
     "risks": [
      "2027 Medicaid supplemental headwind of $175M-$200M flagged by management",
@@ -56446,9 +56417,9 @@
      "Talkspace integration and higher interest cost after debt-funded deal",
      "Slow de novo hospital ramps and Laurel Ridge recertification targeted for 2027"
     ],
-    "rationale": "Material news in the last 7 days: no new material company news found; the latest filing was the Nov 24 agreement to sell Aiken Regional Medical Centers to Piedmont for about $500M. Q3 revenue rose 5.3% but adjusted EPS fell to $5.22 from $5.69, guidance was reiterated toward the low end after a July cut, and management flagged a $175M-$200M 2027 Medicaid supplemental headwind. The roughly $835M debt-funded Talkspace acquisition completed Aug 17 is over 5% of market value and coded big_acquisition; buyback executions under the October 2025 authorization do not count as a new program. Cheap multiple and buybacks support the name, but reimbursement policy dependence keeps continuation below base rate.",
-    "assessed_date": "2026-12-22",
-    "news_checked_through": "2026-12-22",
+    "rationale": "Material news in the last 7 days: a Dec 28 year-in-review noted the bipartisan health package signed Dec 29 delays Medicaid DSH cuts to Jan 2028, a modest sector relief, with no new UHS-specific release. Q3 revenue rose 5.3% but adjusted EPS fell to $5.22 from $5.69, guidance was reiterated toward the low end after a July cut, management flagged a $175M-$200M 2027 Medicaid supplemental headwind, and Fitch revised its outlook to Positive on Dec 14. The roughly $835M debt-funded Talkspace acquisition completed Aug 17 is over 5% of market value and coded big_acquisition. Cheap multiple and buybacks support the name, but reimbursement policy dependence keeps continuation below base rate.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -56497,9 +56468,9 @@
     "news_sweep": null,
     "coder": "mint-chip-daily",
     "mech_prefill": {
-     "raw": "UHS: dividend_up_mech=0 (div_ttm=0.8, prior=0.8, src=paid_q) big_acq_5pct=1 (acq/assets=0.065360334162239, src=ytd) as filed 2026-11-06",
      "dividend_up_mech": 0,
-     "big_acq_5pct": 1
+     "big_acq_5pct": 1,
+     "raw": "UHS: dividend_up_mech=0 (div_ttm=0.8, prior=0.8, src=paid_q) big_acq_5pct=1 (acq/assets=0.065360334162239, src=ytd) as filed 2026-11-06"
     },
     "fact_retractions": null,
     "deal_details": {
@@ -56526,14 +56497,13 @@
     "continuation": 0.4,
     "confidence": 0.65,
     "risks": [
-     "0.71% net fee",
-     "only 41 holdings, healthcare about 26%",
-     "lagged Russell 1000 Value badly in 2026",
-     "fee waiver expires Jan 31 2027"
+     "0.71% net fee waiver expires Jan 31 2027",
+     "concentrated 41 holdings",
+     "lagged value benchmark heavily"
     ],
-    "rationale": "Concentrated actively managed sustainable large-value fund, 41 holdings with healthcare about a quarter of assets. It lagged its Russell 1000 Value benchmark heavily through Q3 2026 and charges 0.71% net with the waiver expiring Jan 31 2027. Flows are small (about $26M over six months), no big-flow fact. Concentration plus fee plus weak relative record put continuation well below base rate. News check through 2026-12-22: no material fund-specific news in the last 7 days beyond routine distributions and flow reports.",
-    "assessed_date": "2026-12-22",
-    "news_checked_through": "2026-12-22",
+    "rationale": "No material fund-specific news in the last 7 days. Concentrated actively managed sustainable US large-value fund of 41 holdings that lagged its Russell 1000 Value benchmark heavily through 2026; flows are small in recent months so no big-flow fact and concentration plus fee plus weak relative record put continuation below base rate. No fee-change manager index closure sponsor or holdings-shock event was found.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -56562,16 +56532,16 @@
   "LSAF": {
    "assessment": {
     "event_dependence": 0.12,
-    "continuation": 0.48,
+    "continuation": 0.49,
     "confidence": 0.65,
     "risks": [
      "0.75% fee",
-     "small fund near $140M",
-     "large July 2026 redemption"
+     "small assets about $155M",
+     "thin trading"
     ],
-    "rationale": "Equal-weighted US multifactor core fund, about 101 names, largest position near 1.4%, so single-name risk is minimal. But it charges 0.75%, holds only about $140M, and saw about $44.1M net outflows in the month to July 31 2026 per its SEC filing, roughly a third of assets, which codes big_outflows. No closure announcement was found; the fund traded and paid a distribution in mid-December. Fee and shrinkage keep continuation just below base rate. News check through 2026-12-22: no material fund-specific news in the last 7 days beyond routine distributions and flow reports.",
-    "assessed_date": "2026-12-22",
-    "news_checked_through": "2026-12-22",
+    "rationale": "No material fund-specific news in the last 7 days beyond the mid-December annual distribution. Equal-weighted US multifactor core fund of about 101 names with minimal single-name risk but a high fee and small asset base; its SEC filing showed about $44.1M net outflows in the month to Jul 31 2026 roughly a third of assets coding big_outflows. No closure announcement or other event was found.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
     "earnings_note": null,
     "exclude": null,
     "exclude_reason": null,
@@ -56589,7 +56559,7 @@
     "facts_evidence": {
      "big_outflows": [
       {
-       "title": "LSAF: in the month to Jul 31, 2026, net $44.1m went out, by its SEC filing (ETFIQ)",
+       "title": "LSAF SEC N-PORT filing: net $44.1M out in month to Jul 31 2026",
        "date": "2026-07-31"
       }
      ]
@@ -57251,7 +57221,7 @@
    "blurb": {
     "what": "Calvert's mid-cap fund holds about 596 United States mid-sized companies chosen with responsible investing screens.",
     "why": "A broad basket of mid-sized companies spreads risk so no single company can sink the fund, and the top ten holdings are under 6 percent of assets. That balance helps in a market led by a few giant technology names. The risk is that mid-sized companies borrow more and feel high interest rates sooner than giants do.",
-    "written_date": "2026-12-29",
+    "written_date": "2026-12-30",
     "based_on_assessment": "2026-12-28"
    }
   },
@@ -57383,6 +57353,240 @@
     "dep_event": null,
     "assessed_by": "mint-chip-daily"
    }
+  },
+  "TYL": {
+   "assessment": {
+    "event_dependence": 0.22,
+    "continuation": 0.58,
+    "confidence": 0.66,
+    "risks": [
+     "premium valuation after a sharp six-month run",
+     "public-sector budget and procurement timing",
+     "convertible debt issued to fund buybacks",
+     "tuck-in acquisition integration"
+    ],
+    "rationale": "Material news in the last 7 days: none material found; the latest company item was the Dec 15 Rule 10b5-1 repurchase plan for up to $150M. Q3 revenue rose 8.7 percent with recurring revenue up 11 percent to 87.8 percent of sales, non-GAAP EPS rose 10 percent and full-year guidance was maintained, while the board authorized $1.0B of repurchases on Feb 3 2026 and an additional $1.5B on July 24 2026. The mech big_acq_5pct flag reflects cumulative tuck-in cash spend including CODY Systems for $27.7M, not a single deal at or above 5 percent of market value or $1B transformational, so big_acquisition is 0. Durable public-sector recurring revenue supports continuation above one half, capped by valuation and maintained rather than raised guidance.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
+    "earnings_note": null,
+    "exclude": null,
+    "exclude_reason": null,
+    "facts": {
+     "guidance_raised": 0,
+     "guidance_cut": 0,
+     "beat_streak": 0,
+     "miss_recent": 0,
+     "buyback": 1,
+     "insider_buying": 0,
+     "contract_win": 1,
+     "customer_problem": 0,
+     "regulatory_overhang": 0,
+     "management_upheaval": 0,
+     "debt_stress": 0,
+     "dividend_up": 0,
+     "sector_tailwind": 0,
+     "big_acquisition": 0
+    },
+    "facts_evidence": {
+     "buyback": [
+      {
+       "title": "Tyler Technologies 8-K Dec 15 2026: board authorized $1.0 billion repurchase Feb 3 2026 and additional $1.5 billion July 24 2026",
+       "date": "2026-07-24"
+      }
+     ],
+     "contract_win": [
+      {
+       "title": "Tyler Technologies signed largest-ever enterprise resource planning deal with West Virginia on Oct 1 2026",
+       "date": "2026-12-21"
+      }
+     ]
+    },
+    "news_sweep": null,
+    "coder": "mint-chip-daily",
+    "mech_prefill": {
+     "dividend_up_mech": 0,
+     "big_acq_5pct": 1,
+     "raw": "TYL: dividend_up_mech=0 (div_ttm=0.0, prior=0.0, src=none) big_acq_5pct=1 (acq/assets=0.0526893087126782, src=ytd) as filed 2026-10-28"
+    },
+    "fact_retractions": null,
+    "deal_details": null,
+    "verified_event": null,
+    "dep_event": null,
+    "assessed_by": "mint-chip-daily"
+   }
+  },
+  "WOR": {
+   "assessment": {
+    "event_dependence": 0.32,
+    "continuation": 0.55,
+    "confidence": 0.6,
+    "risks": [
+     "Housing turnover weak for years and steel cost pressure",
+     "Earnings rely heavily on WAVE and ClarkDietrich equity income",
+     "Data-center tank growth is small and uncontracted",
+     "Long-term targets require margin expansion from about 21% to 25%"
+    ],
+    "rationale": "Material news in the last 7 days: no new material company news found; the latest report is fiscal Q2 on Dec 15, when sales rose 16% to $381.1M with 10% organic growth, adjusted EPS of $0.90 beat the roughly $0.71 consensus after a Q1 beat, and management guided second-half ASME data-center tank sales to double the roughly $31M first half. The Nov 10 Investor Day raised long-term targets to 6-8% sales growth and a 25% adjusted EBITDA margin, the quarterly dividend was raised 5% to $0.20 in June, and the $205M LSI Group acquisition closed Jan 16 2026, over 5% of market value. Buyback executions are under an existing authorization with no new program found in the window, so buyback stays 0. Durable niche positions and cash generation support continuation above one half, capped by housing exposure and equity-income concentration.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
+    "earnings_note": null,
+    "exclude": null,
+    "exclude_reason": null,
+    "facts": {
+     "guidance_raised": 0,
+     "guidance_cut": 0,
+     "beat_streak": 1,
+     "miss_recent": 0,
+     "buyback": 0,
+     "insider_buying": 0,
+     "contract_win": 0,
+     "customer_problem": 0,
+     "regulatory_overhang": 0,
+     "management_upheaval": 0,
+     "debt_stress": 0,
+     "dividend_up": 1,
+     "sector_tailwind": 1,
+     "big_acquisition": 1
+    },
+    "facts_evidence": {
+     "beat_streak": [
+      {
+       "title": "Worthington Enterprises fiscal Q2 2027 adjusted EPS $0.90 beats roughly $0.71 consensus",
+       "date": "2026-12-15"
+      },
+      {
+       "title": "Worthington Enterprises fiscal Q1 2027 adjusted EPS $0.82 beats $0.75 consensus",
+       "date": "2026-09-22"
+      }
+     ],
+     "dividend_up": [
+      {
+       "title": "Worthington Enterprises declared quarterly dividend of $0.20 per share, a 5% increase compared to prior quarter",
+       "date": "2026-06-23"
+      }
+     ],
+     "sector_tailwind": [
+      {
+       "title": "Worthington expects second-half ASME tank sales for data center liquid cooling to double first-half total of about $31 million",
+       "date": "2026-12-16"
+      }
+     ],
+     "big_acquisition": [
+      {
+       "title": "Worthington Enterprises completes acquisition of LSI Group for approximately $205 million",
+       "date": "2026-01-16"
+      }
+     ]
+    },
+    "news_sweep": null,
+    "coder": "mint-chip-daily",
+    "mech_prefill": {
+     "dividend_up_mech": 1,
+     "big_acq_5pct": 1,
+     "raw": "WOR: dividend_up_mech=1 (div_ttm=0.77, prior=0.7000000000000001, src=declared_q) big_acq_5pct=1 (acq/assets=0.123296379974651, src=ytd) as filed 2026-10-09"
+    },
+    "fact_retractions": null,
+    "deal_details": {
+     "deal_status": "completed",
+     "deal_announcement_date": "2025-12-16",
+     "deal_completion_date": "2026-01-16",
+     "deal_termination_date": null,
+     "acquirer": "Worthington Enterprises, Inc.",
+     "target": "LSI Group, LLC",
+     "consideration_type": "cash",
+     "financing_method": "mixed",
+     "financing_amount": null,
+     "financing_evidence": "Worthington Enterprises LSI Group acquisition announcement Dec 16 2025: approximately $205 million with cash on hand and borrowings under revolving credit facility",
+     "financing_confidence": "partial"
+    },
+    "verified_event": null,
+    "dep_event": "data center tank demand and housing turnover",
+    "assessed_by": "mint-chip-daily"
+   }
+  },
+  "PEP": {
+   "assessment": {
+    "event_dependence": 0.35,
+    "continuation": 0.4,
+    "confidence": 0.6,
+    "risks": [
+     "North American snack and beverage volumes weak; 2026 core EPS growth guidance cut in October",
+     "Elliott activist campaign and reported board weighing of CEO succession create governance uncertainty into the Jan 6-Feb 5 nomination window",
+     "GLP-1 adoption and customer losses (KFC US switching to Coca-Cola by April) pressure the beverage and snack portfolio"
+    ],
+    "rationale": "Material news in the last 7 days: analyst downgrades continued (Freedom Capital to Hold on GLP-1 and North American pressure, after Piper Sandler to Neutral Dec 16) while Elliott reportedly sounds out board candidates ahead of the Jan 6 nomination window and the board weighs CEO succession. First assessment, prompted by the bad news trigger: Q3 revenue rose 5.6% and EPS beat, but organic growth was only 3.1%, North America was weakest, and the 2026 core EPS growth outlook was cut Oct 8; about 1,000 North American job cuts and a US leadership reshuffle followed in December. A new $10B buyback, a 4% dividend raise and director open-market buying support the case, but the thesis now leans on a governance outcome, so dependence is elevated and continuation below average.",
+    "assessed_date": "2026-12-30",
+    "news_checked_through": "2026-12-30",
+    "earnings_note": null,
+    "exclude": null,
+    "exclude_reason": null,
+    "facts": {
+     "guidance_raised": 0,
+     "guidance_cut": 1,
+     "beat_streak": 0,
+     "miss_recent": 0,
+     "buyback": 1,
+     "insider_buying": 1,
+     "contract_win": 0,
+     "customer_problem": 1,
+     "regulatory_overhang": 0,
+     "management_upheaval": 1,
+     "debt_stress": 0,
+     "dividend_up": 1,
+     "sector_tailwind": 0,
+     "big_acquisition": 0
+    },
+    "facts_evidence": {
+     "guidance_cut": [
+      {
+       "title": "PepsiCo lowered 2026 core constant-currency EPS growth outlook to 1-2% from low end of 4-6% with Q3 results",
+       "date": "2026-10-08"
+      }
+     ],
+     "buyback": [
+      {
+       "title": "PepsiCo board authorized new $10 billion share repurchase program through February 2030",
+       "date": "2026-02-03"
+      }
+     ],
+     "insider_buying": [
+      {
+       "title": "LEDGER: 4 open-market purchase transactions (Form 4 code P) totaling 184,646 shares filed in trailing 6 months, buyers include a director",
+       "date": "2026-10-16"
+      }
+     ],
+     "customer_problem": [
+      {
+       "title": "KFC US plans to swap PepsiCo drinks for Coca-Cola by April 2027, following Costco food court and Marriott switches",
+       "date": "2026-12-24"
+      }
+     ],
+     "management_upheaval": [
+      {
+       "title": "Wall Street Journal reported PepsiCo board weighing replacements for CEO Ramon Laguarta; US food and beverage heads replaced Dec 9",
+       "date": "2026-12-12"
+      }
+     ],
+     "dividend_up": [
+      {
+       "title": "LEDGER: Dividends declared per share rose $5.555 to $5.805; annualized dividend raised 4% to $5.92",
+       "date": "2026-10-08"
+      }
+     ]
+    },
+    "news_sweep": null,
+    "coder": "mint-chip-daily",
+    "mech_prefill": {
+     "dividend_up_mech": 1,
+     "big_acq_5pct": null,
+     "raw": "PEP: dividend_up_mech=1 (div_ttm=5.805, prior=5.555, src=declared_q) big_acq_5pct=None (acq/assets=None, src=None) as filed 2026-10-08"
+    },
+    "fact_retractions": null,
+    "deal_details": null,
+    "verified_event": null,
+    "dep_event": "Elliott board campaign and CEO succession decision",
+    "assessed_by": "mint-chip-daily"
+   }
   }
  },
  "worlds": {
@@ -57391,17 +57595,8 @@
     "world": {
      "drivers": [
       {
-       "title": "Chip export law takes effect Jan 1",
-       "summary": "Export Controls Modernization Act becomes law Jan 1 without presidential signature, banning Blackwell-class sales to China and licensing lesser chips; chip stocks fell again Dec 29 morning (Micron down over 2%). Mechanism: lost China revenue and compliance costs cut expected chip earnings, dragging tech-heavy indexes.",
-       "affected_sectors": [
-        "Technology",
-        "Semiconductors"
-       ],
-       "direction": "negative"
-      },
-      {
-       "title": "Fed tight, minutes Dec 30",
-       "summary": "Fed hiked Dec 9 to 4.00-4.25% with two more 2027 hikes projected; Nov CPI 3.7% y/y, core PCE 3.4%; bundle VIX 15.82, 10Y 5.06% Dec 29, January hike heavily priced. FOMC minutes Dec 30 2pm ET, jobless claims Dec 31, jobs report Jan 8, CPI Jan 13. Mechanism: safe bonds paying over 5% compete with stocks and raise borrowing costs, capping valuations especially for growth and rate-sensitive names.",
+       "title": "Fed tightening path, minutes due Dec 30",
+       "summary": "Fed raised to 4.00-4.25% Dec 8-9; Dec 30 minutes due 2pm ET, futures ~85% January hike, 10Y yield above 5% (bundle 5.05), VIX 17.17. Higher-for-longer rates raise discount rates and pressure long-duration growth and rate-sensitive real estate.",
        "affected_sectors": [
         "Technology",
         "Real Estate",
@@ -57410,55 +57605,73 @@
        "direction": "negative"
       },
       {
-       "title": "Cybersecurity bid amid chip weakness",
-       "summary": "Dec 29 morning trade had cybersecurity stocks higher while chips fell, a rotation within tech rather than broad risk-off; indexes were only slightly lower. Mechanism: money rotating to defensive software cushions tech indexes but signals caution on hardware earnings.",
+       "title": "Oil falls on US stock build despite Gulf attacks",
+       "summary": "Brent ~$87 down ~2.5% Dec 30 after US crude stocks rose 5M barrels vs expected draw; Houthi attacks on Saudi energy sites and tanker strikes near Hormuz/Red Sea continue. Mechanism: Hormuz/Red Sea disruption threatens supply, lifting oil, inflation and rate pressure, but inventory build offsets near term.",
+       "affected_sectors": [
+        "Energy",
+        "Consumer Defensive"
+       ],
+       "direction": "mixed"
+      },
+      {
+       "title": "Chip export law Jan 1 and cybersecurity bid",
+       "summary": "US chip export restrictions take effect Jan 1 with possible Beijing response, pressuring semiconductors; cybersecurity names rose after Google disclosed AI code theft, lifting security demand expectations.",
        "affected_sectors": [
         "Technology"
+       ],
+       "direction": "mixed"
+      },
+      {
+       "title": "January calendar: jobs Jan 8, CPI Jan 13, FOMC Jan 26-27",
+       "summary": "December jobs report Jan 8 and CPI Jan 13 set the bar for Jan 27 FOMC decision; hot prints would reinforce hike path and yield pressure, soft prints relieve it.",
+       "affected_sectors": [
+        "Technology",
+        "Real Estate",
+        "Financial Services"
        ],
        "direction": "mixed"
       }
      ],
      "risk_events": [
       {
-       "title": "Hormuz tanker attacks, Iran rejects talks",
-       "summary": "Two tankers struck near Oman/Hormuz Dec 28, a sailor killed, US destroyed an Iranian sea drone; Iran will not negotiate unless sanctions and naval blockade end. Brent topped $91 Dec 29 morning, near $90-91, up nearly 50% in 2026. Mechanism: Gulf supply risk raises fuel and shipping costs, feeding inflation and rate pressure while lifting energy earnings.",
+       "title": "US-Iran war and Hormuz shipping risk",
+       "summary": "Iran rejects talks absent sanctions/blockade relief; tanker projectile incidents and Houthi strikes on Saudi energy sites persist. Mechanism: shipping disruption raises oil supply risk, inflation, yields and equity risk premium.",
        "affected_sectors": [
         "Energy",
-        "Consumer Defensive",
-        "Industrials"
+        "Industrials",
+        "Consumer Cyclical"
        ],
        "severity": 4
       },
       {
-       "title": "US strike on Cuba, no retaliation yet",
-       "summary": "US struck Havana military facilities Dec 28; no Cuban retaliation reported overnight Dec 29, cruise/airline disruption easing. Mechanism: Caribbean travel disruption hits cruise and airline revenue; Cuba imports oil so no supply shock, but escalation would widen risk-off.",
-       "affected_sectors": [
-        "Consumer Cyclical",
-        "Industrials"
-       ],
-       "severity": 2
-      },
-      {
-       "title": "China chip retaliation risk",
-       "summary": "China has threatened retaliation for the Jan 1 export law. Mechanism: retaliation against US firms or rare-earth/equipment restrictions would broaden the earnings hit beyond chip sellers to industrials and tech supply chains.",
+       "title": "Rates repricing above 5% on 10Y",
+       "summary": "10Y briefly above 5.10%, dollar near highs, stocks down third day Dec 30 midday. Mechanism: higher discount rates compress valuations, especially growth, small caps and leveraged real estate.",
        "affected_sectors": [
         "Technology",
-        "Industrials",
-        "Basic Materials"
+        "Real Estate",
+        "Small Blend"
+       ],
+       "severity": 3
+      },
+      {
+       "title": "China response to chip curbs",
+       "summary": "Chip export law effective Jan 1; retaliation could hit US semiconductor revenue and supply chains. Mechanism: export controls cut addressable market and raise input costs.",
+       "affected_sectors": [
+        "Technology"
        ],
        "severity": 3
       }
      ]
     }
    },
-   "written_date": "2026-12-29"
+   "written_date": "2026-12-30"
   },
   "mint-chip-watchlist-daily": {
    "world": {
     "drivers": [
      {
-      "title": "Chip export controls become law Jan 1",
-      "summary": "Export Controls Modernization Act passed Senate unanimous consent Dec 20 and House 331-0 Dec 21; President said Dec 27 he will not sign but will not veto, so it takes effect Jan 1, banning Blackwell-class sales to China and licensing lesser chips. Chip stocks fell Dec 28 (MU, NVDA, AMD), Nasdaq lagged. Mechanism: lost China revenue and compliance costs cut expected chip earnings, dragging tech-heavy indexes.",
+      "title": "Chip export law takes effect Jan 1",
+      "summary": "Export Controls Modernization Act becomes law Jan 1 without presidential signature, banning Blackwell-class sales to China and licensing lesser chips; chip stocks fell again Dec 29 morning (Micron down over 2%). Mechanism: lost China revenue and compliance costs cut expected chip earnings, dragging tech-heavy indexes.",
       "affected_sectors": [
        "Technology",
        "Semiconductors"
@@ -57466,28 +57679,8 @@
       "direction": "negative"
      },
      {
-      "title": "US strike on Cuba, travel hit, oil calm",
-      "summary": "US struck Havana port military facilities early Dec 28; FAA barred Cuban airspace to 2pm ET, American cancelled 24 Cuba flights, cruise lines fell 3-5%. Brent gave back early gain near $90. Mechanism: Caribbean travel disruption hits cruise/airline revenue; Cuba is an oil importer so no supply shock.",
-      "affected_sectors": [
-       "Consumer Cyclical",
-       "Industrials",
-       "Energy"
-      ],
-      "direction": "negative"
-     },
-     {
-      "title": "Hormuz war premium keeps Brent near $90",
-      "summary": "Iran war since Feb 2026, Strait of Hormuz restrictions, tanker attacks through Christmas, US naval blockade and sanctions; Reuters Dec 28 Brent ~$90.25 on talk hopes, still up ~40% in 2026. Mechanism: Gulf supply risk raises fuel and shipping costs, feeding inflation and rate pressure while lifting energy earnings.",
-      "affected_sectors": [
-       "Energy",
-       "Consumer Defensive",
-       "Industrials"
-      ],
-      "direction": "mixed"
-     },
-     {
       "title": "Fed tight, minutes Dec 30",
-      "summary": "Fed hiked Dec 9 to 4.00-4.25%; Nov CPI 3.7% y/y core 2.9%, Nov payrolls -6,000 unemployment 4.0%; 10Y 5.03% Dec 28 bundle, VIX 15.63. FOMC minutes Dec 30 2pm ET, jobless claims Dec 31, jobs Jan 8, CPI Jan 13. Mechanism: safe bonds yielding 5% compete with stocks and raise borrowing costs, pressuring valuations especially growth.",
+      "summary": "Fed hiked Dec 9 to 4.00-4.25% with two more 2027 hikes projected; Nov CPI 3.7% y/y, core PCE 3.4%; bundle VIX 15.82, 10Y 5.06% Dec 29, January hike heavily priced. FOMC minutes Dec 30 2pm ET, jobless claims Dec 31, jobs report Jan 8, CPI Jan 13. Mechanism: safe bonds paying over 5% compete with stocks and raise borrowing costs, capping valuations especially for growth and rate-sensitive names.",
       "affected_sectors": [
        "Technology",
        "Real Estate",
@@ -57496,55 +57689,47 @@
       "direction": "negative"
      },
      {
-      "title": "Thin year-end tape, S&P near 200-day",
-      "summary": "Dec 28 midday S&P down ~0.35-0.5% near 7,393-7,405, Nasdaq down ~0.7-0.9%, Dow near flat; losses narrowed afternoon. Mechanism: thin holiday liquidity amplifies headline moves and rotation from tech to defensive/energy.",
+      "title": "Cybersecurity bid amid chip weakness",
+      "summary": "Dec 29 morning trade had cybersecurity stocks higher while chips fell, a rotation within tech rather than broad risk-off; indexes were only slightly lower. Mechanism: money rotating to defensive software cushions tech indexes but signals caution on hardware earnings.",
       "affected_sectors": [
-       "Technology",
-       "Large Blend",
-       "Large Value"
+       "Technology"
       ],
       "direction": "mixed"
      }
     ],
     "risk_events": [
      {
-      "title": "Cuba retaliation or wider Caribbean disruption",
-      "summary": "Cuba severed diplomatic ties Dec 28. Mechanism: retaliation or extended airspace/port closures would cut cruise and airline revenue in peak Caribbean season and lift insurance costs.",
-      "affected_sectors": [
-       "Consumer Cyclical"
-      ],
-      "severity": 2
-     },
-     {
-      "title": "China response to chip law",
-      "summary": "Beijing warned Dec 25 US bears responsibility for supply-chain shocks. Mechanism: retaliation against US chip/equipment sales or rare-earth controls would cut semiconductor revenue and raise input costs.",
-      "affected_sectors": [
-       "Technology"
-      ],
-      "severity": 3
-     },
-     {
-      "title": "Hormuz escalation",
-      "summary": "Tanker attacks continued Dec 24-25, Iran conditions for reopening unmet. Mechanism: blocked Gulf exports spike oil toward $100+, raising inflation, forcing tighter Fed policy and squeezing consumer spending.",
+      "title": "Hormuz tanker attacks, Iran rejects talks",
+      "summary": "Two tankers struck near Oman/Hormuz Dec 28, a sailor killed, US destroyed an Iranian sea drone; Iran will not negotiate unless sanctions and naval blockade end. Brent topped $91 Dec 29 morning, near $90-91, up nearly 50% in 2026. Mechanism: Gulf supply risk raises fuel and shipping costs, feeding inflation and rate pressure while lifting energy earnings.",
       "affected_sectors": [
        "Energy",
        "Consumer Defensive",
-       "Consumer Cyclical"
+       "Industrials"
       ],
-      "severity": 3
+      "severity": 4
      },
      {
-      "title": "Fed minutes hawkish surprise Dec 30",
-      "summary": "Minutes of Dec 9 hike meeting due Dec 30. Mechanism: signal of further 2027 hikes lifts yields above 5%, compressing equity multiples.",
+      "title": "US strike on Cuba, no retaliation yet",
+      "summary": "US struck Havana military facilities Dec 28; no Cuban retaliation reported overnight Dec 29, cruise/airline disruption easing. Mechanism: Caribbean travel disruption hits cruise and airline revenue; Cuba imports oil so no supply shock, but escalation would widen risk-off.",
       "affected_sectors": [
-       "Technology",
-       "Real Estate"
+       "Consumer Cyclical",
+       "Industrials"
       ],
       "severity": 2
+     },
+     {
+      "title": "China chip retaliation risk",
+      "summary": "China has threatened retaliation for the Jan 1 export law. Mechanism: retaliation against US firms or rare-earth/equipment restrictions would broaden the earnings hit beyond chip sellers to industrials and tech supply chains.",
+      "affected_sectors": [
+       "Technology",
+       "Industrials",
+       "Basic Materials"
+      ],
+      "severity": 3
      }
     ]
    },
-   "written_date": "2026-12-28"
+   "written_date": "2026-12-29"
   }
  },
  "themes": {
@@ -57574,22 +57759,15 @@
   },
   "Derivative Income": {
    "facts": {
-    "theme_flows": 1,
+    "theme_flows": 0,
     "earnings_revisions": 0,
     "policy_event": 0,
     "industry_shock": 0,
     "theme_hype": 0
    },
-   "facts_evidence": {
-    "theme_flows": [
-     {
-      "title": "Dividend US ETFs +$6.2B week, +$9.3B month, income categories taking money in (ETF Copilot Dec 21)",
-      "date": "2026-12-21"
-     }
-    ]
-   },
-   "coded_date": "2026-12-22",
-   "news_checked_through": "2026-12-22",
+   "facts_evidence": {},
+   "coded_date": "2026-12-30",
+   "news_checked_through": "2026-12-30",
    "by": "mint-chip-daily"
   },
   "Energy Limited Partnership": {
@@ -57626,48 +57804,8 @@
   },
   "Health": {
    "facts": {
-    "theme_flows": -1,
-    "earnings_revisions": 0,
-    "policy_event": 0,
-    "industry_shock": 0,
-    "theme_hype": 0
-   },
-   "facts_evidence": {
-    "theme_flows": [
-     {
-      "title": "Sector Trends: Technology bought, Healthcare sold on Dec. 18 (GuruFocus: technology +$2.33B, healthcare -$2.73B, real estate +$561.7M, industrials +$272.7M)",
-      "date": "2026-12-18"
-     }
-    ]
-   },
-   "coded_date": "2026-12-22",
-   "news_checked_through": "2026-12-22",
-   "by": "mint-chip-daily"
-  },
-  "Industrials": {
-   "facts": {
     "theme_flows": 0,
-    "earnings_revisions": 0,
-    "policy_event": 1,
-    "industry_shock": 0,
-    "theme_hype": 0
-   },
-   "facts_evidence": {
-    "policy_event": [
-     {
-      "date": "2026-11-27",
-      "title": "US Defense $3 Billion Weapons Spree Is Rewriting Order Books at Lockheed Martin, RTX and General Dynamics"
-     }
-    ]
-   },
-   "coded_date": "2026-12-22",
-   "news_checked_through": "2026-12-22",
-   "by": "mint-chip-daily"
-  },
-  "Large Blend": {
-   "facts": {
-    "theme_flows": 1,
-    "earnings_revisions": 1,
+    "earnings_revisions": -1,
     "policy_event": 0,
     "industry_shock": 0,
     "theme_hype": 0
@@ -57675,99 +57813,124 @@
    "facts_evidence": {
     "earnings_revisions": [
      {
-      "date": "2026-12-04",
-      "title": "FactSet Earnings Insight - Analysts Continue to Increase EPS Estimates for S&P 500 Companies for Q4"
-     }
-    ],
-    "theme_flows": [
-     {
-      "title": "Sector ETFs leadership money flow and rotation December 2026 (ETF Copilot Dec 21: large blend +$45.0B week, large value +$6.4B week/+$11.5B month, small cap +$2.7B, dividend +$6.2B, real estate +$140M week/+$794M month, health +$380M week/-$958M month, utilities -$379M week/-$585M month)",
-      "date": "2026-12-21"
+      "title": "FactSet Dec 18: health care Q4 dollar estimates down 4.6% since Sep 30",
+      "date": "2026-12-18"
      }
     ]
    },
-   "coded_date": "2026-12-22",
-   "news_checked_through": "2026-12-22",
+   "coded_date": "2026-12-30",
+   "news_checked_through": "2026-12-30",
+   "by": "mint-chip-daily"
+  },
+  "Industrials": {
+   "facts": {
+    "theme_flows": 1,
+    "earnings_revisions": -1,
+    "policy_event": 0,
+    "industry_shock": 0,
+    "theme_hype": 0
+   },
+   "facts_evidence": {
+    "theme_flows": [
+     {
+      "title": "Sector Trends: Healthcare buys on Dec 23, industrials $536.8M net ETF buying",
+      "date": "2026-12-23"
+     }
+    ],
+    "earnings_revisions": [
+     {
+      "title": "FactSet Dec 11: analysts lowered 2027 expectations for industrial companies since Sep 30",
+      "date": "2026-12-11"
+     }
+    ]
+   },
+   "coded_date": "2026-12-30",
+   "news_checked_through": "2026-12-30",
+   "by": "mint-chip-daily"
+  },
+  "Large Blend": {
+   "facts": {
+    "theme_flows": -1,
+    "earnings_revisions": 1,
+    "policy_event": 0,
+    "industry_shock": 0,
+    "theme_hype": 0
+   },
+   "facts_evidence": {
+    "theme_flows": [
+     {
+      "title": "Weekly ETF flows: SPY outflows $5.5B week ending Dec 18",
+      "date": "2026-12-22"
+     }
+    ],
+    "earnings_revisions": [
+     {
+      "title": "FactSet Dec 18: S&P 500 Q4 EPS estimate raised 1.1% since Sep 30",
+      "date": "2026-12-18"
+     }
+    ]
+   },
+   "coded_date": "2026-12-30",
+   "news_checked_through": "2026-12-30",
    "by": "mint-chip-daily"
   },
   "Large Value": {
    "facts": {
-    "theme_flows": 1,
+    "theme_flows": 0,
     "earnings_revisions": 0,
     "policy_event": 0,
     "industry_shock": 0,
     "theme_hype": 0
    },
-   "facts_evidence": {
-    "theme_flows": [
-     {
-      "title": "Sector ETFs leadership money flow and rotation December 2026 (ETF Copilot Dec 21: large blend +$45.0B week, large value +$6.4B week/+$11.5B month, small cap +$2.7B, dividend +$6.2B, real estate +$140M week/+$794M month, health +$380M week/-$958M month, utilities -$379M week/-$585M month)",
-      "date": "2026-12-21"
-     }
-    ]
-   },
-   "coded_date": "2026-12-22",
-   "news_checked_through": "2026-12-22",
+   "facts_evidence": {},
+   "coded_date": "2026-12-30",
+   "news_checked_through": "2026-12-30",
    "by": "mint-chip-daily"
   },
   "Mid-Cap Blend": {
    "facts": {
-    "theme_flows": 1,
+    "theme_flows": 0,
     "earnings_revisions": 0,
     "policy_event": 0,
     "industry_shock": 0,
     "theme_hype": 0
    },
-   "facts_evidence": {
-    "theme_flows": [
-     {
-      "title": "US equity blend categories taking money in, large blend +$45.0B week (ETF Copilot Dec 21); mid-cap blend prior inflow coding still in 6m window",
-      "date": "2026-12-21"
-     }
-    ]
-   },
-   "coded_date": "2026-12-22",
-   "news_checked_through": "2026-12-22",
+   "facts_evidence": {},
+   "coded_date": "2026-12-30",
+   "news_checked_through": "2026-12-30",
    "by": "mint-chip-daily"
   },
   "Mid-Cap Value": {
    "facts": {
-    "theme_flows": 1,
+    "theme_flows": 0,
     "earnings_revisions": 0,
     "policy_event": 0,
     "industry_shock": 0,
     "theme_hype": 0
    },
-   "facts_evidence": {
-    "theme_flows": [
-     {
-      "title": "Sector ETFs leadership money flow and rotation December 2026 (ETF Copilot Dec 21: large blend +$45.0B week, large value +$6.4B week/+$11.5B month, small cap +$2.7B, dividend +$6.2B, real estate +$140M week/+$794M month, health +$380M week/-$958M month, utilities -$379M week/-$585M month)",
-      "date": "2026-12-21"
-     }
-    ]
-   },
-   "coded_date": "2026-12-22",
-   "news_checked_through": "2026-12-22",
+   "facts_evidence": {},
+   "coded_date": "2026-12-30",
+   "news_checked_through": "2026-12-30",
    "by": "mint-chip-daily"
   },
   "Natural Resources": {
    "facts": {
     "theme_flows": 0,
-    "earnings_revisions": 0,
+    "earnings_revisions": -1,
     "policy_event": 0,
-    "industry_shock": 1,
+    "industry_shock": 0,
     "theme_hype": 0
    },
    "facts_evidence": {
-    "industry_shock": [
+    "earnings_revisions": [
      {
-      "title": "Oil prices advance as Middle East attacks outweigh supply expectations, Brent about $90.7 Dec 21 (Reuters)",
-      "date": "2026-12-21"
+      "title": "FactSet Dec 18: materials Q4 dollar estimates down 6.2% since Sep 30",
+      "date": "2026-12-18"
      }
     ]
    },
-   "coded_date": "2026-12-22",
-   "news_checked_through": "2026-12-22",
+   "coded_date": "2026-12-30",
+   "news_checked_through": "2026-12-30",
    "by": "mint-chip-daily"
   },
   "Real Estate": {
@@ -57779,93 +57942,99 @@
     "theme_hype": 0
    },
    "facts_evidence": {
-    "policy_event": [
-     {
-      "title": "Fed hiked Dec 9 to 4.00-4.25%, January hike about 85% priced, 10Y above 5% (Investopedia Dec 22)",
-      "date": "2026-12-22"
-     }
-    ],
     "theme_flows": [
      {
-      "title": "Sector Trends: Technology bought, Healthcare sold on Dec. 18 (GuruFocus: technology +$2.33B, healthcare -$2.73B, real estate +$561.7M, industrials +$272.7M)",
-      "date": "2026-12-18"
+      "title": "Weekly ETFs Dec 16: real estate XLRE $664M inflows led sectors",
+      "date": "2026-12-16"
+     }
+    ],
+    "policy_event": [
+     {
+      "title": "Fed raised benchmark rate to 4.00-4.25% Dec 9, 10Y above 5%",
+      "date": "2026-12-30"
      }
     ]
    },
-   "coded_date": "2026-12-22",
-   "news_checked_through": "2026-12-22",
+   "coded_date": "2026-12-30",
+   "news_checked_through": "2026-12-30",
    "by": "mint-chip-daily"
   },
   "Small Blend": {
    "facts": {
-    "theme_flows": 1,
+    "theme_flows": 0,
     "earnings_revisions": 0,
-    "policy_event": 0,
+    "policy_event": -1,
     "industry_shock": 0,
     "theme_hype": 0
    },
    "facts_evidence": {
-    "theme_flows": [
+    "policy_event": [
      {
-      "title": "Sector ETFs leadership money flow and rotation December 2026 (ETF Copilot Dec 21: large blend +$45.0B week, large value +$6.4B week/+$11.5B month, small cap +$2.7B, dividend +$6.2B, real estate +$140M week/+$794M month, health +$380M week/-$958M month, utilities -$379M week/-$585M month)",
-      "date": "2026-12-21"
+      "title": "Fed minutes due Dec 30 with ~85% January hike odds; Russell 2000 down 1.43% midday",
+      "date": "2026-12-30"
      }
     ]
    },
-   "coded_date": "2026-12-22",
-   "news_checked_through": "2026-12-22",
+   "coded_date": "2026-12-30",
+   "news_checked_through": "2026-12-30",
    "by": "mint-chip-daily"
   },
   "Small Value": {
    "facts": {
-    "theme_flows": 1,
+    "theme_flows": 0,
     "earnings_revisions": 0,
-    "policy_event": 0,
+    "policy_event": -1,
     "industry_shock": 0,
     "theme_hype": 0
    },
    "facts_evidence": {
-    "theme_flows": [
+    "policy_event": [
      {
-      "title": "Sector ETFs leadership money flow and rotation December 2026 (ETF Copilot Dec 21: large blend +$45.0B week, large value +$6.4B week/+$11.5B month, small cap +$2.7B, dividend +$6.2B, real estate +$140M week/+$794M month, health +$380M week/-$958M month, utilities -$379M week/-$585M month)",
-      "date": "2026-12-21"
+      "title": "Fed raised to 4.00-4.25% Dec 9 and January hike widely expected, pressuring small caps",
+      "date": "2026-12-30"
      }
     ]
    },
-   "coded_date": "2026-12-22",
-   "news_checked_through": "2026-12-22",
+   "coded_date": "2026-12-30",
+   "news_checked_through": "2026-12-30",
    "by": "mint-chip-daily"
   },
   "Technology": {
    "facts": {
-    "theme_flows": 1,
-    "earnings_revisions": 0,
+    "theme_flows": 0,
+    "earnings_revisions": 1,
     "policy_event": -1,
-    "industry_shock": -1,
-    "theme_hype": 0
+    "industry_shock": 1,
+    "theme_hype": 1
    },
    "facts_evidence": {
-    "industry_shock": [
+    "earnings_revisions": [
      {
-      "title": "Congress passed bill restricting export of advanced AI chips Dec 21, House 331-0, awaiting signature (Investopedia/Reuters Dec 22)",
-      "date": "2026-12-22"
-     }
-    ],
-    "theme_flows": [
-     {
-      "title": "Sector Trends: Technology bought, Healthcare sold on Dec. 18 (GuruFocus: technology +$2.33B, healthcare -$2.73B, real estate +$561.7M, industrials +$272.7M)",
+      "title": "FactSet Earnings Insight Dec 18: technology Q4 estimates raised, semis earnings +131% expected",
       "date": "2026-12-18"
      }
     ],
     "policy_event": [
      {
-      "title": "Congress passed bill restricting export of advanced AI chips Dec 21, House 331-0, awaiting signature (Investopedia/Reuters Dec 22)",
-      "date": "2026-12-22"
+      "title": "Chip export bill due to become law Jan 1, Beijing response a risk for chipmakers",
+      "date": "2026-12-30"
+     }
+    ],
+    "industry_shock": [
+     {
+      "title": "Cybersecurity stocks climb after Google AI code theft disclosure",
+      "date": "2026-12-30"
+     }
+    ],
+    "theme_hype": [
+     {
+      "title": "The AI trade has swallowed the stock market",
+      "date": "2026-12-29"
      }
     ]
    },
-   "coded_date": "2026-12-22",
-   "news_checked_through": "2026-12-22",
+   "coded_date": "2026-12-30",
+   "news_checked_through": "2026-12-30",
    "by": "mint-chip-daily"
   },
   "Equity Energy": {
@@ -57936,8 +58105,8 @@
   },
   "Communications": {
    "facts": {
-    "theme_flows": 1,
-    "earnings_revisions": 0,
+    "theme_flows": -1,
+    "earnings_revisions": 1,
     "policy_event": 0,
     "industry_shock": 0,
     "theme_hype": 0
@@ -57945,13 +58114,19 @@
    "facts_evidence": {
     "theme_flows": [
      {
-      "title": "Alphabet and Meta led Monday Dec 21 gains, fourth straight Wall Street advance (Reuters); communications prior inflow coding still in 6m window",
-      "date": "2026-12-21"
+      "title": "Weekly ETF flows week ending Dec 18: communication services XLC outflows $249M",
+      "date": "2026-12-22"
+     }
+    ],
+    "earnings_revisions": [
+     {
+      "title": "FactSet Dec 11: communication services 2027 earnings forecast raised 3.0pp since Sep 30",
+      "date": "2026-12-11"
      }
     ]
    },
-   "coded_date": "2026-12-22",
-   "news_checked_through": "2026-12-22",
+   "coded_date": "2026-12-30",
+   "news_checked_through": "2026-12-30",
    "by": "mint-chip-daily"
   },
   "Consumer Cyclical": {
@@ -58030,13 +58205,20 @@
    "facts": {
     "theme_flows": 0,
     "earnings_revisions": 0,
-    "policy_event": 0,
+    "policy_event": 1,
     "industry_shock": 0,
     "theme_hype": 0
    },
-   "facts_evidence": {},
-   "coded_date": "2026-12-22",
-   "news_checked_through": "2026-12-22",
+   "facts_evidence": {
+    "policy_event": [
+     {
+      "title": "Dollar index near 107, highest since Feb 2025, as Fed tightening continues",
+      "date": "2026-12-30"
+     }
+    ]
+   },
+   "coded_date": "2026-12-30",
+   "news_checked_through": "2026-12-30",
    "by": "mint-chip-daily"
   },
   "Equity Market Neutral": {
