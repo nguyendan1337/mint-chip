@@ -1,11 +1,20 @@
 #!/usr/bin/env python3
 """Mint health watchdog: detect failures, apply safe repairs, escalate rest.
 
-Run by the mint-health hook every 30 minutes. Prints one JSON object:
-{ok, repairs[], escalations[], checks{}}. Exit 0 healthy/repaired,
-2 escalations need a human/agent. Safe repairs only: storage guard,
-pip reinstall from requirements, stale price lock removal, publish retry.
-Never trades, never edits picks/ratings/ledgers, never rewrites history.
+Run by the mint-health hook every 6 hours as a backstop, and with
+--in-run at the start of the pre-run, daily final, and watchlist runs
+(Dan approved 2026-12-30) so a run detects, safely repairs, verifies,
+and then continues its stage instead of failing. In-run mode differs
+only in that a long-pending page publish is a warning, never an
+escalation: publish-pending must not block a run (decoupled protocol;
+the mint-publish-retry hook owns retries). Prints one JSON object:
+{ok, mode, repairs[], warnings[], escalations[], checks{}}. Exit 0
+healthy/repaired, 2 escalations need a human/agent. Each invocation
+attempts each repair once; callers cap repair attempts at 2 per
+failure class per run, then stop and report. Safe repairs only:
+storage guard, pip reinstall from requirements, stale price lock
+removal, Pages source reset, stale page republish. Never trades,
+never edits picks/ratings/ledgers, never rewrites history.
 """
 import json
 import os
@@ -22,7 +31,8 @@ HOME = Path.home()
 SS = HOME / "workspace" / "stock-screener"
 REPO = HOME / "workspace" / "mint-chip-pages"
 SITE = "https://nguyendan1337.github.io/mint-chip/"
-repairs, escalations, checks = [], [], {}
+repairs, warnings, escalations, checks = [], [], [], {}
+IN_RUN = "--in-run" in sys.argv[1:]
 
 
 def run(cmd, cwd=None, timeout=120):
@@ -153,7 +163,9 @@ def main():
                      datetime.fromisoformat(oldest)).total_seconds() / 3600
             check("publish_pending_age", age_h < 4, f"{age_h:.1f}h")
             if age_h >= 4:
-                escalations.append(f"page publish pending {age_h:.1f}h despite retries")
+                msg = f"page publish pending {age_h:.1f}h despite retries"
+                # In-run: pending publish never blocks the run.
+                (warnings if IN_RUN else escalations).append(msg)
         except Exception as e:
             escalations.append(f"publish_pending.json unreadable: {e}")
     else:
@@ -176,7 +188,9 @@ def main():
         else:
             check("index_fresh_today", True, "no frame yet or publish pending")
 
-    print(json.dumps({"ok": not escalations, "repairs": repairs,
+    print(json.dumps({"ok": not escalations,
+                      "mode": "in-run" if IN_RUN else "watchdog",
+                      "repairs": repairs, "warnings": warnings,
                       "escalations": escalations, "checks": checks}, indent=2))
     return 2 if escalations else 0
 
