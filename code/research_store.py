@@ -530,21 +530,6 @@ def put_assessment(store, ticker, assessment, by, enforce_fact_guard=True):
     return "kept-newer"
 
 
-def is_fresh(assessment, today_str):
-    """Fresh iff assessed_date is within the last 7 days (inclusive).
-
-    Mirrors the standing 7-day research-freshness rule both flows use.
-    Malformed/missing dates are not fresh.
-    """
-    try:
-        d0 = datetime.strptime(str((assessment or {}).get("assessed_date")
-                                   or ""), "%Y-%m-%d").date()
-        d1 = datetime.strptime(str(today_str), "%Y-%m-%d").date()
-        return 0 <= (d1 - d0).days <= 7
-    except (ValueError, TypeError):
-        return False
-
-
 def get_blurb(store, ticker):
     if not ticker:
         return None

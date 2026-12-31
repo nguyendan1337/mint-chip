@@ -895,14 +895,18 @@ def log_levers(args):
         "z_vol = low 60d vol; z_dd = shallow maxDD; z_beta = beta near 1.0; z_dte = low debt/equity; "
         "z_fpe/ptb = cheapness; z_expense = low fees; z_aum = large AUM (closure safety); "
         "z_dvol = liquidity. Higher z = better; bad metrics inverted.")
-    log("expected value = conf * (1+0.25*character) * "
-        "(cont*upside - (1-cont)*downside - dep*20%)")
-    log("  upside (ETFs) = 6m run SKIPPING the most recent month (short-term reversal): first 25% at full weight, excess at half, input capped at 50% (momentum figure only — ETF EV uses the C3 constant)")
-    log(f"  upside (stocks, 2026-11-06 steep dampener V6) = first {STOCK_UP_T1:.0%} at full weight, excess at {STOCK_UP_FACTOR:.2f}, input capped at {STOCK_UP_CAP:.0%}")
-    log("  downside = max(|maxDD|*50%, 15% stocks / 10% ETFs) * (1 + dd_freq); "
-        "dd_freq = fraction of rolling 1m windows losing >10%")
+    log("stock expected return (v2, live since 2026-11-16) = "
+        "(0.5 + 0.5*conf) * (BASE_STOCK 8.22% + 0.044*dividend_up "
+        "+ 0.046*buyback - 0.071*big_acquisition "
+        "+ 0.035*insider_buying_f4 - 0.050*exec_only) "
+        "- uniform 2pp dep haircut; positive fact terms zeroed at "
+        "dep_pick >= 0.50 (never binds: dep-blind dep_pick = 0.37 "
+        "for every stock in every flow since 2026-12-04); coded dep "
+        "is assessed/stored and read by the stability grade only")
     log("  character = Composure z-sum of quality/entry-timing/structure "
-        "(excludes momentum+volatility, no double-count), clamped [-2,2]")
+        "(excludes momentum+volatility, no double-count), clamped [-2,2]; "
+        "computed and stamped for the record, NOT in the EV "
+        "(multiplier removed 2026-12-01)")
     log("  character(stocks) = 0.10*z_roe + 0.08*z_margin + 0.07*z_earn + 0.05*z_fcf "
         "+ 0.08*z_blowoff + 0.04*z_ext + 0.04*z_trend + 0.05*z_dte + 0.03*z_fpe + 0.02*z_ptb")
     log("  character(ETFs)   = 0.05*z_blowoff + 0.05*z_trend + 0.10*z_expense "
@@ -911,10 +915,13 @@ def log_levers(args):
         "per-ticker character parts are in the 'character breakdown' section)")
     log(f"EV floor --min-est={args.min_est:+.1%}: every pick must earn its place; "
         "empty slots beat filler")
-    log(f"ETF EV (2026-11-06): upside term is the constant "
-        f"{ETF_EV_UPSIDE_CONST:.4f} (no-momentum EV, calibration candidate "
-        f"C3) — a fund's own 6m run does not enter its EV; ETF floor "
-        f"--min-est-etf={getattr(args, 'min_est_etf', 0.0):+.1%}")
+    log("ETF Score 0-100 (absolute grade: expense weight 2, blowoff "
+        "calm weight 1, trailing realized vol weight 0.5, F8 "
+        "completeness correction; size recorded, not graded); pick "
+        "floor 50 (picks only); fund order is the Exp 5 ranker "
+        "(predicted next-year relative return + blowup probability, "
+        "order only); fund retention/top-seat guarantee removed "
+        "2026-12-08 — live slate is the fresh ranker walk")
     log(f"ETF eligibility gate (2026-11-06 late, strike design): "
         f"strikes counted at 6m run > +{ETF_STRIKE_MAX_RUN:.0%}, "
         f"dep_used > {ETF_STRIKE_MAX_DEP:.2f}, maxdd < "
@@ -937,7 +944,9 @@ def log_levers(args):
         f"inside [{NI_EV_BAND_LO * 100:.2f}%, {NI_EV_BAND_HI * 100:.2f}%] "
         f"bars (undetermined value never bars); barred names stay "
         f"honorable-mention eligible")
-    log(f"event veto --veto-dep={args.veto_dep}: dep above this is excluded outright")
+    log(f"event veto --veto-dep={args.veto_dep}: reads dep_pick "
+        f"(dep-blind constant {DEP_BLIND_VALUE} for stocks), so it "
+        "never binds since 2026-12-03")
     log(f"sector cap --max-per-sector={args.max_per_sector} (stocks); "
         f"--max-per-etf-category={args.max_per_etf_category} (ETFs); hard across both "
         "pick passes; cap ties broken by EV (highest-EV names survive)")
@@ -3517,6 +3526,39 @@ def _prior_watchlist_er():
         if len(out) >= 25:
             break
     return out
+
+
+def _prior_watchlist_ratings():
+    """{ticker: rating} from the most recent prior watchlist frame
+    (newest frame dated before today), for OP-6 rating-change
+    stamps. Recording only; any failure returns {} and the stamps
+    read as unknown, never as a fabricated change."""
+    import glob as _glob
+    import json as _json
+    import os as _os
+    try:
+        fdir = _os.path.join(
+            _os.path.dirname(_os.path.abspath(__file__)), "frames")
+        paths = sorted(_glob.glob(
+            _os.path.join(fdir, "frame_*_watchlist.json")), reverse=True)
+    except Exception:
+        return {}
+    for p in paths[:12]:
+        try:
+            with open(p) as f:
+                frame = _json.load(f)
+        except Exception:
+            continue
+        if str(frame.get("date") or "") >= run_date():
+            continue
+        out = {}
+        for r in frame.get("rows") or []:
+            t, rt = r.get("ticker"), r.get("rating")
+            if t and rt:
+                out[str(t)] = str(rt)
+        if out:
+            return out
+    return {}
 
 
 VERIFIED_EVENT_PHRASES = {
@@ -8430,8 +8472,9 @@ def _write_frame_manifest(rows, flow, bundle_path, counts,
                                       "return formula since "
                                       "2026-12-04 (ER unification); "
                                       "coded dep still drives the "
-                                      "stability grade and the "
-                                      "watchlist ratings' dep legs"),
+                                      "stability grade only; the "
+                                      "ratings' dep legs were "
+                                      "retired 2026-12-04"),
                         "dep_gate_role": ("expected-return haircut "
                                           "trigger since 2026-12-02 "
                                           "(K1 ship); no longer an "
@@ -8779,6 +8822,7 @@ def write_frame_snapshot_watchlist(final, bundle_path, args):
     compute_rating's reason string. The two-strike gate does NOT apply in
     watchlist mode, so strikes are mirrored inline for analysis only."""
     veto = getattr(args, "veto_dep", 0.7) or 0.7
+    _prior_ratings = _prior_watchlist_ratings()
     rows = []
     for _, r in final.iterrows():
         rating = str(r.get("rating") or "")
@@ -8786,6 +8830,18 @@ def write_frame_snapshot_watchlist(final, bundle_path, args):
                    "SELL": "rejected"}.get(rating, "rejected")
         row = _frame_row(r, outcome, str(r.get("rating_reason") or ""))
         row["rating"] = rating or None
+        # OP-6 (Dec 2026 audit, shipped 2026-12-31): rating-change
+        # stamp, so rating cohorts start at the change, not at
+        # first sight. rating_prev is the prior published frame's
+        # rating (None when unknown); rating_changed is True/False
+        # against it, None when there is no prior to compare;
+        # rating_price is the run's last close, so a change event
+        # carries its entry price. Recording only.
+        _prev = _prior_ratings.get(str(r.get("ticker")))
+        row["rating_prev"] = _prev
+        row["rating_changed"] = (bool(rating and rating != _prev)
+                                 if _prev else None)
+        row["rating_price"] = _run_close_price(r.get("ticker"))
         # RATING-INPUT RECORDING (wiring audit W-4, 2026-12-05):
         # the inputs behind the rating ride the frame row, so a
         # frame-only replay can re-derive the call: the verified
@@ -9989,7 +10045,7 @@ def _apply_etf_retention(first, est_ok, n, cap, min_score, veto,
     if not prior_slates:
         _ETF_RETENTION_RUN = {"engaged": False,
                               "reason": "no prior daily frame"}
-        log("etf retention: no prior daily frame — fresh walk stands")
+        log("shadow etf retention: no prior daily frame — fresh walk stands")
         return first
     _prior_date, _prior_name, _prior_picks = prior_slates[-1]
     _prior_set = set(_prior_picks)
@@ -9998,7 +10054,7 @@ def _apply_etf_retention(first, est_ok, n, cap, min_score, veto,
                               "reason": "fresh walk empty",
                               "prior_frame": _prior_name,
                               "prior_date": _prior_date}
-        log("etf retention: fresh walk empty — no retention")
+        log("shadow etf retention: fresh walk empty — no retention")
         return first
     _cutoff = float(first["est_next_1y"].min())
     _band_floor = _cutoff - RETENTION_BAND
@@ -10092,7 +10148,7 @@ def _apply_etf_retention(first, est_ok, n, cap, min_score, veto,
             "prior_date": _prior_date, "cutoff": _cutoff,
             "retained": [], "prior_exits": _exits,
             "displaced_fresh": []}
-        log(f"etf retention: prior slate {_prior_name} "
+        log(f"shadow etf retention: prior slate {_prior_name} "
             f"({_prior_date}); cutoff {_cutoff:.1f}, band floor "
             f"{_band_floor:.1f}; no prior pick retained — fresh "
             f"walk stands; exits: {_exits}")
@@ -10159,7 +10215,7 @@ def _apply_etf_retention(first, est_ok, n, cap, min_score, veto,
         "prior_date": _prior_date, "cutoff": _cutoff,
         "retained": _retained_tickers, "prior_exits": _exits,
         "displaced_fresh": _displaced}
-    log(f"etf retention: prior slate {_prior_name} ({_prior_date}); "
+    log(f"shadow etf retention: prior slate {_prior_name} ({_prior_date}); "
         f"cutoff {_cutoff:.1f}, band floor {_band_floor:.1f}; "
         f"retained {len(_retained_tickers)}: {_retained_tickers}; "
         f"prior exits: {_exits}; "
@@ -12133,6 +12189,33 @@ def fetch_pick_prices(tickers, cache=None):
     return prices, completeness
 
 
+# OP-6 (Dec 2026 audit, shipped 2026-12-31): sector benchmark
+# assigned at pick-record time, so sector-relative audit reads are
+# never assigned after outcomes are known. Standard SPDR sector
+# funds keyed by the ledger sector field. Recording only.
+SECTOR_BENCHMARKS = {
+    "Technology": "XLK",
+    "Healthcare": "XLV",
+    "Financial Services": "XLF",
+    "Consumer Cyclical": "XLY",
+    "Consumer Defensive": "XLP",
+    "Industrials": "XLI",
+    "Energy": "XLE",
+    "Basic Materials": "XLB",
+    "Real Estate": "XLRE",
+    "Communication Services": "XLC",
+    "Utilities": "XLU",
+}
+
+
+def sector_benchmark_of(kind, sector):
+    """The pick's sector fund, stamped at record time (OP-6).
+    None for funds and for an unmapped sector — never guessed."""
+    if str(kind or "") != "stock":
+        return None
+    return SECTOR_BENCHMARKS.get(str(sector or ""))
+
+
 def record_picks_ledger(final, ranked, args, cache=None):
     """Append pick events for today's finals + rejected events for the
     audit-interesting near-misses (vetoes, exclusions, EV-floor fails)."""
@@ -12210,6 +12293,10 @@ def record_picks_ledger(final, ranked, args, cache=None):
             "rationale": str(r.get("llm_rationale", "") or "")[:500],
             "benchmark": args.benchmark,
             "etf_benchmark": etf_benchmark(args),
+            # OP-6 (2026-12-31): sector fund assigned now, at
+            # record time. Recording only.
+            "sector_benchmark": sector_benchmark_of(
+                r.get("kind", ""), r.get("sector", "")),
         }
         if bool(r.get("dep_capped")):
             _pev["dep_capped"] = True
